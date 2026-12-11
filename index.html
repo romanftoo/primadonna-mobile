@@ -63,34 +63,43 @@
         }
         #hunt-progress-bg { width: 100%; height: 5px; background: rgba(255,46,99,0.2); border-radius: 3px; overflow: hidden; }
         #hunt-progress-fill { width: 100%; height: 100%; background: #ff2e63; box-shadow: 0 0 10px #ff2e63; }
-        #dpad {
-            display: none; position: fixed; right: 14px; bottom: 20px;
-            width: 160px; height: 160px; z-index: 30;
+        /* Зона джойстика — нижняя треть экрана */
+        #joystick-zone {
+            display: none;
+            position: fixed;
+            left: 0; right: 0; bottom: 0;
+            height: 45vh;
+            z-index: 30;
             touch-action: none;
+            pointer-events: auto;
         }
-        #dpad .dpad-btn {
-            position: absolute; width: 54px; height: 54px;
-            background: radial-gradient(circle at 30% 30%, rgba(58,58,58,0.85), rgba(26,26,26,0.85) 70%);
-            border: 2px solid #555; border-radius: 12px;
-            color: #d0d0d0; font-size: 1.4em; font-weight: bold;
-            display: flex; align-items: center; justify-content: center;
-            box-shadow: 0 2px 0 #000, inset 0 1px 0 rgba(255,255,255,0.15);
-            user-select: none; -webkit-user-select: none;
-            transition: transform 0.05s, background 0.05s;
+        #joystick-base {
+            position: absolute;
+            width: 140px; height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(74,59,105,0.35), rgba(15,5,24,0.15) 70%);
+            border: 2px solid rgba(108,92,231,0.55);
+            box-shadow: 0 0 20px rgba(108,92,231,0.35), inset 0 0 15px rgba(0,0,0,0.4);
+            pointer-events: none;
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.8);
+            transition: opacity 0.12s, transform 0.12s;
         }
-        #dpad .dpad-btn.up    { left: 53px; top: 0; }
-        #dpad .dpad-btn.down  { left: 53px; top: 106px; }
-        #dpad .dpad-btn.left  { left: 0; top: 53px; }
-        #dpad .dpad-btn.right { left: 106px; top: 53px; }
-        #dpad .dpad-btn.center {
-            left: 53px; top: 53px; width: 54px; height: 54px;
-            background: radial-gradient(circle at 30% 30%, rgba(42,42,42,0.85), rgba(17,17,17,0.85) 70%);
-            border-radius: 50%; border: 2px solid #444; pointer-events: none;
+        #joystick-base.active {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
         }
-        #dpad .dpad-btn.pressed {
-            transform: scale(0.92);
-            background: radial-gradient(circle at 30% 30%, #6c5ce7, #2a1b3d 70%);
-            border-color: #00d2ff; color: #00d2ff;
+        #joystick-stick {
+            position: absolute;
+            width: 64px; height: 64px;
+            left: 50%; top: 50%;
+            margin-left: -32px; margin-top: -32px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #8e7dff, #4a3b69 70%);
+            border: 2px solid #00d2ff;
+            box-shadow: 0 0 18px rgba(0,210,255,0.6);
+            pointer-events: none;
+            transition: transform 0.04s;
         }
         #pause-screen {
             display: none; position: fixed; inset: 0;
@@ -179,12 +188,10 @@
     <div id="hunt-label">🍾 ОХОТА! 🍾</div>
     <div id="hunt-progress-bg"><div id="hunt-progress-fill"></div></div>
 </div>
-<div id="dpad">
-    <div class="dpad-btn up"    data-dir="up">▲</div>
-    <div class="dpad-btn left"  data-dir="left">◀</div>
-    <div class="dpad-btn center"></div>
-    <div class="dpad-btn right" data-dir="right">▶</div>
-    <div class="dpad-btn down"  data-dir="down">▼</div>
+<div id="joystick-zone">
+    <div id="joystick-base">
+        <div id="joystick-stick"></div>
+    </div>
 </div>
 <div id="death-flash"></div>
 <div id="pause-screen">
@@ -470,7 +477,7 @@ function renderLevelButtons() {
 }
 
 const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
-const TILE = 40;
+const TILE = 50;
 let cameraX = 0, cameraY = 0;
 let COLS, ROWS;
 const HEAD_SIZE = Math.round(TILE * 1.5); const HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
@@ -513,28 +520,83 @@ function canMove(x,y) { return x>=0&&x<COLS&&y>=0&&y<ROWS&&MAP[y][x]!==1; }
 function lerp(s,e,t) { return s+(e-s)*t; }
 function inSafeRect(x,y) { if(!safeRect) return false; return x>=safeRect.x1&&x<=safeRect.x2&&y>=safeRect.y1&&y<=safeRect.y2; }
 
-// D-pad: нажал — идёт до упора
+// ==========================================
+// 🕹️ Плавающий свайп-джойстик (нижняя зона)
+// ==========================================
+const joyZone = document.getElementById('joystick-zone');
+const joyBase = document.getElementById('joystick-base');
+const joyStick = document.getElementById('joystick-stick');
+
+let joyActive = false;
+let joyStartX = 0, joyStartY = 0;
+let joyCurrentDir = { x: 0, y: 0 };
+const JOY_DEADZONE = 24;
+const JOY_MAX_RADIUS = 60;
+
 function setMobileDir(dx, dy) {
     if(!gameRunning || isPaused) return;
+    if(player.nextDir.x === dx && player.nextDir.y === dy) return;
     player.nextDir = { x: dx, y: dy };
 }
-document.querySelectorAll('#dpad .dpad-btn[data-dir]').forEach(btn => {
-    const dir = btn.dataset.dir;
-    const onPress = (e) => {
-        e.preventDefault();
-        btn.classList.add('pressed');
-        if(dir==='up') setMobileDir(0,-1);
-        else if(dir==='down') setMobileDir(0,1);
-        else if(dir==='left') setMobileDir(-1,0);
-        else if(dir==='right') setMobileDir(1,0);
-    };
-    const onRelease = (e) => { e.preventDefault(); btn.classList.remove('pressed'); };
-    btn.addEventListener('touchstart', onPress, { passive: false });
-    btn.addEventListener('touchend', onRelease, { passive: false });
-    btn.addEventListener('mousedown', onPress);
-    btn.addEventListener('mouseup', onRelease);
-    btn.addEventListener('mouseleave', onRelease);
-});
+
+function joyStart(e) {
+    if(!gameRunning || isPaused) return;
+    e.preventDefault();
+    const t = e.touches ? e.touches[0] : e;
+    joyActive = true;
+    joyStartX = t.clientX;
+    joyStartY = t.clientY;
+    joyCurrentDir = { x: 0, y: 0 };
+    joyBase.style.left = t.clientX + 'px';
+    joyBase.style.top = t.clientY + 'px';
+    joyBase.classList.add('active');
+    joyStick.style.transform = 'translate(0,0)';
+}
+
+function joyMove(e) {
+    if(!joyActive) return;
+    e.preventDefault();
+    const t = e.touches ? e.touches[0] : e;
+    let dx = t.clientX - joyStartX;
+    let dy = t.clientY - joyStartY;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    let vx = dx, vy = dy;
+    if(dist > JOY_MAX_RADIUS) {
+        const k = JOY_MAX_RADIUS / dist;
+        vx = dx * k;
+        vy = dy * k;
+    }
+    joyStick.style.transform = `translate(${vx}px, ${vy}px)`;
+    if(dist < JOY_DEADZONE) return;
+    let dirX = 0, dirY = 0;
+    if(Math.abs(dx) > Math.abs(dy)) {
+        dirX = dx > 0 ? 1 : -1;
+    } else {
+        dirY = dy > 0 ? 1 : -1;
+    }
+    if(dirX !== joyCurrentDir.x || dirY !== joyCurrentDir.y) {
+        joyCurrentDir = { x: dirX, y: dirY };
+        setMobileDir(dirX, dirY);
+    }
+}
+
+function joyEnd(e) {
+    if(!joyActive) return;
+    e.preventDefault();
+    joyActive = false;
+    joyCurrentDir = { x: 0, y: 0 };
+    joyBase.classList.remove('active');
+    joyStick.style.transform = 'translate(0,0)';
+}
+
+joyZone.addEventListener('touchstart', joyStart, { passive: false });
+joyZone.addEventListener('touchmove', joyMove, { passive: false });
+joyZone.addEventListener('touchend', joyEnd, { passive: false });
+joyZone.addEventListener('touchcancel', joyEnd, { passive: false });
+joyZone.addEventListener('mousedown', joyStart);
+joyZone.addEventListener('mousemove', joyMove);
+joyZone.addEventListener('mouseup', joyEnd);
+joyZone.addEventListener('mouseleave', joyEnd);
 
 function resizeCanvas() {
     canvas.width = window.innerWidth;
@@ -555,7 +617,7 @@ function goToMainMenu() {
     gameRunning=false; isPaused=false; huntMode=false;
     audio.stopAll();
     document.getElementById('btn-pause').style.display='none';
-    document.getElementById('dpad').style.display='none';
+    document.getElementById('joystick-zone').style.display='none';
     document.getElementById('pause-screen').style.display='none';
     document.getElementById('game-over').style.display='none';
     document.getElementById('hunt-ui').style.display='none';
@@ -602,7 +664,7 @@ function eatBoss(ts) {
     bossVictoryTimer = ts + 3500;
     gameRunning = false;
     document.getElementById('btn-pause').style.display='none';
-    document.getElementById('dpad').style.display='none';
+    document.getElementById('joystick-zone').style.display='none';
     audio.stopAll();
     audio.playFile(currentLevel.boss.eatSound);
     for(let i=0;i<80;i++) spawnParticles(boss.visualX+TILE/2, boss.visualY+TILE/2, i%2?'#ffd700':'#ff2e63', 1);
@@ -779,13 +841,13 @@ function drawMap() {
             ctx.strokeRect(px+1,py+1,TILE-2,TILE-2); ctx.shadowBlur=0;
         } else if(c===0) {
             ctx.fillStyle='#ffd700'; ctx.shadowColor='#ffaa00'; ctx.shadowBlur=6;
-            ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,4,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+            ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,3,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
         } else if(c===3) {
             ctx.fillStyle='rgba(0,210,255,0.07)'; ctx.fillRect(px,py,TILE,TILE);
             ctx.strokeStyle='rgba(0,210,255,0.18)'; ctx.lineWidth=1;
             ctx.strokeRect(px+1,py+1,TILE-2,TILE-2);
         } else if(c===4) {
-            if(vodkaImg.complete && vodkaImg.naturalWidth>0) ctx.drawImage(vodkaImg,px+10,py+10,TILE-20,TILE-20);
+            if(vodkaImg.complete && vodkaImg.naturalWidth>0) ctx.drawImage(vodkaImg,px+6,py+6,TILE-12,TILE-12);
             else { ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,TILE/3,0,Math.PI*2); ctx.fill(); }
         }
     }
@@ -797,7 +859,7 @@ function drawSpecialItems() {
             const idx = getSpecialItemIndexAt(x,y);
             if(idx>=0 && idx<specialItemImages.length) {
                 const img = specialItemImages[idx];
-                if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img,x*TILE+10,y*TILE+10,TILE-20,TILE-20);
+                if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img,x*TILE+6,y*TILE+6,TILE-12,TILE-12);
                 else { ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(x*TILE+TILE/2,y*TILE+TILE/2,TILE/3,0,Math.PI*2); ctx.fill(); }
             }
         }
@@ -884,13 +946,13 @@ function gameLoop(ts) {
     let tx=0,ty=0;
     if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; }
 
-    // Камера следует за игроком, зажимается по краям
-   const halfW = canvas.width / 2;
-const halfH = canvas.height / 2;
-let targetX = player.visualX + TILE/2 - halfW;
-let targetY = player.visualY + TILE/2 - halfH;
-cameraX = lerp(cameraX, targetX, 0.15);
-cameraY = lerp(cameraY, targetY, 0.15);
+    // Камера БЕЗ clamp — всегда центрируется на игроке
+    const halfW = canvas.width / 2;
+    const halfH = canvas.height / 2;
+    let targetX = player.visualX + TILE/2 - halfW;
+    let targetY = player.visualY + TILE/2 - halfH;
+    cameraX = lerp(cameraX, targetX, 0.15);
+    cameraY = lerp(cameraY, targetY, 0.15);
 
     ctx.save();
     ctx.translate(-cameraX + tx, -cameraY + ty);
@@ -952,9 +1014,9 @@ function loadLevel(key) {
         const r = currentLevel.safeStart.radius;
         safeRect = { x1:player.x-r, y1:player.y-r, x2:player.x+r, y2:player.y+r };
     } else safeRect=null;
-    // Стартовая камера — сразу на игроке
-    cameraX = Math.max(0, Math.min(COLS*TILE - canvas.width, player.x*TILE + TILE/2 - canvas.width/2));
-    cameraY = Math.max(0, Math.min(ROWS*TILE - canvas.height, player.y*TILE + TILE/2 - canvas.height/2));
+    // Стартовая камера — сразу на игроке (без clamp)
+    cameraX = player.x*TILE + TILE/2 - canvas.width/2;
+    cameraY = player.y*TILE + TILE/2 - canvas.height/2;
     levelStartTime = performance.now();
 }
 function startLevel(key) {
@@ -968,7 +1030,7 @@ function startLevel(key) {
     document.getElementById('hunt-ui').style.display='none';
     document.getElementById('btn-pause').style.display='flex';
     document.getElementById('btn-pause').textContent='⏸️';
-    document.getElementById('dpad').style.display='block';
+    document.getElementById('joystick-zone').style.display='block';
     playerMoveTime = performance.now();
     enemies.forEach(e=>e.lastMoveTime=performance.now());
     if(boss) boss.lastMoveTime=performance.now();
@@ -984,7 +1046,7 @@ function winLevel() {
     gameRunning=false; isPaused=false;
     audio.playWin();
     document.getElementById('btn-pause').style.display='none';
-    document.getElementById('dpad').style.display='none';
+    document.getElementById('joystick-zone').style.display='none';
     const lk = Object.keys(LEVELS); const idx = lk.indexOf(currentLevelKey);
     if(idx>=0 && idx<lk.length-1) unlockLevel(lk[idx+1]);
     renderLevelButtons();
@@ -999,7 +1061,7 @@ function gameOver() {
     gameRunning=false; isPaused=false;
     audio.stopAll(); audio.play('death');
     document.getElementById('btn-pause').style.display='none';
-    document.getElementById('dpad').style.display='none';
+    document.getElementById('joystick-zone').style.display='none';
     shakeTimer=20;
     const flash = document.getElementById('death-flash'); flash.style.display='block';
     setTimeout(()=>{flash.style.display='none';},200);
