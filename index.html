@@ -291,7 +291,7 @@ function unlockLevel(key) {
     const u = getUnlockedLevels(); u[key] = true;
     localStorage.setItem('primadonna_unlocked', JSON.stringify(u));
 }
-function isLevelUnlocked(key) { return !!getUnlockedLevels()[key]; }
+function isLevelUnlocked(key) { return true; } // MOBILE: все уровни открыты сразу
 
 const SETTINGS = {
     musicMuted: localStorage.getItem('primadonna_mute_music') === 'true',
