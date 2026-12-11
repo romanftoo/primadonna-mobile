@@ -27,8 +27,8 @@
             background: #080410;
             image-rendering: pixelated;
             display: block;
-            max-width: 100vw; max-height: 100vh;
-            width: auto; height: auto;
+            width: 100vw;
+            height: 100vh;
         }
         .hud-panel {
             position: fixed; top: 0; left: 0; right: 0;
@@ -304,8 +304,7 @@ function unlockLevel(key) {
     const u = getUnlockedLevels(); u[key] = true;
     localStorage.setItem('primadonna_unlocked', JSON.stringify(u));
 }
-// MOBILE: все уровни открыты сразу
-function isLevelUnlocked(key) { return true; }
+function isLevelUnlocked(key) { return true; } // MOBILE: все уровни открыты
 
 const SETTINGS = {
     musicMuted: localStorage.getItem('primadonna_mute_music') === 'true',
@@ -368,7 +367,11 @@ const audio = {
         if(this.boss) this.boss.muted = SETTINGS.musicMuted;
         if(this.win) this.win.muted = SETTINGS.musicMuted;
         Object.values(this.sfx).forEach(a => { if(a) a.muted = SETTINGS.sfxMuted; });
-        Object.values(this.cache).forEach(a => { if(a) a.muted = a.loop ? SETTINGS.musicMuted : SETTINGS.sfxMuted; });
+        Object.keys(this.cache).forEach(k => {
+            const a = this.cache[k];
+            if(a && a.loop) a.muted = SETTINGS.musicMuted;
+            else if(a) a.muted = SETTINGS.sfxMuted;
+        });
     },
     play(name) {
         if(SETTINGS.sfxMuted) return;
@@ -467,7 +470,8 @@ function renderLevelButtons() {
 }
 
 const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
-const TILE = 40;
+const TILE = 80;
+let cameraX = 0, cameraY = 0;
 let COLS, ROWS;
 const HEAD_SIZE = Math.round(TILE * 1.5); const HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
 
@@ -509,7 +513,7 @@ function canMove(x,y) { return x>=0&&x<COLS&&y>=0&&y<ROWS&&MAP[y][x]!==1; }
 function lerp(s,e,t) { return s+(e-s)*t; }
 function inSafeRect(x,y) { if(!safeRect) return false; return x>=safeRect.x1&&x<=safeRect.x2&&y>=safeRect.y1&&y<=safeRect.y2; }
 
-// D-pad: нажал — идёт до упора, без удержания
+// D-pad: нажал — идёт до упора
 function setMobileDir(dx, dy) {
     if(!gameRunning || isPaused) return;
     player.nextDir = { x: dx, y: dy };
@@ -531,6 +535,13 @@ document.querySelectorAll('#dpad .dpad-btn[data-dir]').forEach(btn => {
     btn.addEventListener('mouseup', onRelease);
     btn.addEventListener('mouseleave', onRelease);
 });
+
+function resizeCanvas() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
 
 function togglePause() {
     if(!gameRunning) return;
@@ -758,7 +769,7 @@ function updateBoss(ts) {
 
 function drawMap() {
     const p = currentLevel.palette || { wallFill:'#1a1025', wallStroke:'#4a3b69', wallGlow:'#6c5ce7' };
-    ctx.fillStyle = p.bg || '#080410'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle = p.bg || '#080410'; ctx.fillRect(0,0,COLS*TILE,ROWS*TILE);
     for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) {
         const c=MAP[y][x], px=x*TILE, py=y*TILE;
         if(c===1) {
@@ -768,13 +779,13 @@ function drawMap() {
             ctx.strokeRect(px+1,py+1,TILE-2,TILE-2); ctx.shadowBlur=0;
         } else if(c===0) {
             ctx.fillStyle='#ffd700'; ctx.shadowColor='#ffaa00'; ctx.shadowBlur=6;
-            ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,3,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
+            ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,4,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0;
         } else if(c===3) {
             ctx.fillStyle='rgba(0,210,255,0.07)'; ctx.fillRect(px,py,TILE,TILE);
             ctx.strokeStyle='rgba(0,210,255,0.18)'; ctx.lineWidth=1;
             ctx.strokeRect(px+1,py+1,TILE-2,TILE-2);
         } else if(c===4) {
-            if(vodkaImg.complete && vodkaImg.naturalWidth>0) ctx.drawImage(vodkaImg,px+5,py+5,TILE-10,TILE-10);
+            if(vodkaImg.complete && vodkaImg.naturalWidth>0) ctx.drawImage(vodkaImg,px+10,py+10,TILE-20,TILE-20);
             else { ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,TILE/3,0,Math.PI*2); ctx.fill(); }
         }
     }
@@ -786,7 +797,7 @@ function drawSpecialItems() {
             const idx = getSpecialItemIndexAt(x,y);
             if(idx>=0 && idx<specialItemImages.length) {
                 const img = specialItemImages[idx];
-                if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img,x*TILE+5,y*TILE+5,TILE-10,TILE-10);
+                if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img,x*TILE+10,y*TILE+10,TILE-20,TILE-20);
                 else { ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(x*TILE+TILE/2,y*TILE+TILE/2,TILE/3,0,Math.PI*2); ctx.fill(); }
             }
         }
@@ -858,7 +869,7 @@ function drawBossVictoryAnimation(ts) {
     ctx.globalAlpha = alpha;
     ctx.translate(canvas.width/2, canvas.height/2);
     ctx.scale(scale,scale);
-    ctx.font='bold 40px "Arial Black", Arial, sans-serif';
+    ctx.font='bold 32px "Arial Black", Arial, sans-serif';
     ctx.textAlign='center'; ctx.textBaseline='middle';
     ctx.shadowColor='#ffd700'; ctx.shadowBlur=40; ctx.fillStyle='#ffd700';
     ctx.fillText('АЛЛА ПОВЕРЖЕНА!',0,0);
@@ -872,11 +883,27 @@ function gameLoop(ts) {
     if(gameRunning){ updatePlayer(ts); updateEnemies(ts); updateBoss(ts); }
     let tx=0,ty=0;
     if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; }
-    ctx.save(); ctx.translate(tx,ty);
-    ctx.clearRect(-20,-20,canvas.width+40,canvas.height+40);
+
+    // Камера следует за игроком, зажимается по краям
+    const halfW = canvas.width / 2;
+    const halfH = canvas.height / 2;
+    let targetX = player.visualX + TILE/2 - halfW;
+    let targetY = player.visualY + TILE/2 - halfH;
+    const maxX = Math.max(0, COLS*TILE - canvas.width);
+    const maxY = Math.max(0, ROWS*TILE - canvas.height);
+    targetX = Math.max(0, Math.min(maxX, targetX));
+    targetY = Math.max(0, Math.min(maxY, targetY));
+    cameraX = lerp(cameraX, targetX, 0.15);
+    cameraY = lerp(cameraY, targetY, 0.15);
+
+    ctx.save();
+    ctx.translate(-cameraX + tx, -cameraY + ty);
+    ctx.clearRect(cameraX-20, cameraY-20, canvas.width+40, canvas.height+40);
     drawMap(); drawSpecialItems(); drawEnemies(); drawBoss(); drawPlayer(); drawParticles();
-    if(bossDefeated) drawBossVictoryAnimation(ts);
     ctx.restore();
+
+    if(bossDefeated) drawBossVictoryAnimation(ts);
+
     if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop);
 }
 function preloadLevelImages() {
@@ -893,7 +920,7 @@ function loadLevel(key) {
     currentLevelKey = key; currentLevel = LEVELS[key];
     if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; }
     COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length;
-    canvas.width = COLS*TILE; canvas.height = ROWS*TILE;
+    resizeCanvas();
     document.getElementById('level-name').textContent = `УР.${key.replace('level','')}: ${currentLevel.name}`;
     MAP = JSON.parse(JSON.stringify(currentLevel.map));
     dotsLeft=0; MAP.forEach(r=>r.forEach(c=>{ if(c===0||c===4) dotsLeft++; }));
@@ -929,6 +956,9 @@ function loadLevel(key) {
         const r = currentLevel.safeStart.radius;
         safeRect = { x1:player.x-r, y1:player.y-r, x2:player.x+r, y2:player.y+r };
     } else safeRect=null;
+    // Стартовая камера — сразу на игроке
+    cameraX = Math.max(0, Math.min(COLS*TILE - canvas.width, player.x*TILE + TILE/2 - canvas.width/2));
+    cameraY = Math.max(0, Math.min(ROWS*TILE - canvas.height, player.y*TILE + TILE/2 - canvas.height/2));
     levelStartTime = performance.now();
 }
 function startLevel(key) {
