@@ -14,7 +14,6 @@
             height: 100%; width: 100%; overflow: hidden;
             background: #0f0518; color: #fff;
             font-family: 'Arial Black', Arial, sans-serif;
-            background-image: radial-gradient(circle at center, #1a0b2e 0%, #05020a 100%);
             user-select: none; -webkit-user-select: none; touch-action: none;
             position: fixed;
         }
@@ -30,6 +29,67 @@
             width: 100vw;
             height: 100vh;
         }
+        
+        /* === ГЛАВНОЕ МЕНЮ С ФОНОМ === */
+        #start-screen {
+            position: fixed; inset: 0;
+            background: url('menu_bg.jpg') center top / cover no-repeat;
+            display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
+            z-index: 100; padding: 20px 20px 40px 20px; text-align: center;
+        }
+        
+        .menu-overlay {
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+            width: 100%; max-width: 400px;
+        }
+
+        /* Золотые кнопки */
+        .gold-btn {
+            font-family: inherit; font-weight: 900; cursor: pointer;
+            border: 2px solid #8c6b1e; border-radius: 50px;
+            background: linear-gradient(180deg, #ffe67a 0%, #d4af37 50%, #a67c00 100%);
+            color: #2b1a00;
+            text-shadow: 0 1px 2px rgba(255,255,255,0.5);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.8), inset 0 2px 5px rgba(255,255,255,0.6), inset 0 -2px 5px rgba(0,0,0,0.3);
+            transition: transform 0.1s, filter 0.2s;
+        }
+        .gold-btn:hover { filter: brightness(1.1); transform: scale(1.02); }
+        .gold-btn:active { transform: scale(0.98); }
+
+        #start-btn { width: 100%; font-size: 1.6em; padding: 18px 20px; }
+        
+        .secondary-buttons {
+            display: flex; gap: 12px; width: 100%;
+        }
+        
+        .secondary-btn {
+            flex: 1; font-size: 1em; padding: 14px 10px;
+            border: 2px solid rgba(212, 175, 55, 0.6); border-radius: 40px;
+            background: rgba(15, 5, 24, 0.75); backdrop-filter: blur(5px);
+            color: #d4af37; font-family: inherit; font-weight: bold;
+            cursor: pointer; text-transform: uppercase; letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5); transition: all 0.2s;
+        }
+        .secondary-btn:hover { background: rgba(30, 15, 40, 0.9); border-color: #d4af37; }
+
+        /* Панель выбора уровня (выезжает поверх меню) */
+        #level-select {
+            display: none; position: absolute; inset: 0;
+            background: rgba(15, 5, 24, 0.92); backdrop-filter: blur(8px);
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 105; gap: 16px; padding: 20px;
+        }
+        #level-select-title { color: #d4af37; font-size: 1.5em; letter-spacing: 2px; margin-bottom: 10px; text-shadow: 0 0 10px rgba(212,175,55,0.5); }
+        .level-btn {
+            font-size: 1.2em; padding: 16px 30px; width: 100%; max-width: 320px;
+            background: rgba(42, 27, 61, 0.8); color: #fff;
+            border: 2px solid #8c6b1e; cursor: pointer; border-radius: 30px;
+            font-family: inherit; font-weight: bold; transition: all 0.2s;
+        }
+        .level-btn:hover { border-color: #d4af37; background: rgba(60, 40, 80, 0.9); box-shadow: 0 0 15px rgba(212,175,55,0.3); }
+        #close-level-select { margin-top: 10px; font-size: 1em; padding: 10px 30px; color: #aaa; background: none; border: 2px solid #4a3b69; border-radius: 30px; cursor: pointer; font-family: inherit; }
+
+        /* === HUD === */
         .hud-panel {
             position: fixed; top: 0; left: 50%; transform: translateX(-50%);
             display: flex; justify-content: space-between; align-items: center;
@@ -54,6 +114,7 @@
             .hud-panel { font-size: 1.1em; padding: 10px 18px; }
             .icon-btn { width: 44px; height: 44px; font-size: 1.2em; }
         }
+        
         #hunt-ui {
             display: none; position: fixed; top: 56px; left: 50%; transform: translateX(-50%);
             flex-direction: column; align-items: center;
@@ -67,43 +128,31 @@
         }
         #hunt-progress-bg { width: 100%; height: 5px; background: rgba(255,46,99,0.2); border-radius: 3px; overflow: hidden; }
         #hunt-progress-fill { width: 100%; height: 100%; background: #ff2e63; box-shadow: 0 0 10px #ff2e63; }
+        
         #joystick-zone {
-            display: none;
-            position: fixed;
-            left: 0; right: 0; bottom: 0;
-            height: 45vh;
-            z-index: 30;
-            touch-action: none;
-            pointer-events: auto;
+            display: none; position: fixed; left: 0; right: 0; bottom: 0;
+            height: 45vh; z-index: 30; touch-action: none; pointer-events: auto;
         }
         #joystick-base {
-            position: absolute;
-            width: 140px; height: 140px;
-            border-radius: 50%;
+            position: absolute; width: 140px; height: 140px; border-radius: 50%;
             background: radial-gradient(circle, rgba(74,59,105,0.35), rgba(15,5,24,0.15) 70%);
             border: 2px solid rgba(108,92,231,0.55);
             box-shadow: 0 0 20px rgba(108,92,231,0.35), inset 0 0 15px rgba(0,0,0,0.4);
-            pointer-events: none;
-            opacity: 0;
-            transform: translate(-50%, -50%) scale(0.8);
+            pointer-events: none; opacity: 0; transform: translate(-50%, -50%) scale(0.8);
             transition: opacity 0.12s, transform 0.12s;
         }
         #joystick-base.active { opacity: 1; transform: translate(-50%, -50%) scale(1); }
         #joystick-stick {
-            position: absolute;
-            width: 64px; height: 64px;
-            left: 50%; top: 50%;
-            margin-left: -32px; margin-top: -32px;
-            border-radius: 50%;
+            position: absolute; width: 64px; height: 64px; left: 50%; top: 50%;
+            margin-left: -32px; margin-top: -32px; border-radius: 50%;
             background: radial-gradient(circle at 35% 35%, #8e7dff, #4a3b69 70%);
-            border: 2px solid #00d2ff;
-            box-shadow: 0 0 18px rgba(0,210,255,0.6);
-            pointer-events: none;
-            transition: transform 0.04s;
+            border: 2px solid #00d2ff; box-shadow: 0 0 18px rgba(0,210,255,0.6);
+            pointer-events: none; transition: transform 0.04s;
         }
         @media (hover: hover) and (pointer: fine) {
             #joystick-zone { display: none !important; }
         }
+        
         #loading-screen {
             display: none; position: fixed; inset: 0;
             background: rgba(15,5,24,0.97);
@@ -124,44 +173,29 @@
             transition: width 0.15s ease;
         }
         #loading-percent { margin-top: 12px; font-size: 1.1em; color: #aaa; letter-spacing: 1px; }
-        #pause-screen {
+        
+        #pause-screen, #help-screen {
             display: none; position: fixed; inset: 0;
             background: rgba(15,5,24,0.9); backdrop-filter: blur(8px);
             flex-direction: column; align-items: center; justify-content: center;
             z-index: 95; padding: 20px; text-align: center;
         }
+        #help-screen { z-index: 96; }
         #pause-text { font-size: 2.5em; color: #fff; text-shadow: 0 0 20px #fff; margin-bottom: 16px; }
         #pause-hint { font-size: 1em; color: #888; margin-bottom: 24px; }
-        #pause-resume-btn, #pause-menu-btn {
+        #pause-resume-btn, #pause-menu-btn, #help-close-btn {
             font-size: 1.2em; padding: 14px 32px; color: #fff;
             border: none; border-radius: 50px; cursor: pointer; font-family: inherit; font-weight: bold;
             margin-bottom: 12px; min-width: 220px;
         }
         #pause-resume-btn { background: #ff2e63; box-shadow: 0 0 15px rgba(255,46,99,0.5); }
         #pause-menu-btn { background: #6c5ce7; box-shadow: 0 0 15px rgba(108,92,231,0.5); }
-        #start-screen {
-            position: fixed; inset: 0;
-            background: rgba(15,5,24,0.97);
-            display: flex; flex-direction: column; align-items: center; justify-content: center;
-            z-index: 100; backdrop-filter: blur(5px); padding: 20px; text-align: center;
-        }
-        #start-title { font-size: 2.4em; margin-bottom: 24px; text-shadow: 0 0 30px #ff00ff; line-height: 1.2; }
-        #start-btn {
-            font-size: 1.6em; padding: 18px 40px;
-            background: linear-gradient(45deg, #ff00ff, #6c5ce7);
-            border: none; color: #fff; cursor: pointer; border-radius: 50px; font-weight: bold;
-            box-shadow: 0 0 20px rgba(255,0,255,0.4); text-transform: uppercase;
-            font-family: inherit;
-        }
-        #level-select { margin-top: 24px; display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; max-width: 320px; }
-        #level-select-title { color: #aaa; font-size: 0.85em; letter-spacing: 1px; text-transform: uppercase; }
-        .level-btn {
-            font-size: 1em; padding: 12px 20px; background: #2a1b3d; color: #fff;
-            border: 2px solid #4a3b69; cursor: pointer; border-radius: 30px;
-            font-family: inherit; font-weight: bold; width: 100%;
-        }
-        .level-btn.locked { opacity: 0.4; border-style: dashed; }
-        .level-btn .level-sub { display: block; font-size: 0.7em; color: #888; font-weight: normal; margin-top: 4px; }
+        #help-close-btn { background: #d4af37; color: #2b1a00; box-shadow: 0 0 15px rgba(212,175,55,0.5); }
+
+        #help-title { font-size: 1.2em; color: #aaa; letter-spacing: 2px; margin-bottom: 8px; }
+        #help-level-name { font-size: 2em; color: #ffd700; text-shadow: 0 0 20px #ffd700; margin-bottom: 24px; }
+        #help-text { font-size: 1.1em; color: #fff; line-height: 1.6; max-width: 500px; margin-bottom: 32px; white-space: pre-line; }
+
         #game-over {
             display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
             background: rgba(10,5,15,0.98); padding: 24px; border-radius: 20px;
@@ -202,6 +236,7 @@
     <div class="hud-right">
         <div id="item-counter">ПРЕДМ.: <span id="items">0</span>/5</div>
         <button id="btn-pause" class="icon-btn" title="Пауза" style="display:none;">⏸️</button>
+        <button id="btn-help" class="icon-btn" title="Правила" style="display:none;">❓</button>
         <button id="btn-mute-music" class="icon-btn active" title="Музыка">🎵</button>
         <button id="btn-mute-sfx" class="icon-btn active" title="Звуки">🔊</button>
     </div>
@@ -228,14 +263,31 @@
     <button id="pause-resume-btn">▶ ПРОДОЛЖИТЬ</button>
     <button id="pause-menu-btn">🏠 ГЛАВНОЕ МЕНЮ</button>
 </div>
+<div id="help-screen">
+    <div id="help-title">ПРАВИЛА</div>
+    <div id="help-level-name">УРОВЕНЬ 1</div>
+    <div id="help-text"></div>
+    <button id="help-close-btn">ПОНЯТНО</button>
+</div>
+
+<!-- НОВОЕ ГЛАВНОЕ МЕНЮ -->
 <div id="start-screen">
-    <h1 id="start-title">🎤 ПРИМАДОННА<br>И ВРАГИ 🎤</h1>
-    <button id="start-btn">▶ НАЧАТЬ ШОУ</button>
+    <div class="menu-overlay">
+        <button id="start-btn" class="gold-btn">▶ НАЧАТЬ ШОУ</button>
+        <div class="secondary-buttons">
+            <button id="how-to-play-btn" class="secondary-btn">❓ КАК ИГРАТЬ?</button>
+            <button id="open-level-select" class="secondary-btn">📋 УРОВНИ</button>
+        </div>
+    </div>
+    
+    <!-- Панель выбора уровня -->
     <div id="level-select">
-        <div id="level-select-title">Выбор уровня</div>
+        <div id="level-select-title">ВЫБОР УРОВНЯ</div>
         <div id="level-buttons"></div>
+        <button id="close-level-select">ЗАКРЫТЬ</button>
     </div>
 </div>
+
 <div id="game-over">
     <div id="level-complete-msg">🎉 УРОВЕНЬ ПРОЙДЕН! 🎉</div>
     <h2 id="game-over-title">GAME OVER</h2>
@@ -253,6 +305,7 @@
 const LEVELS = {
     level1: {
         name: "СПЛЕТНИ",
+        help: "Собери все точки, чтобы победить!\n\nСобирай водку — она даёт охоту на 7 секунд, во время которой можно есть врагов.",
         map: [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             [1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
@@ -281,6 +334,7 @@ const LEVELS = {
     },
     level2: {
         name: "КОМНАТА АЛЛЫ",
+        help: "Собери 5 предметов, чтобы ослабить Аллу.\n\nПока все 5 предметов не собраны — Алла смертельна, даже под водкой!\n\nПосле сбора всех предметов Алла станет уязвимой, но съесть её можно только под ВОДКОЙ.",
         map: [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1],
@@ -495,6 +549,38 @@ document.getElementById('btn-mute-sfx').addEventListener('click', () => { SETTIN
 document.getElementById('btn-pause').addEventListener('click', () => { if(gameRunning) togglePause(); });
 document.getElementById('pause-resume-btn').addEventListener('click', () => { if(gameRunning && isPaused) togglePause(); });
 
+document.getElementById('btn-help').addEventListener('click', () => {
+    if(!gameRunning) return;
+    if(!isPaused) togglePause(); // ставим на паузу
+    const help = document.getElementById('help-screen');
+    document.getElementById('help-level-name').textContent = `УРОВЕНЬ ${currentLevelKey.replace('level','')}: ${currentLevel.name}`;
+    document.getElementById('help-text').textContent = currentLevel.help || 'Правила не заданы';
+    help.style.display = 'flex';
+});
+
+document.getElementById('help-close-btn').addEventListener('click', () => {
+    document.getElementById('help-screen').style.display = 'none';
+    if(gameRunning && isPaused) togglePause(); // продолжаем игру, если были на паузе
+});
+
+document.getElementById('how-to-play-btn').addEventListener('click', () => {
+    document.getElementById('help-level-name').textContent = 'КАК ИГРАТЬ';
+    let text = 'ЦЕЛЬ ИГРЫ:\n';
+    Object.keys(LEVELS).forEach((key, i) => {
+        text += `\nУРОВЕНЬ ${i+1} — ${LEVELS[key].name}:\n${LEVELS[key].help || 'Правила не заданы'}\n`;
+    });
+    document.getElementById('help-text').textContent = text;
+    document.getElementById('help-screen').style.display = 'flex';
+});
+
+// Кнопки главного меню
+document.getElementById('open-level-select').addEventListener('click', () => {
+    document.getElementById('level-select').style.display = 'flex';
+});
+document.getElementById('close-level-select').addEventListener('click', () => {
+    document.getElementById('level-select').style.display = 'none';
+});
+
 const particles = [];
 class Particle {
     constructor(x, y, color) {
@@ -533,7 +619,7 @@ function renderLevelButtons() {
 // ==========================================
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 let TILE = IS_TOUCH ? 30 : 50;
-let DPR = Math.min(window.devicePixelRatio || 1, 2); // Ограничим до 2 для производительности
+let DPR = Math.min(window.devicePixelRatio || 1, 2);
 
 const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
 let cameraX = 0, cameraY = 0;
@@ -650,6 +736,8 @@ function togglePause() {
 function goToMainMenu() {
     gameRunning=false; isPaused=false; huntMode=false; audio.stopAll();
     document.getElementById('btn-pause').style.display='none';
+    document.getElementById('btn-help').style.display='none';
+    document.getElementById('help-screen').style.display='none';
     document.getElementById('joystick-zone').style.display='none';
     document.getElementById('pause-screen').style.display='none';
     document.getElementById('game-over').style.display='none';
@@ -687,7 +775,7 @@ function eatBoss(ts) {
     if(bossDefeated) return; bossDefeated = true;
     score += currentLevel.boss.eatScore; document.getElementById('score').textContent = score;
     bossVictoryTimer = ts + 3500; gameRunning = false;
-    document.getElementById('btn-pause').style.display='none'; document.getElementById('joystick-zone').style.display='none';
+    document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none';
     audio.stopAll(); audio.playFile(currentLevel.boss.eatSound);
     for(let i=0;i<80;i++) spawnParticles(boss.visualX+TILE/2, boss.visualY+TILE/2, i%2?'#ffd700':'#ff2e63', 1);
     setTimeout(()=>{ winLevel(); }, 3500); requestAnimationFrame(gameLoop);
@@ -905,7 +993,6 @@ function gameLoop(ts) {
     if(ts - lastFrameTime < 16.6) { requestAnimationFrame(gameLoop); return; }
     lastFrameTime = ts;
     
-    // Ограничиваем логику в «логических» координатах
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
 
     if(gameRunning){ updatePlayer(ts); updateEnemies(ts); updateBoss(ts); }
@@ -996,6 +1083,7 @@ function preloadLevelImages() {
 function loadLevel(key) {
     currentLevelKey = key; currentLevel = LEVELS[key];
     if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; }
+    document.getElementById('help-screen').style.display='none';
     COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length;
     HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
     resizeCanvas();
@@ -1023,6 +1111,8 @@ function loadLevel(key) {
 }
 
 function startLevel(key) {
+    document.getElementById('start-screen').style.display='none';
+    document.getElementById('level-select').style.display='none';
     if(levelLoaded[key]) { actuallyStartLevel(key); return; }
     const level = LEVELS[key];
     const ui = showLoadingScreen(level, key);
@@ -1048,6 +1138,7 @@ function actuallyStartLevel(key) {
     gameRunning=true; isPaused=false; huntMode=false; bossDefeated=false;
     enemiesEatenInHunt=0; document.getElementById('hunt-ui').style.display='none';
     document.getElementById('btn-pause').style.display='flex'; document.getElementById('btn-pause').textContent='⏸️';
+    document.getElementById('btn-help').style.display='flex';
     if(IS_TOUCH) document.getElementById('joystick-zone').style.display='block';
     playerMoveTime = performance.now(); lastFrameTime = 0;
     enemies.forEach(e=>e.lastMoveTime=performance.now());
@@ -1058,12 +1149,11 @@ function actuallyStartLevel(key) {
 function startGame(levelKey) {
     score=0;
     audio.init(); audioCtxState.init(); audioCtxState.unlock();
-    document.getElementById('start-screen').style.display='none';
     startLevel(levelKey||'level1');
 }
 function winLevel() {
     gameRunning=false; isPaused=false; audio.playWin();
-    document.getElementById('btn-pause').style.display='none'; document.getElementById('joystick-zone').style.display='none';
+    document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none';
     const lk = Object.keys(LEVELS); const idx = lk.indexOf(currentLevelKey);
     if(idx>=0 && idx<lk.length-1) unlockLevel(lk[idx+1]);
     renderLevelButtons();
@@ -1073,7 +1163,7 @@ function winLevel() {
 }
 function gameOver() {
     gameRunning=false; isPaused=false; audio.stopAll(); audio.play('death');
-    document.getElementById('btn-pause').style.display='none'; document.getElementById('joystick-zone').style.display='none';
+    document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none';
     shakeTimer=20; const flash = document.getElementById('death-flash'); flash.style.display='block';
     setTimeout(()=>{flash.style.display='none';},200);
     document.getElementById('level-complete-msg').style.display='none'; document.getElementById('game-over-title').style.display='block';
