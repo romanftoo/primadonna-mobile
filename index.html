@@ -25,7 +25,7 @@
         }
         canvas {
             background: #080410;
-            image-rendering: auto;
+            image-rendering: pixelated;
             display: block;
             width: 100vw;
             height: 100vh;
@@ -529,13 +529,12 @@ function renderLevelButtons() {
 }
 
 // ==========================================
-// 🎮 УНИВЕРСАЛЬНЫЕ НАСТРОЙКИ + RETINA
+// 🎮 УНИВЕРСАЛЬНЫЕ НАСТРОЙКИ (БЕЗ DPR)
 // ==========================================
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 let TILE = IS_TOUCH ? 30 : 50;
 
 const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
-let DPR = Math.min(window.devicePixelRatio || 1, 2); // Ограничим до 2, чтобы не было тормозов на 3x
 let cameraX = 0, cameraY = 0;
 let COLS, ROWS;
 let HEAD_SIZE = Math.round(TILE * 1.5);
@@ -629,12 +628,8 @@ if(IS_TOUCH) {
 }
 
 function resizeCanvas() {
-    DPR = Math.min(window.devicePixelRatio || 1, 2);
-    canvas.width = window.innerWidth * DPR;
-    canvas.height = window.innerHeight * DPR;
-    canvas.style.width = window.innerWidth + 'px';
-    canvas.style.height = window.innerHeight + 'px';
-    ctx.imageSmoothingEnabled = true; // Включаем сглаживание для Retina
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
 }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
@@ -907,26 +902,18 @@ function gameLoop(ts) {
     if(gameRunning){ updatePlayer(ts); updateEnemies(ts); updateBoss(ts); }
     let tx=0,ty=0; if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; }
     
-    // Масштабируем контекст под Retina (DPR)
-    ctx.save();
-    ctx.scale(DPR, DPR);
-
     const halfW = window.innerWidth / 2, halfH = window.innerHeight / 2;
     let targetX = player.visualX + TILE/2 - halfW, targetY = player.visualY + TILE/2 - halfH;
     cameraX = lerp(cameraX, targetX, 0.15); cameraY = lerp(cameraY, targetY, 0.15);
     
+    ctx.save();
     ctx.translate(-cameraX + tx, -cameraY + ty);
     ctx.clearRect(cameraX-20, cameraY-20, window.innerWidth+40, window.innerHeight+40);
     
     drawMap(); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(); drawPlayer(); drawParticles();
     ctx.restore();
 
-    if(bossDefeated) {
-        ctx.save();
-        ctx.scale(DPR, DPR);
-        drawBossVictoryAnimation(ts);
-        ctx.restore();
-    }
+    if(bossDefeated) drawBossVictoryAnimation(ts);
     if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop);
 }
 
