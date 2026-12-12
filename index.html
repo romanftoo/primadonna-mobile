@@ -176,27 +176,29 @@
         }
         #loading-percent { margin-top: 12px; font-size: 1.1em; color: #aaa; letter-spacing: 1px; }
         
-        #pause-screen, #help-screen {
+        #pause-screen, #help-screen, #level-rules-screen {
             display: none; position: fixed; inset: 0;
-            background: rgba(15,5,24,0.9); backdrop-filter: blur(8px);
+            background: rgba(15,5,24,0.95); backdrop-filter: blur(8px);
             flex-direction: column; align-items: center; justify-content: center;
             z-index: 95; padding: 20px; text-align: center;
         }
         #help-screen { z-index: 96; }
+        #level-rules-screen { z-index: 106; } /* поверх списка уровней */
+        
         #pause-text { font-size: 2.5em; color: #fff; text-shadow: 0 0 20px #fff; margin-bottom: 16px; }
         #pause-hint { font-size: 1em; color: #888; margin-bottom: 24px; }
-        #pause-resume-btn, #pause-menu-btn, #help-close-btn {
+        #pause-resume-btn, #pause-menu-btn, #help-close-btn, #rules-ok-btn {
             font-size: 1.2em; padding: 14px 32px; color: #fff;
             border: none; border-radius: 50px; cursor: pointer; font-family: inherit; font-weight: bold;
             margin-bottom: 12px; min-width: 220px;
         }
         #pause-resume-btn { background: #ff2e63; box-shadow: 0 0 15px rgba(255,46,99,0.5); }
         #pause-menu-btn { background: #6c5ce7; box-shadow: 0 0 15px rgba(108,92,231,0.5); }
-        #help-close-btn { background: #d4af37; color: #2b1a00; box-shadow: 0 0 15px rgba(212,175,55,0.5); }
+        #help-close-btn, #rules-ok-btn { background: #d4af37; color: #2b1a00; box-shadow: 0 0 15px rgba(212,175,55,0.5); }
 
-        #help-title { font-size: 1.2em; color: #aaa; letter-spacing: 2px; margin-bottom: 8px; }
-        #help-level-name { font-size: 2em; color: #ffd700; text-shadow: 0 0 20px #ffd700; margin-bottom: 24px; }
-        #help-text { font-size: 1.1em; color: #fff; line-height: 1.6; max-width: 500px; margin-bottom: 32px; white-space: pre-line; }
+        #help-title, #rules-title { font-size: 1.2em; color: #aaa; letter-spacing: 2px; margin-bottom: 8px; }
+        #help-level-name, #rules-level-name { font-size: 2em; color: #ffd700; text-shadow: 0 0 20px #ffd700; margin-bottom: 24px; }
+        #help-text, #rules-text { font-size: 1.1em; color: #fff; line-height: 1.6; max-width: 500px; margin-bottom: 32px; white-space: pre-line; }
 
         #game-over {
             display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -270,6 +272,12 @@
     <div id="help-level-name">УРОВЕНЬ 1</div>
     <div id="help-text"></div>
     <button id="help-close-btn">ПОНЯТНО</button>
+</div>
+<div id="level-rules-screen">
+    <div id="rules-title">ПРАВИЛА УРОВНЯ</div>
+    <div id="rules-level-name">УРОВЕНЬ 1</div>
+    <div id="rules-text"></div>
+    <button id="rules-ok-btn">ОК</button>
 </div>
 
 <div id="start-screen">
@@ -378,7 +386,9 @@ const LEVELS = {
             { img: 'item_microphone.png', sound: 'micro.mp3',     name: 'Микрофон' },
             { img: 'item_condom.png',     sound: 'condom.mp3',    name: 'Презерватив' },
             { img: 'item_guitar.png',     sound: 'guitar.mp3',    name: 'Гитара' }
-        ]
+        ],
+        dogGrowlSound: 'dog_growl.mp3',
+        dogWhineSound: 'dog_whine.mp3'
     }
 };
 let currentLevelKey = 'level1';
@@ -439,10 +449,11 @@ const audioCtxState = {
 };
 
 const audio = {
-    cache: {}, bg: null, hunt: null, boss: null, win: null, sfx: {},
+    cache: {}, bg: null, hunt: null, boss: null, win: null, sfx: {}, menuMusic: null,
     init() {
         this.win = this.getOrCreate('win', 'win.mp3', true);
         this.getOrCreate('death', 'death.mp3', false);
+        this.menuMusic = this.getOrCreate('menu', 'main_menu.mp3', true);
         this.applyMute();
     },
     getOrCreate(name, src, loop) {
@@ -466,6 +477,8 @@ const audio = {
             this.sfx.winalla = this.getOrCreate('winalla', level.boss.eatSound, false);
         }
         if(level.specialItems) level.specialItems.forEach((it, i) => this.getOrCreate('item_' + i + '_' + it.sound, it.sound, false));
+        if(level.dogGrowlSound) this.sfx.dogGrowl = this.getOrCreate('dogGrowl', level.dogGrowlSound, false);
+        if(level.dogWhineSound) this.sfx.dogWhine = this.getOrCreate('dogWhine', level.dogWhineSound, false);
         this.applyMute();
     },
     applyMute() {
@@ -473,6 +486,7 @@ const audio = {
         if(this.hunt) this.hunt.muted = SETTINGS.musicMuted;
         if(this.boss) this.boss.muted = SETTINGS.musicMuted;
         if(this.win) this.win.muted = SETTINGS.musicMuted;
+        if(this.menuMusic) this.menuMusic.muted = SETTINGS.musicMuted;
         Object.values(this.sfx).forEach(a => { if(a) a.muted = SETTINGS.sfxMuted; });
         Object.keys(this.cache).forEach(k => {
             const a = this.cache[k];
@@ -493,8 +507,19 @@ const audio = {
         if(SETTINGS.sfxMuted) return;
         const a = new Audio(file); a.play().catch(()=>{});
     },
+    playMenuMusic() {
+        if(SETTINGS.musicMuted) return;
+        if(this.menuMusic) {
+            this.menuMusic.currentTime = 0;
+            this.menuMusic.play().catch(() => setTimeout(() => this.menuMusic.play().catch(()=>{}), 300));
+        }
+    },
+    stopMenuMusic() {
+        if(this.menuMusic) this.menuMusic.pause();
+    },
     startBg() {
         if(SETTINGS.musicMuted) return;
+        this.stopMenuMusic();
         if(this.boss) this.boss.pause();
         if(this.hunt) this.hunt.pause();
         if(this.win) this.win.pause();
@@ -544,7 +569,7 @@ const audio = {
         else if(this.bg) this.bg.play().catch(()=>{});
     }
 };
-document.getElementById('btn-mute-music').addEventListener('click', () => { SETTINGS.musicMuted = !SETTINGS.musicMuted; saveSettings(); audio.applyMute(); });
+document.getElementById('btn-mute-music').addEventListener('click', () => { SETTINGS.musicMuted = !SETTINGS.musicMuted; saveSettings(); audio.applyMute(); if(SETTINGS.musicMuted) audio.stopMenuMusic(); else if(!gameRunning) audio.playMenuMusic(); });
 document.getElementById('btn-mute-sfx').addEventListener('click', () => { SETTINGS.sfxMuted = !SETTINGS.sfxMuted; saveSettings(); audio.applyMute(); });
 document.getElementById('btn-pause').addEventListener('click', () => { if(gameRunning) togglePause(); });
 document.getElementById('pause-resume-btn').addEventListener('click', () => { if(gameRunning && isPaused) togglePause(); });
@@ -552,36 +577,38 @@ document.getElementById('pause-resume-btn').addEventListener('click', () => { if
 // Открытие правил во время игры (кнопка "?")
 document.getElementById('btn-help').addEventListener('click', () => {
     if(!gameRunning) return;
-    if(!isPaused) togglePause(); // ставим на паузу
+    if(!isPaused) togglePause();
     const help = document.getElementById('help-screen');
     document.getElementById('help-level-name').textContent = `УРОВЕНЬ ${currentLevelKey.replace('level','')}: ${currentLevel.name}`;
     document.getElementById('help-text').textContent = currentLevel.help || 'Правила не заданы';
     help.style.display = 'flex';
 });
 
-// Закрытие справки (возвращает в игру)
 document.getElementById('help-close-btn').addEventListener('click', () => {
     document.getElementById('help-screen').style.display = 'none';
-    if(gameRunning && isPaused) togglePause(); // продолжаем игру
+    if(gameRunning && isPaused) togglePause();
 });
 
-// Кнопка "Как играть" открывает список уровней (для правил)
 document.getElementById('how-to-play-btn').addEventListener('click', () => {
     renderLevelButtons(true); 
     document.getElementById('level-select-title').textContent = 'ПРАВИЛА УРОВНЕЙ';
     document.getElementById('level-select').style.display = 'flex';
 });
 
-// Кнопка "Уровни" открывает список уровней (для запуска)
 document.getElementById('open-level-select').addEventListener('click', () => {
     renderLevelButtons(false); 
     document.getElementById('level-select-title').textContent = 'ВЫБЕРИ УРОВЕНЬ';
     document.getElementById('level-select').style.display = 'flex';
 });
 
-// Закрыть панель выбора уровня
 document.getElementById('close-level-select').addEventListener('click', () => {
     document.getElementById('level-select').style.display = 'none';
+});
+
+// Кнопка ОК в слое правил (возвращает в список уровней)
+document.getElementById('rules-ok-btn').addEventListener('click', () => {
+    document.getElementById('level-rules-screen').style.display = 'none';
+    document.getElementById('level-select').style.display = 'flex'; // возвращаем список
 });
 
 const particles = [];
@@ -614,16 +641,14 @@ function renderLevelButtons(showHelpMode = false) {
         btn.className = 'level-btn' + (unlocked?'':' locked');
         
         if (showHelpMode) {
-            // Режим: показываем описание уровня
             btn.innerHTML = `Уровень ${i+1}: ${LEVELS[key].name}`;
             btn.addEventListener('click', () => {
-                document.getElementById('level-select').style.display = 'none'; // прячем список
-                document.getElementById('help-level-name').textContent = `УРОВЕНЬ ${i+1}: ${LEVELS[key].name}`;
-                document.getElementById('help-text').textContent = LEVELS[key].help || 'Правила не заданы';
-                document.getElementById('help-screen').style.display = 'flex'; // показываем правила
+                document.getElementById('level-select').style.display = 'none'; 
+                document.getElementById('rules-level-name').textContent = `УРОВЕНЬ ${i+1}: ${LEVELS[key].name}`;
+                document.getElementById('rules-text').textContent = LEVELS[key].help || 'Правила не заданы';
+                document.getElementById('level-rules-screen').style.display = 'flex'; 
             });
         } else {
-            // Режим: запускаем игру
             if(unlocked) { 
                 btn.innerHTML = `Уровень ${i+1}: ${LEVELS[key].name}`; 
                 btn.addEventListener('click', () => startGame(key)); 
@@ -655,6 +680,7 @@ let MAP=[], levelStartTime=0, safeRect=null;
 let boss=null, bossPhase=1, collectedItems=0, bossDefeated=false, bossVictoryTimer=0;
 let speedBoostUntil=0;
 let lastFrameTime = 0;
+let dogGrowlActive = false;
 
 const heroImg = new Image(); heroImg.src="hero.png";
 const vodkaImg = new Image(); vodkaImg.src="vodka.png";
@@ -759,6 +785,7 @@ function goToMainMenu() {
     document.getElementById('btn-pause').style.display='none';
     document.getElementById('btn-help').style.display='none';
     document.getElementById('help-screen').style.display='none';
+    document.getElementById('level-rules-screen').style.display='none';
     document.getElementById('joystick-zone').style.display='none';
     document.getElementById('pause-screen').style.display='none';
     document.getElementById('game-over').style.display='none';
@@ -766,6 +793,7 @@ function goToMainMenu() {
     document.getElementById('item-counter').style.display='none';
     document.getElementById('start-screen').style.display='flex';
     renderLevelButtons(false);
+    audio.playMenuMusic(); // включаем музыку меню
 }
 function spawnRescueVodka() {
     if(!currentLevel.boss || MAP.some(r=>r.includes(4))) return false;
@@ -787,7 +815,15 @@ function eatEnemy(en, ts) {
     en.respawnTimer = ts + currentLevel.respawnTime;
     score += 200 * Math.pow(2, enemiesEatenInHunt); enemiesEatenInHunt++;
     document.getElementById('score').textContent = score;
-    audio.play('eat');
+    
+    // Проверка на собаку (enemy2_1)
+    if (en.img && en.img.src.includes('enemy2_1') && audio.sfx.dogWhine) {
+        audio.sfx.dogWhine.currentTime = 0;
+        audio.sfx.dogWhine.play().catch(()=>{});
+    } else {
+        audio.play('eat');
+    }
+
     spawnParticles(en.visualX+TILE/2, en.visualY+TILE/2, '#ff00ff', 20);
     speedBoostUntil = ts + 3000;
     spawnParticles(player.visualX+TILE/2, player.visualY+TILE/2, '#00ff88', 30);
@@ -863,6 +899,23 @@ function updateEnemies(ts) {
         const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay;
         if(ts-en.lastMoveTime < myDelay) return;
         if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; }
+        
+        // Логика рычания собаки (enemy2_1)
+        if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) {
+            const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y);
+            if (distToPlayer <= 3) {
+                if (!en.isGrowling) {
+                    en.isGrowling = true;
+                    if (audio.sfx.dogGrowl) {
+                        audio.sfx.dogGrowl.currentTime = 0;
+                        audio.sfx.dogGrowl.play().catch(()=>{});
+                    }
+                }
+            } else {
+                en.isGrowling = false;
+            }
+        }
+
         const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
         const valid=dirs.filter(d=>{
             const nx=en.x+d.x, ny=en.y+d.y;
@@ -1065,6 +1118,8 @@ async function preloadLevelAssets(level, onProgress, onDone) {
     if(level.music.boss) files.push(level.music.boss);
     if(level.boss) { files.push(level.boss.img); files.push(level.boss.imgVulnerable); files.push(level.boss.vulnerableSound); files.push(level.boss.eatSound); }
     if(level.specialItems) level.specialItems.forEach(it => { files.push(it.img); files.push(it.sound); });
+    if(level.dogGrowlSound) files.push(level.dogGrowlSound);
+    if(level.dogWhineSound) files.push(level.dogWhineSound);
     
     const unique = [...new Set(files)];
     const total = unique.length;
@@ -1105,6 +1160,7 @@ function loadLevel(key) {
     currentLevelKey = key; currentLevel = LEVELS[key];
     if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; }
     document.getElementById('help-screen').style.display='none';
+    document.getElementById('level-rules-screen').style.display='none';
     COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length;
     HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
     resizeCanvas();
@@ -1115,7 +1171,7 @@ function loadLevel(key) {
     player.x=sp.player.x; player.y=sp.player.y; player.dir={x:0,y:0}; player.nextDir={x:0,y:0};
     player.visualX=player.x*TILE; player.visualY=player.y*TILE;
     preloadLevelImages();
-    enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0 }));
+    enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0, isGrowling:false }));
     enemiesEatenInHunt=0; boss=null; bossPhase=1; collectedItems=0; bossDefeated=false; bossVictoryTimer=0; speedBoostUntil=0;
     if(currentLevel.boss) {
         boss = { x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1}, img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable, visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0 };
@@ -1134,6 +1190,7 @@ function loadLevel(key) {
 function startLevel(key) {
     document.getElementById('start-screen').style.display='none';
     document.getElementById('level-select').style.display='none';
+    audio.stopMenuMusic(); // останавливаем музыку меню
     if(levelLoaded[key]) { actuallyStartLevel(key); return; }
     const level = LEVELS[key];
     const ui = showLoadingScreen(level, key);
@@ -1202,6 +1259,11 @@ document.getElementById('start-btn').addEventListener('click', () => startGame('
 document.getElementById('restart-btn').addEventListener('click', () => { score=0; startLevel(currentLevelKey); });
 document.addEventListener('touchstart', () => audioCtxState.unlock(), { passive: true, once: true });
 document.addEventListener('mousedown', () => audioCtxState.unlock(), { once: true });
+
+// При загрузке страницы включаем музыку меню (если разрешено)
+window.addEventListener('load', () => {
+    if(!SETTINGS.musicMuted) audio.playMenuMusic();
+});
 </script>
 </body>
 </html>
