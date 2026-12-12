@@ -363,24 +363,17 @@ function updateMuteButtons() {
 // 🎵 WEB AUDIO для плавного сбора точек (только тач)
 // ==========================================
 const audioCtxState = {
-    ctx: null,
-    dotBuffer: null,
-    ready: false,
+    ctx: null, dotBuffer: null, ready: false,
     init() {
         if(this.ctx) return;
         try {
             const AC = window.AudioContext || window.webkitAudioContext;
             this.ctx = new AC();
-        } catch(e) { console.warn('Web Audio не доступен', e); return; }
-        fetch('dot.mp3')
-            .then(r => r.arrayBuffer())
-            .then(buf => this.ctx.decodeAudioData(buf))
-            .then(decoded => { this.dotBuffer = decoded; this.ready = true; })
-            .catch(e => console.warn('dot.mp3 не загрузился в Web Audio', e));
+        } catch(e) { return; }
+        fetch('dot.mp3').then(r => r.arrayBuffer()).then(buf => this.ctx.decodeAudioData(buf))
+            .then(decoded => { this.dotBuffer = decoded; this.ready = true; }).catch(()=>{});
     },
-    unlock() {
-        if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
-    },
+    unlock() { if(this.ctx && this.ctx.state === 'suspended') this.ctx.resume(); },
     playDot() {
         if(!this.ready || SETTINGS.sfxMuted) return;
         const src = this.ctx.createBufferSource();
@@ -420,11 +413,7 @@ const audio = {
             this.sfx.vulnerable = this.getOrCreate('vulnerable', level.boss.vulnerableSound, false);
             this.sfx.winalla = this.getOrCreate('winalla', level.boss.eatSound, false);
         }
-        if(level.specialItems) {
-            level.specialItems.forEach((it, i) => {
-                this.getOrCreate('item_' + i + '_' + it.sound, it.sound, false);
-            });
-        }
+        if(level.specialItems) level.specialItems.forEach((it, i) => this.getOrCreate('item_' + i + '_' + it.sound, it.sound, false));
         this.applyMute();
     },
     applyMute() {
@@ -442,11 +431,8 @@ const audio = {
     play(name) {
         if(SETTINGS.sfxMuted) return;
         if(name === 'dot') {
-            if(IS_TOUCH) { audioCtxState.playDot(); }
-            else {
-                const el = this.sfx.dot;
-                if(el) { el.currentTime = 0; el.play().catch(()=>{}); }
-            }
+            if(IS_TOUCH) audioCtxState.playDot();
+            else { const el = this.sfx.dot; if(el) { el.currentTime = 0; el.play().catch(()=>{}); } }
             return;
         }
         const el = this.sfx[name]; if(el) { el.currentTime = 0; el.play().catch(()=>{}); }
@@ -462,18 +448,12 @@ const audio = {
         if(this.win) this.win.pause();
         if(this.bg) {
             this.bg.currentTime = 0;
-            const tryPlay = () => {
-                this.bg.play().catch(() => {
-                    setTimeout(() => { this.bg.play().catch(()=>{}); }, 300);
-                });
-            };
-            tryPlay();
+            this.bg.play().catch(() => setTimeout(() => this.bg.play().catch(()=>{}), 300));
         }
     },
     switchToHunt() {
         if(SETTINGS.musicMuted) return;
-        if(this.hunt) {
-            if(!this.hunt.paused) return;
+        if(this.hunt && this.hunt.paused) {
             if(this.bg) this.bg.pause();
             this.hunt.currentTime = 0;
             this.hunt.play().catch(()=>{});
@@ -481,8 +461,7 @@ const audio = {
     },
     switchToBg() {
         if(SETTINGS.musicMuted) return;
-        if(this.bg) {
-            if(!this.bg.paused) return;
+        if(this.bg && this.bg.paused) {
             if(this.hunt) this.hunt.pause();
             this.bg.currentTime = 0;
             this.bg.play().catch(()=>{});
@@ -576,7 +555,6 @@ const heroImg = new Image(); heroImg.src="hero.png";
 const vodkaImg = new Image(); vodkaImg.src="vodka.png";
 let enemyImages=[]; const bossImages={normal:null,vulnerable:null};
 let specialItemImages=[], specialItemPositions=[];
-
 const levelLoaded = {};
 
 const player = { x:9, y:7, dir:{x:0,y:0}, nextDir:{x:0,y:0}, visualX:9*TILE, visualY:7*TILE };
@@ -610,12 +588,9 @@ function inSafeRect(x,y) { if(!safeRect) return false; return x>=safeRect.x1&&x<
 const joyZone = document.getElementById('joystick-zone');
 const joyBase = document.getElementById('joystick-base');
 const joyStick = document.getElementById('joystick-stick');
-
-let joyActive = false;
-let joyStartX = 0, joyStartY = 0;
+let joyActive = false, joyStartX = 0, joyStartY = 0;
 let joyCurrentDir = { x: 0, y: 0 };
-const JOY_DEADZONE = 24;
-const JOY_MAX_RADIUS = 60;
+const JOY_DEADZONE = 24, JOY_MAX_RADIUS = 60;
 
 function setMobileDir(dx, dy) {
     if(!gameRunning || isPaused) return;
@@ -623,20 +598,15 @@ function setMobileDir(dx, dy) {
     player.nextDir = { x: dx, y: dy };
 }
 function joyStart(e) {
-    if(!gameRunning || isPaused) return;
-    e.preventDefault();
+    if(!gameRunning || isPaused) return; e.preventDefault();
     const t = e.touches ? e.touches[0] : e;
-    joyActive = true;
-    joyStartX = t.clientX; joyStartY = t.clientY;
+    joyActive = true; joyStartX = t.clientX; joyStartY = t.clientY;
     joyCurrentDir = { x: 0, y: 0 };
-    joyBase.style.left = t.clientX + 'px';
-    joyBase.style.top = t.clientY + 'px';
-    joyBase.classList.add('active');
-    joyStick.style.transform = 'translate(0,0)';
+    joyBase.style.left = t.clientX + 'px'; joyBase.style.top = t.clientY + 'px';
+    joyBase.classList.add('active'); joyStick.style.transform = 'translate(0,0)';
 }
 function joyMove(e) {
-    if(!joyActive) return;
-    e.preventDefault();
+    if(!joyActive) return; e.preventDefault();
     const t = e.touches ? e.touches[0] : e;
     let dx = t.clientX - joyStartX, dy = t.clientY - joyStartY;
     const dist = Math.sqrt(dx*dx + dy*dy);
@@ -645,20 +615,13 @@ function joyMove(e) {
     joyStick.style.transform = `translate(${vx}px, ${vy}px)`;
     if(dist < JOY_DEADZONE) return;
     let dirX = 0, dirY = 0;
-    if(Math.abs(dx) > Math.abs(dy)) dirX = dx > 0 ? 1 : -1;
-    else dirY = dy > 0 ? 1 : -1;
-    if(dirX !== joyCurrentDir.x || dirY !== joyCurrentDir.y) {
-        joyCurrentDir = { x: dirX, y: dirY };
-        setMobileDir(dirX, dirY);
-    }
+    if(Math.abs(dx) > Math.abs(dy)) dirX = dx > 0 ? 1 : -1; else dirY = dy > 0 ? 1 : -1;
+    if(dirX !== joyCurrentDir.x || dirY !== joyCurrentDir.y) { joyCurrentDir = { x: dirX, y: dirY }; setMobileDir(dirX, dirY); }
 }
 function joyEnd(e) {
-    if(!joyActive) return;
-    e.preventDefault();
-    joyActive = false;
-    joyCurrentDir = { x: 0, y: 0 };
-    joyBase.classList.remove('active');
-    joyStick.style.transform = 'translate(0,0)';
+    if(!joyActive) return; e.preventDefault();
+    joyActive = false; joyCurrentDir = { x: 0, y: 0 };
+    joyBase.classList.remove('active'); joyStick.style.transform = 'translate(0,0)';
 }
 if(IS_TOUCH) {
     joyZone.addEventListener('touchstart', joyStart, { passive: false });
@@ -667,10 +630,7 @@ if(IS_TOUCH) {
     joyZone.addEventListener('touchcancel', joyEnd, { passive: false });
 }
 
-function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-}
+function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
 
@@ -683,8 +643,7 @@ function togglePause() {
     playerMoveTime = performance.now();
 }
 function goToMainMenu() {
-    gameRunning=false; isPaused=false; huntMode=false;
-    audio.stopAll();
+    gameRunning=false; isPaused=false; huntMode=false; audio.stopAll();
     document.getElementById('btn-pause').style.display='none';
     document.getElementById('joystick-zone').style.display='none';
     document.getElementById('pause-screen').style.display='none';
@@ -694,12 +653,9 @@ function goToMainMenu() {
     document.getElementById('start-screen').style.display='flex';
     renderLevelButtons();
 }
-function checkMilestones(n) {
-    if(n>=1500 && !milestonesReached[1500]) { audio.play('ms1500'); milestonesReached[1500]=true; }
-}
+function checkMilestones(n) { if(n>=1500 && !milestonesReached[1500]) { audio.play('ms1500'); milestonesReached[1500]=true; } }
 function spawnRescueVodka() {
-    if(!currentLevel.boss) return false;
-    if(MAP.some(r=>r.includes(4))) return false;
+    if(!currentLevel.boss || MAP.some(r=>r.includes(4))) return false;
     let best=null, bestDist=-1;
     for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) {
         const c=MAP[y][x];
@@ -712,8 +668,7 @@ function spawnRescueVodka() {
     if(!best) return false;
     MAP[best.y][best.x] = 4;
     spawnParticles(best.x*TILE+TILE/2, best.y*TILE+TILE/2, '#ffd700', 25);
-    audio.play('vodka');
-    return true;
+    audio.play('vodka'); return true;
 }
 function eatEnemy(en, ts) {
     en.respawnTimer = ts + currentLevel.respawnTime;
@@ -722,23 +677,16 @@ function eatEnemy(en, ts) {
     audio.play('eat'); checkMilestones(score);
     spawnParticles(en.visualX+TILE/2, en.visualY+TILE/2, '#ff00ff', 20);
     speedBoostUntil = ts + 3000;
-    // Зелёная вспышка при ускорении
     spawnParticles(player.visualX+TILE/2, player.visualY+TILE/2, '#00ff88', 30);
 }
 function eatBoss(ts) {
-    if(bossDefeated) return;
-    bossDefeated = true;
-    score += currentLevel.boss.eatScore;
-    document.getElementById('score').textContent = score;
-    bossVictoryTimer = ts + 3500;
-    gameRunning = false;
-    document.getElementById('btn-pause').style.display='none';
-    document.getElementById('joystick-zone').style.display='none';
-    audio.stopAll();
-    audio.playFile(currentLevel.boss.eatSound);
+    if(bossDefeated) return; bossDefeated = true;
+    score += currentLevel.boss.eatScore; document.getElementById('score').textContent = score;
+    bossVictoryTimer = ts + 3500; gameRunning = false;
+    document.getElementById('btn-pause').style.display='none'; document.getElementById('joystick-zone').style.display='none';
+    audio.stopAll(); audio.playFile(currentLevel.boss.eatSound);
     for(let i=0;i<80;i++) spawnParticles(boss.visualX+TILE/2, boss.visualY+TILE/2, i%2?'#ffd700':'#ff2e63', 1);
-    setTimeout(()=>{ winLevel(); }, 3500);
-    requestAnimationFrame(gameLoop);
+    setTimeout(()=>{ winLevel(); }, 3500); requestAnimationFrame(gameLoop);
 }
 
 function updatePlayer(ts) {
@@ -763,8 +711,6 @@ function updatePlayer(ts) {
             if(!wasHunt) enemiesEatenInHunt=0;
             huntMode=true; huntEndTime=ts+currentLevel.huntDuration;
             document.getElementById('hunt-ui').style.display='flex';
-            document.getElementById('kill-counter').style.display='block';
-            document.getElementById('kills').textContent = enemiesEatenInHunt;
             audio.play('vodka');
             if(!wasHunt && currentLevel.music.hunt) audio.switchToHunt();
             checkMilestones(score);
@@ -778,26 +724,16 @@ function updatePlayer(ts) {
                 if(snd && !SETTINGS.sfxMuted) { snd.currentTime = 0; snd.play().catch(()=>{}); }
                 spawnParticles(player.visualX+TILE/2, player.visualY+TILE/2, '#00d2ff', 20);
             }
-            collectedItems++;
-            document.getElementById('items').textContent = collectedItems;
+            collectedItems++; document.getElementById('items').textContent = collectedItems;
             if(collectedItems >= currentLevel.specialItems.length && bossPhase===1) {
-                bossPhase=2;
-                audio.play('vulnerable');
+                bossPhase=2; audio.play('vulnerable');
                 setTimeout(()=>audio.startBoss(), 500);
-                huntMode=false;
-                document.getElementById('hunt-ui').style.display='none';
+                huntMode=false; document.getElementById('hunt-ui').style.display='none';
                 spawnRescueVodka();
             }
         }
-        enemies.forEach(en => {
-            if(en.respawnTimer===0 && en.x===player.x && en.y===player.y) {
-                if(huntMode) eatEnemy(en,ts); else gameOver();
-            }
-        });
-        if(boss && !bossDefeated && boss.x===player.x && boss.y===player.y) {
-            if(bossPhase===2 && huntMode) eatBoss(ts);
-            else gameOver();
-        }
+        enemies.forEach(en => { if(en.respawnTimer===0 && en.x===player.x && en.y===player.y) { if(huntMode) eatEnemy(en,ts); else gameOver(); } });
+        if(boss && !bossDefeated && boss.x===player.x && boss.y===player.y) { if(bossPhase===2 && huntMode) eatBoss(ts); else gameOver(); }
         document.getElementById('score').textContent = score;
         if(dotsLeft<=0 && !currentLevel.boss) winLevel();
     }
@@ -809,21 +745,12 @@ function updateEnemies(ts) {
     if(huntMode) {
         const rem = Math.max(0, huntEndTime-ts);
         document.getElementById('hunt-progress-fill').style.width = `${(rem/currentLevel.huntDuration)*100}%`;
-        if(ts>huntEndTime) {
-            huntMode=false;
-            document.getElementById('hunt-ui').style.display='none';
-            if(currentLevel.music.hunt) audio.switchToBg();
-        }
+        if(ts>huntEndTime) { huntMode=false; document.getElementById('hunt-ui').style.display='none'; if(currentLevel.music.hunt) audio.switchToBg(); }
     }
     enemies.forEach((en, idx) => {
         const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay;
         if(ts-en.lastMoveTime < myDelay) return;
-        if(en.respawnTimer>0) {
-            if(ts>en.respawnTimer) {
-                const sp = currentLevel.spawns.enemies[idx];
-                en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts;
-            } return;
-        }
+        if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; }
         const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
         const valid=dirs.filter(d=>{
             const nx=en.x+d.x, ny=en.y+d.y;
@@ -837,23 +764,13 @@ function updateEnemies(ts) {
         });
         if(valid.length>0) {
             let chosen;
-            if(huntMode) {
-                let b=valid[0], m=-Infinity;
-                valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b;
-            } else {
-                if(Math.random()<0.6) {
-                    let b=valid[0], m=Infinity;
-                    valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b;
-                } else chosen=valid[Math.floor(Math.random()*valid.length)];
-            }
+            if(huntMode) { let b=valid[0], m=-Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b; }
+            else { if(Math.random()<0.6) { let b=valid[0], m=Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b; } else chosen=valid[Math.floor(Math.random()*valid.length)]; }
             en.dir=chosen;
             const nx=en.x+en.dir.x, ny=en.y+en.dir.y;
             if(nx===player.x&&ny===player.y) { if(huntMode){eatEnemy(en,ts);return;} else{gameOver();return;} }
             en.x=nx; en.y=ny;
-        } else {
-            const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&canMove(en.x+d.x,en.y+d.y));
-            if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; }
-        }
+        } else { const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&canMove(en.x+d.x,en.y+d.y)); if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; } }
         en.lastMoveTime=ts;
     });
 }
@@ -875,26 +792,13 @@ function updateBoss(ts) {
     });
     if(valid.length>0) {
         let chosen;
-        if(bossPhase===2) {
-            let b=valid[0], m=Infinity;
-            valid.forEach(d=>{const dist=Math.abs((boss.x+d.x)-player.x)+Math.abs((boss.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b;
-        } else {
-            if(Math.random()<0.4) {
-                let b=valid[0], m=Infinity;
-                valid.forEach(d=>{const dist=Math.abs((boss.x+d.x)-player.x)+Math.abs((boss.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b;
-            } else chosen=valid[Math.floor(Math.random()*valid.length)];
-        }
+        if(bossPhase===2) { let b=valid[0], m=Infinity; valid.forEach(d=>{const dist=Math.abs((boss.x+d.x)-player.x)+Math.abs((boss.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b; }
+        else { if(Math.random()<0.4) { let b=valid[0], m=Infinity; valid.forEach(d=>{const dist=Math.abs((boss.x+d.x)-player.x)+Math.abs((boss.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b; } else chosen=valid[Math.floor(Math.random()*valid.length)]; }
         boss.dir=chosen;
         const nx=boss.x+boss.dir.x, ny=boss.y+boss.dir.y;
-        if(nx===player.x && ny===player.y) {
-            if(bossPhase===2 && huntMode){ eatBoss(ts); return; }
-            else { gameOver(); return; }
-        }
+        if(nx===player.x && ny===player.y) { if(bossPhase===2 && huntMode){ eatBoss(ts); return; } else { gameOver(); return; } }
         boss.x=nx; boss.y=ny;
-    } else {
-        const back=dirs.find(d=>d.x===-boss.dir.x&&d.y===-boss.dir.y&&canMove(boss.x+d.x,boss.y+d.y));
-        if(back){ boss.dir=back; boss.x+=back.x; boss.y+=back.y; }
-    }
+    } else { const back=dirs.find(d=>d.x===-boss.dir.x&&d.y===-boss.dir.y&&canMove(boss.x+d.x,boss.y+d.y)); if(back){ boss.dir=back; boss.x+=back.x; boss.y+=back.y; } }
     boss.lastMoveTime=ts;
 }
 
@@ -916,9 +820,7 @@ function drawMap() {
             ctx.strokeStyle='rgba(0,210,255,0.18)'; ctx.lineWidth=1;
             ctx.strokeRect(px+1,py+1,TILE-2,TILE-2);
         } else if(c===4) {
-            // Водка — увеличена на 50% (1.5×TILE)
-            const size = TILE * 1.5;
-            const off = (size - TILE) / 2;
+            const size = TILE * 1.5, off = (size - TILE) / 2;
             if(vodkaImg.complete && vodkaImg.naturalWidth>0) ctx.drawImage(vodkaImg, px - off, py - off, size, size);
             else { ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,TILE/2,0,Math.PI*2); ctx.fill(); }
         }
@@ -931,48 +833,35 @@ function drawSpecialItems() {
             const idx = getSpecialItemIndexAt(x,y);
             if(idx>=0 && idx<specialItemImages.length) {
                 const img = specialItemImages[idx];
-                // Предметы — увеличены на 50% (1.5×TILE)
-                const size = TILE * 1.5;
-                const off = (size - TILE) / 2;
+                const size = TILE * 1.5, off = (size - TILE) / 2;
                 if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img, x*TILE - off, y*TILE - off, size, size);
                 else { ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(x*TILE+TILE/2,y*TILE+TILE/2,TILE/2,0,Math.PI*2); ctx.fill(); }
             }
         }
     }
 }
-function getSpecialItemIndexAt(x,y) {
-    const f = specialItemPositions.find(p=>p.x===x&&p.y===y); return f?f.idx:-1;
-}
+function getSpecialItemIndexAt(x,y) { const f = specialItemPositions.find(p=>p.x===x&&p.y===y); return f?f.idx:-1; }
+
 function drawPlayer() {
     player.visualX=lerp(player.visualX,player.x*TILE,0.45); player.visualY=lerp(player.visualY,player.y*TILE,0.45);
     if(!heroImg.complete || heroImg.naturalWidth===0) {
-        ctx.save(); ctx.fillStyle='#00d2ff'; ctx.beginPath();
-        ctx.arc(player.visualX+TILE/2,player.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
+        ctx.save(); ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(player.visualX+TILE/2,player.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
     }
     ctx.save();
-    if(Date.now()<speedBoostUntil) {
-        const pulse=Math.sin(Date.now()/60)*0.5+0.5;
-        ctx.shadowColor='#00ff88'; ctx.shadowBlur=25+pulse*25;
-    } else { ctx.shadowColor='#00d2ff'; ctx.shadowBlur=20; }
-    ctx.drawImage(heroImg,player.visualX-HEAD_OFFSET,player.visualY-HEAD_OFFSET,HEAD_SIZE,HEAD_SIZE);
-    ctx.restore();
+    if(Date.now()<speedBoostUntil) { const pulse=Math.sin(Date.now()/60)*0.5+0.5; ctx.shadowColor='#00ff88'; ctx.shadowBlur=25+pulse*25; }
+    else { ctx.shadowColor='#00d2ff'; ctx.shadowBlur=20; }
+    ctx.drawImage(heroImg,player.visualX-HEAD_OFFSET,player.visualY-HEAD_OFFSET,HEAD_SIZE,HEAD_SIZE); ctx.restore();
 }
 function drawEnemies() {
     enemies.forEach(en => {
-        if(en.respawnTimer>0) {
-            const sp = currentLevel.spawns.enemies[enemies.indexOf(en)];
-            en.visualX=lerp(en.visualX,sp.x*TILE,0.2); en.visualY=lerp(en.visualY,sp.y*TILE,0.2); return;
-        }
+        if(en.respawnTimer>0) { const sp = currentLevel.spawns.enemies[enemies.indexOf(en)]; en.visualX=lerp(en.visualX,sp.x*TILE,0.2); en.visualY=lerp(en.visualY,sp.y*TILE,0.2); return; }
         en.visualX=lerp(en.visualX,en.x*TILE,0.45); en.visualY=lerp(en.visualY,en.y*TILE,0.45);
         if(!en.img || !en.img.complete || en.img.naturalWidth===0) {
-            ctx.save(); ctx.fillStyle='#ff2e63'; ctx.beginPath();
-            ctx.arc(en.visualX+TILE/2,en.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
+            ctx.save(); ctx.fillStyle='#ff2e63'; ctx.beginPath(); ctx.arc(en.visualX+TILE/2,en.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
         }
         ctx.save();
-        if(huntMode) {
-            const pulse=Math.sin(Date.now()/100)*0.5+0.5;
-            ctx.shadowColor='#ff2e63'; ctx.shadowBlur=20+pulse*10;
-        } else { ctx.shadowColor='#a29bfe'; ctx.shadowBlur=12; }
+        if(huntMode) { const pulse=Math.sin(Date.now()/100)*0.5+0.5; ctx.shadowColor='#ff2e63'; ctx.shadowBlur=20+pulse*10; }
+        else { ctx.shadowColor='#a29bfe'; ctx.shadowBlur=12; }
         ctx.drawImage(en.img,en.visualX-HEAD_OFFSET,en.visualY-HEAD_OFFSET,HEAD_SIZE,HEAD_SIZE); ctx.restore();
     });
 }
@@ -981,67 +870,37 @@ function drawBoss() {
     boss.visualX=lerp(boss.visualX,boss.x*TILE,0.45); boss.visualY=lerp(boss.visualY,boss.y*TILE,0.45);
     const img = (bossPhase===2 && boss.imgVulnerableImg) ? boss.imgVulnerableImg : boss.img;
     if(!img || !img.complete || img.naturalWidth===0) return;
-    // Алла — увеличена на 70% (1.7×HEAD_SIZE)
-    const bossSize = HEAD_SIZE * 1.7;
-    const bossOffset = (bossSize - TILE) / 2;
+    const bossSize = HEAD_SIZE * 1.7, bossOffset = (bossSize - TILE) / 2;
     ctx.save();
-    if(bossPhase===2) {
-        const pulse=Math.sin(Date.now()/80)*0.5+0.5;
-        ctx.shadowColor='#ff0000'; ctx.shadowBlur=25+pulse*15;
-    } else { ctx.shadowColor='#ffd700'; ctx.shadowBlur=20; }
-    ctx.drawImage(img, boss.visualX - bossOffset, boss.visualY - bossOffset, bossSize, bossSize);
-    ctx.restore();
+    if(bossPhase===2) { const pulse=Math.sin(Date.now()/80)*0.5+0.5; ctx.shadowColor='#ff0000'; ctx.shadowBlur=25+pulse*15; }
+    else { ctx.shadowColor='#ffd700'; ctx.shadowBlur=20; }
+    ctx.drawImage(img, boss.visualX - bossOffset, boss.visualY - bossOffset, bossSize, bossSize); ctx.restore();
 }
-function drawParticles() {
-    for(let i=particles.length-1;i>=0;i--){ particles[i].update(); particles[i].draw(ctx); if(particles[i].life<=0) particles.splice(i,1); }
-}
+function drawParticles() { for(let i=particles.length-1;i>=0;i--){ particles[i].update(); particles[i].draw(ctx); if(particles[i].life<=0) particles.splice(i,1); } }
 function drawBossVictoryAnimation(ts) {
     if(!bossDefeated) return;
-    ctx.save();
-    ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(0,0,canvas.width,canvas.height);
-    const elapsed = 3500-(bossVictoryTimer-ts);
-    const scale = Math.min(1, elapsed/500);
-    const alpha = Math.min(1, elapsed/400);
-    ctx.globalAlpha = alpha;
-    ctx.translate(canvas.width/2, canvas.height/2);
-    ctx.scale(scale,scale);
-    ctx.font='bold 32px "Arial Black", Arial, sans-serif';
-    ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.shadowColor='#ffd700'; ctx.shadowBlur=40; ctx.fillStyle='#ffd700';
-    ctx.fillText('АЛЛА ПОВЕРЖЕНА!',0,0);
+    ctx.save(); ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(0,0,canvas.width,canvas.height);
+    const elapsed = 3500-(bossVictoryTimer-ts); const scale = Math.min(1, elapsed/500); const alpha = Math.min(1, elapsed/400);
+    ctx.globalAlpha = alpha; ctx.translate(canvas.width/2, canvas.height/2); ctx.scale(scale,scale);
+    ctx.font='bold 32px "Arial Black", Arial, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
+    ctx.shadowColor='#ffd700'; ctx.shadowBlur=40; ctx.fillStyle='#ffd700'; ctx.fillText('АЛЛА ПОВЕРЖЕНА!',0,0);
     ctx.restore();
-    if(Math.random()<0.5) {
-        spawnParticles(canvas.width/2+(Math.random()-0.5)*300, canvas.height/2+(Math.random()-0.5)*100, Math.random()<0.5?'#ffd700':'#ff2e63', 2);
-    }
+    if(Math.random()<0.5) spawnParticles(canvas.width/2+(Math.random()-0.5)*300, canvas.height/2+(Math.random()-0.5)*100, Math.random()<0.5?'#ffd700':'#ff2e63', 2);
 }
 function gameLoop(ts) {
     if(!gameRunning && !bossDefeated) return;
-    // Ограничение до ~60 FPS (убирает дёрганость на высокогерцовых мониторах)
-    if(ts - lastFrameTime < 16.6) {
-        requestAnimationFrame(gameLoop);
-        return;
-    }
+    if(ts - lastFrameTime < 16.6) { requestAnimationFrame(gameLoop); return; }
     lastFrameTime = ts;
-
     if(gameRunning){ updatePlayer(ts); updateEnemies(ts); updateBoss(ts); }
-    let tx=0,ty=0;
-    if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; }
-
-    const halfW = canvas.width / 2;
-    const halfH = canvas.height / 2;
-    let targetX = player.visualX + TILE/2 - halfW;
-    let targetY = player.visualY + TILE/2 - halfH;
-    cameraX = lerp(cameraX, targetX, 0.15);
-    cameraY = lerp(cameraY, targetY, 0.15);
-
-    ctx.save();
-    ctx.translate(-cameraX + tx, -cameraY + ty);
+    let tx=0,ty=0; if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; }
+    const halfW = canvas.width / 2, halfH = canvas.height / 2;
+    let targetX = player.visualX + TILE/2 - halfW, targetY = player.visualY + TILE/2 - halfH;
+    cameraX = lerp(cameraX, targetX, 0.15); cameraY = lerp(cameraY, targetY, 0.15);
+    ctx.save(); ctx.translate(-cameraX + tx, -cameraY + ty);
     ctx.clearRect(cameraX-20, cameraY-20, canvas.width+40, canvas.height+40);
     drawMap(); drawSpecialItems(); drawEnemies(); drawBoss(); drawPlayer(); drawParticles();
     ctx.restore();
-
     if(bossDefeated) drawBossVictoryAnimation(ts);
-
     if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop);
 }
 
@@ -1050,93 +909,61 @@ function gameLoop(ts) {
 // ==========================================
 function preloadLevelAssets(level, onProgress, onDone) {
     const files = [];
-    files.push('hero.png');
-    files.push('dot.mp3');
-    files.push('death.mp3');
-    files.push('win.mp3');
-    files.push('milestone1500.mp3');
-    if(level.powerItem) {
-        files.push(level.powerItem.img);
-        files.push(level.powerItem.takeSound);
-    }
+    ['hero.png','dot.mp3','death.mp3','win.mp3','milestone1500.mp3'].forEach(f => files.push(f));
+    if(level.powerItem) { files.push(level.powerItem.img); files.push(level.powerItem.takeSound); }
     if(level.enemyImages) level.enemyImages.forEach(f => files.push(f));
     if(level.eatSound) files.push(level.eatSound);
     if(level.music.bg) files.push(level.music.bg);
     if(level.music.hunt) files.push(level.music.hunt);
     if(level.music.boss) files.push(level.music.boss);
-    if(level.boss) {
-        files.push(level.boss.img);
-        files.push(level.boss.imgVulnerable);
-        files.push(level.boss.vulnerableSound);
-        files.push(level.boss.eatSound);
-    }
-    if(level.specialItems) {
-        level.specialItems.forEach(it => {
-            files.push(it.img);
-            files.push(it.sound);
-        });
-    }
+    if(level.boss) { files.push(level.boss.img); files.push(level.boss.imgVulnerable); files.push(level.boss.vulnerableSound); files.push(level.boss.eatSound); }
+    if(level.specialItems) level.specialItems.forEach(it => { files.push(it.img); files.push(it.sound); });
+    
     const unique = [...new Set(files)];
     const total = unique.length;
     let loaded = 0;
     if(total === 0) { onDone(); return; }
 
-    const checkDone = () => {
-        loaded++;
-        onProgress(loaded, total);
-        if(loaded >= total) setTimeout(onDone, 200);
-    };
-
     unique.forEach(src => {
+        let done = false;
+        const once = () => { if(!done) { done = true; loaded++; onProgress(loaded, total); if(loaded >= total) setTimeout(onDone, 200); } };
+        // Страховка: если событие не сработало за 3 секунды
+        const safety = setTimeout(once, 3000);
+        const wrapped = () => { clearTimeout(safety); once(); };
         if(src.endsWith('.mp3')) {
-            const a = new Audio();
-            a.preload = 'auto';
-            a.addEventListener('canplaythrough', checkDone, { once: true });
-            a.addEventListener('error', checkDone, { once: true });
-            a.src = src;
-            a.load();
+            const a = new Audio(); a.preload = 'auto';
+            a.addEventListener('canplaythrough', wrapped, { once: true });
+            a.addEventListener('loadeddata', wrapped, { once: true });
+            a.addEventListener('error', wrapped, { once: true });
+            a.src = src; a.load();
         } else {
             const img = new Image();
-            img.addEventListener('load', checkDone, { once: true });
-            img.addEventListener('error', checkDone, { once: true });
+            img.addEventListener('load', wrapped, { once: true });
+            img.addEventListener('error', wrapped, { once: true });
             img.src = src;
         }
     });
 }
-
 function showLoadingScreen(level, key) {
-    const ls = document.getElementById('loading-screen');
     const title = document.getElementById('loading-level-name');
     const fill = document.getElementById('loading-bar-fill');
     const pct = document.getElementById('loading-percent');
     title.textContent = `УРОВЕНЬ ${key.replace('level','')}: ${level.name}`;
-    fill.style.width = '0%';
-    pct.textContent = '0%';
-    ls.style.display = 'flex';
+    fill.style.width = '0%'; pct.textContent = '0%';
+    document.getElementById('loading-screen').style.display = 'flex';
     return { fill, pct };
 }
-
-function hideLoadingScreen() {
-    document.getElementById('loading-screen').style.display = 'none';
-}
-
 function preloadLevelImages() {
-    enemyImages = [];
-    if(currentLevel.enemyImages) currentLevel.enemyImages.forEach(src=>{ const i=new Image(); i.src=src; enemyImages.push(i); });
-    if(currentLevel.boss) {
-        bossImages.normal = new Image(); bossImages.normal.src = currentLevel.boss.img;
-        bossImages.vulnerable = new Image(); bossImages.vulnerable.src = currentLevel.boss.imgVulnerable;
-    }
-    specialItemImages = [];
-    if(currentLevel.specialItems) currentLevel.specialItems.forEach(it=>{ const i=new Image(); i.src=it.img; specialItemImages.push(i); });
+    enemyImages = []; if(currentLevel.enemyImages) currentLevel.enemyImages.forEach(src=>{ const i=new Image(); i.src=src; enemyImages.push(i); });
+    if(currentLevel.boss) { bossImages.normal = new Image(); bossImages.normal.src = currentLevel.boss.img; bossImages.vulnerable = new Image(); bossImages.vulnerable.src = currentLevel.boss.imgVulnerable; }
+    specialItemImages = []; if(currentLevel.specialItems) currentLevel.specialItems.forEach(it=>{ const i=new Image(); i.src=it.img; specialItemImages.push(i); });
 }
 
 function loadLevel(key) {
     currentLevelKey = key; currentLevel = LEVELS[key];
     if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; }
     COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length;
-    HEAD_SIZE = Math.round(TILE * 1.5);
-    HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
+    HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
     resizeCanvas();
     document.getElementById('level-name').textContent = `УР.${key.replace('level','')}: ${currentLevel.name}`;
     MAP = JSON.parse(JSON.stringify(currentLevel.map));
@@ -1146,55 +973,37 @@ function loadLevel(key) {
     player.visualX=player.x*TILE; player.visualY=player.y*TILE;
     preloadLevelImages();
     enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0 }));
-    enemiesEatenInHunt=0;
-    boss=null; bossPhase=1; collectedItems=0; bossDefeated=false; bossVictoryTimer=0; speedBoostUntil=0;
+    enemiesEatenInHunt=0; boss=null; bossPhase=1; collectedItems=0; bossDefeated=false; bossVictoryTimer=0; speedBoostUntil=0;
     if(currentLevel.boss) {
-        boss = {
-            x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1},
-            img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable,
-            visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0
-        };
-        document.getElementById('item-counter').style.display='block';
-        document.getElementById('items').textContent='0';
-    } else {
-        document.getElementById('item-counter').style.display='none';
-    }
+        boss = { x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1}, img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable, visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0 };
+        document.getElementById('item-counter').style.display='block'; document.getElementById('items').textContent='0';
+    } else document.getElementById('item-counter').style.display='none';
     specialItemPositions=[];
-    if(currentLevel.specialItems) {
-        let idx=0;
-        for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(MAP[y][x]===7){ specialItemPositions.push({x,y,idx}); idx++; }
-    }
+    if(currentLevel.specialItems) { let idx=0; for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(MAP[y][x]===7){ specialItemPositions.push({x,y,idx}); idx++; } }
     audio.setupForLevel(currentLevel);
-    document.getElementById('score').textContent = score;
-    document.getElementById('kill-counter').style.display='none';
-    document.getElementById('hunt-ui').style.display='none';
-    if(currentLevel.safeStart) {
-        const r = currentLevel.safeStart.radius;
-        safeRect = { x1:player.x-r, y1:player.y-r, x2:player.x+r, y2:player.y+r };
-    } else safeRect=null;
-    cameraX = player.x*TILE + TILE/2 - canvas.width/2;
-    cameraY = player.y*TILE + TILE/2 - canvas.height/2;
+    document.getElementById('score').textContent = score; document.getElementById('hunt-ui').style.display='none';
+    if(currentLevel.safeStart) { const r = currentLevel.safeStart.radius; safeRect = { x1:player.x-r, y1:player.y-r, x2:player.x+r, y2:player.y+r }; }
+    else safeRect=null;
+    cameraX = player.x*TILE + TILE/2 - canvas.width/2; cameraY = player.y*TILE + TILE/2 - canvas.height/2;
     levelStartTime = performance.now();
 }
 
 function startLevel(key) {
-    if(levelLoaded[key]) {
-        actuallyStartLevel(key);
-        return;
-    }
+    if(levelLoaded[key]) { actuallyStartLevel(key); return; }
     const level = LEVELS[key];
     const ui = showLoadingScreen(level, key);
+    let started = false;
+    const forceStart = () => {
+        if(started) return;
+        started = true;
+        levelLoaded[key] = true;
+        document.getElementById('loading-screen').style.display = 'none';
+        actuallyStartLevel(key);
+    };
+    const watchdog = setTimeout(forceStart, 5000);
     preloadLevelAssets(level,
-        (loaded, total) => {
-            const p = Math.round(loaded / total * 100);
-            ui.fill.style.width = p + '%';
-            ui.pct.textContent = p + '%';
-        },
-        () => {
-            levelLoaded[key] = true;
-            hideLoadingScreen();
-            actuallyStartLevel(key);
-        }
+        (loaded, total) => { const p = Math.round(loaded / total * 100); ui.fill.style.width = p + '%'; ui.pct.textContent = p + '%'; },
+        () => { clearTimeout(watchdog); forceStart(); }
     );
 }
 
@@ -1204,13 +1013,10 @@ function actuallyStartLevel(key) {
     document.getElementById('score').textContent = score;
     audio.startBg();
     gameRunning=true; isPaused=false; huntMode=false; bossDefeated=false;
-    enemiesEatenInHunt=0;
-    document.getElementById('hunt-ui').style.display='none';
-    document.getElementById('btn-pause').style.display='flex';
-    document.getElementById('btn-pause').textContent='⏸️';
+    enemiesEatenInHunt=0; document.getElementById('hunt-ui').style.display='none';
+    document.getElementById('btn-pause').style.display='flex'; document.getElementById('btn-pause').textContent='⏸️';
     if(IS_TOUCH) document.getElementById('joystick-zone').style.display='block';
-    playerMoveTime = performance.now();
-    lastFrameTime = 0;
+    playerMoveTime = performance.now(); lastFrameTime = 0;
     enemies.forEach(e=>e.lastMoveTime=performance.now());
     if(boss) boss.lastMoveTime=performance.now();
     requestAnimationFrame(gameLoop);
@@ -1218,57 +1024,38 @@ function actuallyStartLevel(key) {
 
 function startGame(levelKey) {
     score=0; milestonesReached[1500]=false;
-    audio.init();
-    audioCtxState.init();
-    audioCtxState.unlock();
+    audio.init(); audioCtxState.init(); audioCtxState.unlock();
     document.getElementById('start-screen').style.display='none';
     startLevel(levelKey||'level1');
 }
 function winLevel() {
-    gameRunning=false; isPaused=false;
-    audio.playWin();
-    document.getElementById('btn-pause').style.display='none';
-    document.getElementById('joystick-zone').style.display='none';
+    gameRunning=false; isPaused=false; audio.playWin();
+    document.getElementById('btn-pause').style.display='none'; document.getElementById('joystick-zone').style.display='none';
     const lk = Object.keys(LEVELS); const idx = lk.indexOf(currentLevelKey);
     if(idx>=0 && idx<lk.length-1) unlockLevel(lk[idx+1]);
     renderLevelButtons();
-    document.getElementById('level-complete-msg').style.display='block';
-    document.getElementById('game-over-title').style.display='none';
-    document.getElementById('next-level-btn').style.display='block';
-    document.getElementById('restart-btn').style.display='block';
-    document.getElementById('final-score').textContent = score;
-    document.getElementById('game-over').style.display='block';
+    document.getElementById('level-complete-msg').style.display='block'; document.getElementById('game-over-title').style.display='none';
+    document.getElementById('next-level-btn').style.display='block'; document.getElementById('restart-btn').style.display='block';
+    document.getElementById('final-score').textContent = score; document.getElementById('game-over').style.display='block';
 }
 function gameOver() {
-    gameRunning=false; isPaused=false;
-    audio.stopAll(); audio.play('death');
-    document.getElementById('btn-pause').style.display='none';
-    document.getElementById('joystick-zone').style.display='none';
-    shakeTimer=20;
-    const flash = document.getElementById('death-flash'); flash.style.display='block';
+    gameRunning=false; isPaused=false; audio.stopAll(); audio.play('death');
+    document.getElementById('btn-pause').style.display='none'; document.getElementById('joystick-zone').style.display='none';
+    shakeTimer=20; const flash = document.getElementById('death-flash'); flash.style.display='block';
     setTimeout(()=>{flash.style.display='none';},200);
-    document.getElementById('level-complete-msg').style.display='none';
-    document.getElementById('game-over-title').style.display='block';
-    document.getElementById('next-level-btn').style.display='none';
-    document.getElementById('restart-btn').style.display='block';
-    document.getElementById('final-score').textContent = score;
-    document.getElementById('game-over').style.display='block';
-    document.getElementById('pause-screen').style.display='none';
-    document.getElementById('hunt-ui').style.display='none';
+    document.getElementById('level-complete-msg').style.display='none'; document.getElementById('game-over-title').style.display='block';
+    document.getElementById('next-level-btn').style.display='none'; document.getElementById('restart-btn').style.display='block';
+    document.getElementById('final-score').textContent = score; document.getElementById('game-over').style.display='block';
+    document.getElementById('pause-screen').style.display='none'; document.getElementById('hunt-ui').style.display='none';
     document.getElementById('item-counter').style.display='none';
     if(score>0){ saveScore(score); renderHighscores(); }
 }
-document.getElementById('next-level-btn').addEventListener('click', () => {
-    const lk = Object.keys(LEVELS); const idx = lk.indexOf(currentLevelKey);
-    startLevel(lk[(idx+1)%lk.length]);
-});
+document.getElementById('next-level-btn').addEventListener('click', () => { const lk = Object.keys(LEVELS); const idx = lk.indexOf(currentLevelKey); startLevel(lk[(idx+1)%lk.length]); });
 document.getElementById('menu-btn').addEventListener('click', goToMainMenu);
 document.getElementById('pause-menu-btn').addEventListener('click', goToMainMenu);
 updateMuteButtons(); renderHighscores(); renderLevelButtons();
 document.getElementById('start-btn').addEventListener('click', () => startGame('level1'));
-document.getElementById('restart-btn').addEventListener('click', () => {
-    score=0; milestonesReached[1500]=false; startLevel(currentLevelKey);
-});
+document.getElementById('restart-btn').addEventListener('click', () => { score=0; milestonesReached[1500]=false; startLevel(currentLevelKey); });
 document.addEventListener('touchstart', () => audioCtxState.unlock(), { passive: true, once: true });
 document.addEventListener('mousedown', () => audioCtxState.unlock(), { once: true });
 </script>
