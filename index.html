@@ -30,7 +30,6 @@
             width: 100vw;
             height: 100vh;
         }
-        /* HUD: на телефоне — как есть, на ПК — по центру и крупнее */
         .hud-panel {
             position: fixed; top: 0; left: 50%; transform: translateX(-50%);
             display: flex; justify-content: space-between; align-items: center;
@@ -52,7 +51,6 @@
             font-size: 1.1em; display: flex; align-items: center; justify-content: center; padding: 0;
         }
         .icon-btn.active { border-color: #00d2ff; color: #00d2ff; }
-        /* HUD на ПК крупнее */
         @media (min-width: 700px) {
             .hud-panel { font-size: 1.1em; padding: 10px 18px; }
             .icon-btn { width: 44px; height: 44px; font-size: 1.2em; }
@@ -70,7 +68,6 @@
         }
         #hunt-progress-bg { width: 100%; height: 5px; background: rgba(255,46,99,0.2); border-radius: 3px; overflow: hidden; }
         #hunt-progress-fill { width: 100%; height: 100%; background: #ff2e63; box-shadow: 0 0 10px #ff2e63; }
-        /* Зона джойстика — только на тач-устройствах (JS скроет на ПК) */
         #joystick-zone {
             display: none;
             position: fixed;
@@ -105,10 +102,30 @@
             pointer-events: none;
             transition: transform 0.04s;
         }
-        /* Прячем джойстик на ПК */
         @media (hover: hover) and (pointer: fine) {
             #joystick-zone { display: none !important; }
         }
+        /* Экран загрузки */
+        #loading-screen {
+            display: none; position: fixed; inset: 0;
+            background: rgba(15,5,24,0.97);
+            flex-direction: column; align-items: center; justify-content: center;
+            z-index: 110; padding: 20px; text-align: center;
+        }
+        #loading-title { font-size: 1.4em; color: #aaa; letter-spacing: 2px; margin-bottom: 8px; }
+        #loading-level-name { font-size: 2.2em; color: #ffd700; text-shadow: 0 0 20px #ffd700; margin-bottom: 30px; }
+        #loading-bar-bg {
+            width: 80%; max-width: 400px; height: 14px;
+            background: rgba(74,59,105,0.4); border-radius: 7px; overflow: hidden;
+            border: 2px solid #4a3b69;
+        }
+        #loading-bar-fill {
+            width: 0%; height: 100%;
+            background: linear-gradient(90deg, #6c5ce7, #ff2e63);
+            box-shadow: 0 0 15px rgba(255,46,99,0.7);
+            transition: width 0.15s ease;
+        }
+        #loading-percent { margin-top: 12px; font-size: 1.1em; color: #aaa; letter-spacing: 1px; }
         #pause-screen {
             display: none; position: fixed; inset: 0;
             background: rgba(15,5,24,0.9); backdrop-filter: blur(8px);
@@ -202,6 +219,12 @@
     </div>
 </div>
 <div id="death-flash"></div>
+<div id="loading-screen">
+    <div id="loading-title">ЗАГРУЗКА</div>
+    <div id="loading-level-name">УРОВЕНЬ 1</div>
+    <div id="loading-bar-bg"><div id="loading-bar-fill"></div></div>
+    <div id="loading-percent">0%</div>
+</div>
 <div id="pause-screen">
     <div id="pause-text">⏸️ ПАУЗА</div>
     <div id="pause-hint">Нажми «Продолжить» или ESC</div>
@@ -340,7 +363,7 @@ function updateMuteButtons() {
 }
 
 // ==========================================
-// 🎵 WEB AUDIO для плавного сбора точек
+// 🎵 WEB AUDIO для плавного сбора точек (только тач)
 // ==========================================
 const audioCtxState = {
     ctx: null,
@@ -352,7 +375,6 @@ const audioCtxState = {
             const AC = window.AudioContext || window.webkitAudioContext;
             this.ctx = new AC();
         } catch(e) { console.warn('Web Audio не доступен', e); return; }
-        // Загружаем dot.mp3 как буфер
         fetch('dot.mp3')
             .then(r => r.arrayBuffer())
             .then(buf => this.ctx.decodeAudioData(buf))
@@ -366,7 +388,6 @@ const audioCtxState = {
         if(!this.ready || SETTINGS.sfxMuted) return;
         const src = this.ctx.createBufferSource();
         src.buffer = this.dotBuffer;
-        // Небольшой рандом по высоте, чтобы не звучало монотонно
         src.playbackRate.value = 0.95 + Math.random() * 0.1;
         src.connect(this.ctx.destination);
         src.start(0);
@@ -393,6 +414,7 @@ const audio = {
         this.bg = this.getOrCreate('bg_' + level.music.bg, level.music.bg, true);
         this.hunt = level.music.hunt ? this.getOrCreate('hunt_' + level.music.hunt, level.music.hunt, true) : null;
         this.boss = level.music.boss ? this.getOrCreate('boss_' + level.music.boss, level.music.boss, true) : null;
+        this.sfx.dot = this.getOrCreate('dot', 'dot.mp3', false);
         this.sfx.death = this.getOrCreate('death', 'death.mp3', false);
         this.sfx.vodka = this.getOrCreate('vodka_' + level.powerItem.takeSound, level.powerItem.takeSound, false);
         this.sfx.eat = this.getOrCreate('eat_' + level.eatSound, level.eatSound, false);
@@ -422,7 +444,14 @@ const audio = {
     },
     play(name) {
         if(SETTINGS.sfxMuted) return;
-        if(name === 'dot') { audioCtxState.playDot(); return; }
+        if(name === 'dot') {
+            if(IS_TOUCH) { audioCtxState.playDot(); }
+            else {
+                const el = this.sfx.dot;
+                if(el) { el.currentTime = 0; el.play().catch(()=>{}); }
+            }
+            return;
+        }
         const el = this.sfx[name]; if(el) { el.currentTime = 0; el.play().catch(()=>{}); }
     },
     playFile(file) {
@@ -434,7 +463,15 @@ const audio = {
         if(this.boss) this.boss.pause();
         if(this.hunt) this.hunt.pause();
         if(this.win) this.win.pause();
-        if(this.bg) { this.bg.currentTime = 0; this.bg.play().catch(()=>{}); }
+        if(this.bg) {
+            this.bg.currentTime = 0;
+            const tryPlay = () => {
+                this.bg.play().catch(() => {
+                    setTimeout(() => { this.bg.play().catch(()=>{}); }, 300);
+                });
+            };
+            tryPlay();
+        }
     },
     switchToHunt() {
         if(SETTINGS.musicMuted) return;
@@ -541,6 +578,9 @@ const heroImg = new Image(); heroImg.src="hero.png";
 const vodkaImg = new Image(); vodkaImg.src="vodka.png";
 let enemyImages=[]; const bossImages={normal:null,vulnerable:null};
 let specialItemImages=[], specialItemPositions=[];
+
+// Флаг: какие уровни уже загружены в этой сессии
+const levelLoaded = {};
 
 const player = { x:9, y:7, dir:{x:0,y:0}, nextDir:{x:0,y:0}, visualX:9*TILE, visualY:7*TILE };
 let enemies = [];
@@ -937,10 +977,7 @@ function drawBoss() {
     if(!boss || bossDefeated) return;
     boss.visualX=lerp(boss.visualX,boss.x*TILE,0.45); boss.visualY=lerp(boss.visualY,boss.y*TILE,0.45);
     const img = (bossPhase===2 && boss.imgVulnerableImg) ? boss.imgVulnerableImg : boss.img;
-    if(!img || !img.complete || img.naturalWidth===0) {
-        ctx.save(); ctx.fillStyle='#ffd700'; ctx.beginPath();
-        ctx.arc(boss.visualX+TILE/2,boss.visualY+TILE/2,TILE*0.7,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
-    }
+    if(!img || !img.complete || img.naturalWidth===0) return;
     ctx.save();
     if(bossPhase===2) {
         const pulse=Math.sin(Date.now()/80)*0.5+0.5;
@@ -994,6 +1031,91 @@ function gameLoop(ts) {
 
     if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop);
 }
+
+// ==========================================
+// 📦 ЗАГРУЗКА АССЕТОВ УРОВНЯ
+// ==========================================
+function preloadLevelAssets(level, onProgress, onDone) {
+    // Собираем список всех файлов для этого уровня
+    const files = [];
+    // Общие
+    files.push('hero.png');
+    files.push('dot.mp3');
+    files.push('death.mp3');
+    files.push('win.mp3');
+    files.push('milestone1500.mp3');
+    // Водка
+    if(level.powerItem) {
+        files.push(level.powerItem.img);
+        files.push(level.powerItem.takeSound);
+    }
+    // Враги
+    if(level.enemyImages) level.enemyImages.forEach(f => files.push(f));
+    // Звук поедания
+    if(level.eatSound) files.push(level.eatSound);
+    // Музыка
+    if(level.music.bg) files.push(level.music.bg);
+    if(level.music.hunt) files.push(level.music.hunt);
+    if(level.music.boss) files.push(level.music.boss);
+    // Босс
+    if(level.boss) {
+        files.push(level.boss.img);
+        files.push(level.boss.imgVulnerable);
+        files.push(level.boss.vulnerableSound);
+        files.push(level.boss.eatSound);
+    }
+    // Предметы
+    if(level.specialItems) {
+        level.specialItems.forEach(it => {
+            files.push(it.img);
+            files.push(it.sound);
+        });
+    }
+    // Убираем дубликаты
+    const unique = [...new Set(files)];
+    const total = unique.length;
+    let loaded = 0;
+    if(total === 0) { onDone(); return; }
+
+    const checkDone = () => {
+        loaded++;
+        onProgress(loaded, total);
+        if(loaded >= total) setTimeout(onDone, 200); // небольшая пауза, чтобы прогресс-бар успел заполниться
+    };
+
+    unique.forEach(src => {
+        if(src.endsWith('.mp3')) {
+            const a = new Audio();
+            a.preload = 'auto';
+            a.addEventListener('canplaythrough', checkDone, { once: true });
+            a.addEventListener('error', checkDone, { once: true });
+            a.src = src;
+            a.load();
+        } else {
+            const img = new Image();
+            img.addEventListener('load', checkDone, { once: true });
+            img.addEventListener('error', checkDone, { once: true });
+            img.src = src;
+        }
+    });
+}
+
+function showLoadingScreen(level, key) {
+    const ls = document.getElementById('loading-screen');
+    const title = document.getElementById('loading-level-name');
+    const fill = document.getElementById('loading-bar-fill');
+    const pct = document.getElementById('loading-percent');
+    title.textContent = `УРОВЕНЬ ${key.replace('level','')}: ${level.name}`;
+    fill.style.width = '0%';
+    pct.textContent = '0%';
+    ls.style.display = 'flex';
+    return { fill, pct };
+}
+
+function hideLoadingScreen() {
+    document.getElementById('loading-screen').style.display = 'none';
+}
+
 function preloadLevelImages() {
     enemyImages = [];
     if(currentLevel.enemyImages) currentLevel.enemyImages.forEach(src=>{ const i=new Image(); i.src=src; enemyImages.push(i); });
@@ -1004,11 +1126,11 @@ function preloadLevelImages() {
     specialItemImages = [];
     if(currentLevel.specialItems) currentLevel.specialItems.forEach(it=>{ const i=new Image(); i.src=it.img; specialItemImages.push(i); });
 }
+
 function loadLevel(key) {
     currentLevelKey = key; currentLevel = LEVELS[key];
     if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; }
     COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length;
-    // TILE уже вычислен по IS_TOUCH, пересчитываем HEAD_SIZE
     HEAD_SIZE = Math.round(TILE * 1.5);
     HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
     resizeCanvas();
@@ -1051,7 +1173,31 @@ function loadLevel(key) {
     cameraY = player.y*TILE + TILE/2 - canvas.height/2;
     levelStartTime = performance.now();
 }
+
 function startLevel(key) {
+    // Если уровень уже загружен в этой сессии — стартуем сразу
+    if(levelLoaded[key]) {
+        actuallyStartLevel(key);
+        return;
+    }
+    // Иначе — показываем загрузку, грузим, потом стартуем
+    const level = LEVELS[key];
+    const ui = showLoadingScreen(level, key);
+    preloadLevelAssets(level,
+        (loaded, total) => {
+            const p = Math.round(loaded / total * 100);
+            ui.fill.style.width = p + '%';
+            ui.pct.textContent = p + '%';
+        },
+        () => {
+            levelLoaded[key] = true;
+            hideLoadingScreen();
+            actuallyStartLevel(key);
+        }
+    );
+}
+
+function actuallyStartLevel(key) {
     loadLevel(key);
     document.getElementById('game-over').style.display='none';
     document.getElementById('score').textContent = score;
@@ -1068,6 +1214,7 @@ function startLevel(key) {
     if(boss) boss.lastMoveTime=performance.now();
     requestAnimationFrame(gameLoop);
 }
+
 function startGame(levelKey) {
     score=0; milestonesReached[1500]=false;
     audio.init();
@@ -1122,7 +1269,6 @@ document.getElementById('start-btn').addEventListener('click', () => startGame('
 document.getElementById('restart-btn').addEventListener('click', () => {
     score=0; milestonesReached[1500]=false; startLevel(currentLevelKey);
 });
-// Разблокировка Web Audio по первому касанию (для iOS)
 document.addEventListener('touchstart', () => audioCtxState.unlock(), { passive: true, once: true });
 document.addEventListener('mousedown', () => audioCtxState.unlock(), { once: true });
 </script>
