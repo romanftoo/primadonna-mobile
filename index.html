@@ -25,7 +25,7 @@
         }
         canvas {
             background: #080410;
-            image-rendering: auto;
+            image-rendering: pixelated;
             display: block;
             width: 100vw;
             height: 100vh;
@@ -283,7 +283,7 @@ const LEVELS = {
         name: "КОМНАТА АЛЛЫ",
         map: [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
-            [1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,7,1],
             [1,0,1,1,0,1,1,1,1,1,0,1,0,1,0,1,0,1,1,1,1,1,0,1,1,0,1],
             [1,4,1,7,0,0,0,0,0,1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,1,4,1],
             [1,0,1,0,1,1,1,1,0,1,0,1,0,0,0,1,0,1,1,1,1,0,1,0,1,0,1],
@@ -301,7 +301,7 @@ const LEVELS = {
             [1,1,1,0,1,0,1,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,1],
             [1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
             [1,0,1,1,1,0,1,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,0,1,1],
-            [1,4,0,7,0,0,0,0,0,0,7,0,0,1,0,0,0,0,0,0,0,0,0,0,0,4,1],
+            [1,4,0,7,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,4,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ],
         enemyDelay: 180, huntDuration: 6000, playerDelay: 110, respawnTime: 5000,
@@ -319,11 +319,11 @@ const LEVELS = {
             eatScore: 2000, eatSound: 'winalla.mp3', vulnerableSound: 'alla_vulnerable.mp3'
         },
         specialItems: [
+            { img: 'item_microphone.png', sound: 'micro.mp3',     name: 'Микрофон' },
             { img: 'item_speaker.png',    sound: 'speaker.mp3',   name: 'Колонка' },
             { img: 'item_cigarette.png',  sound: 'cigarette.mp3', name: 'Сигарета' },
             { img: 'item_condom.png',     sound: 'condom.mp3',    name: 'Презерватив' },
-            { img: 'item_guitar.png',     sound: 'guitar.mp3',    name: 'Гитара' },
-            { img: 'item_microphone.png', sound: 'micro.mp3',     name: 'Микрофон' }
+            { img: 'item_guitar.png',     sound: 'guitar.mp3',    name: 'Гитара' }
         ]
     }
 };
@@ -389,7 +389,6 @@ const audio = {
     init() {
         this.win = this.getOrCreate('win', 'win.mp3', true);
         this.getOrCreate('death', 'death.mp3', false);
-        this.getOrCreate('milestone1500', 'milestone1500.mp3', false);
         this.applyMute();
     },
     getOrCreate(name, src, loop) {
@@ -408,7 +407,6 @@ const audio = {
         this.sfx.death = this.getOrCreate('death', 'death.mp3', false);
         this.sfx.vodka = this.getOrCreate('vodka_' + level.powerItem.takeSound, level.powerItem.takeSound, false);
         this.sfx.eat = this.getOrCreate('eat_' + level.eatSound, level.eatSound, false);
-        this.sfx.ms1500 = this.getOrCreate('ms1500', 'milestone1500.mp3', false);
         if(level.boss) {
             this.sfx.vulnerable = this.getOrCreate('vulnerable', level.boss.vulnerableSound, false);
             this.sfx.winalla = this.getOrCreate('winalla', level.boss.eatSound, false);
@@ -550,7 +548,6 @@ let boss=null, bossPhase=1, collectedItems=0, bossDefeated=false, bossVictoryTim
 let speedBoostUntil=0;
 let lastFrameTime = 0;
 
-const milestonesReached = { 1500: false };
 const heroImg = new Image(); heroImg.src="hero.png";
 const vodkaImg = new Image(); vodkaImg.src="vodka.png";
 let enemyImages=[]; const bossImages={normal:null,vulnerable:null};
@@ -653,7 +650,6 @@ function goToMainMenu() {
     document.getElementById('start-screen').style.display='flex';
     renderLevelButtons();
 }
-function checkMilestones(n) { if(n>=1500 && !milestonesReached[1500]) { audio.play('ms1500'); milestonesReached[1500]=true; } }
 function spawnRescueVodka() {
     if(!currentLevel.boss || MAP.some(r=>r.includes(4))) return false;
     let best=null, bestDist=-1;
@@ -674,7 +670,7 @@ function eatEnemy(en, ts) {
     en.respawnTimer = ts + currentLevel.respawnTime;
     score += 200 * Math.pow(2, enemiesEatenInHunt); enemiesEatenInHunt++;
     document.getElementById('score').textContent = score;
-    audio.play('eat'); checkMilestones(score);
+    audio.play('eat');
     spawnParticles(en.visualX+TILE/2, en.visualY+TILE/2, '#ff00ff', 20);
     speedBoostUntil = ts + 3000;
     spawnParticles(player.visualX+TILE/2, player.visualY+TILE/2, '#00ff88', 30);
@@ -703,7 +699,7 @@ function updatePlayer(ts) {
         const cell = MAP[player.y][player.x];
         if(cell===0) {
             MAP[player.y][player.x]=2; score+=10; dotsLeft--;
-            audio.play('dot'); checkMilestones(score);
+            audio.play('dot');
             spawnParticles(player.visualX+TILE/2, player.visualY+TILE/2, '#ffd700', 4);
         } else if(cell===4) {
             MAP[player.y][player.x]=2; score+=50; dotsLeft--;
@@ -713,7 +709,6 @@ function updatePlayer(ts) {
             document.getElementById('hunt-ui').style.display='flex';
             audio.play('vodka');
             if(!wasHunt && currentLevel.music.hunt) audio.switchToHunt();
-            checkMilestones(score);
             spawnParticles(player.visualX+TILE/2, player.visualY+TILE/2, '#ffaa00', 30);
         } else if(cell===7) {
             MAP[player.y][player.x]=2;
@@ -728,10 +723,7 @@ function updatePlayer(ts) {
             if(collectedItems >= currentLevel.specialItems.length && bossPhase===1) {
                 bossPhase=2; audio.play('vulnerable');
                 setTimeout(()=>audio.startBoss(), 500);
-                // НЕ сбрасываем huntMode, если охота ещё идёт
-                if(!huntMode) {
-                    document.getElementById('hunt-ui').style.display='none';
-                }
+                if(!huntMode) document.getElementById('hunt-ui').style.display='none';
                 spawnRescueVodka();
             }
         }
@@ -842,7 +834,9 @@ function drawSpecialItems() {
             const idx = getSpecialItemIndexAt(x,y);
             if(idx>=0 && idx<specialItemImages.length) {
                 const img = specialItemImages[idx];
-                const size = TILE * 1.5, off = (size - TILE) / 2;
+                // Микрофон (idx 0) — 1.35×TILE, остальные — 1.5×TILE
+                const size = (idx === 0) ? TILE * 1.35 : TILE * 1.5;
+                const off = (size - TILE) / 2;
                 if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img, x*TILE - off, y*TILE - off, size, size);
                 else { ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(x*TILE+TILE/2,y*TILE+TILE/2,TILE/2,0,Math.PI*2); ctx.fill(); }
             }
@@ -920,7 +914,7 @@ function gameLoop(ts) {
 // ==========================================
 function preloadLevelAssets(level, onProgress, onDone) {
     const files = [];
-    ['hero.png','dot.mp3','death.mp3','win.mp3','milestone1500.mp3'].forEach(f => files.push(f));
+    ['hero.png','dot.mp3','death.mp3','win.mp3'].forEach(f => files.push(f));
     if(level.powerItem) { files.push(level.powerItem.img); files.push(level.powerItem.takeSound); }
     if(level.enemyImages) level.enemyImages.forEach(f => files.push(f));
     if(level.eatSound) files.push(level.eatSound);
@@ -1033,7 +1027,7 @@ function actuallyStartLevel(key) {
 }
 
 function startGame(levelKey) {
-    score=0; milestonesReached[1500]=false;
+    score=0;
     audio.init(); audioCtxState.init(); audioCtxState.unlock();
     document.getElementById('start-screen').style.display='none';
     startLevel(levelKey||'level1');
@@ -1065,7 +1059,7 @@ document.getElementById('menu-btn').addEventListener('click', goToMainMenu);
 document.getElementById('pause-menu-btn').addEventListener('click', goToMainMenu);
 updateMuteButtons(); renderHighscores(); renderLevelButtons();
 document.getElementById('start-btn').addEventListener('click', () => startGame('level1'));
-document.getElementById('restart-btn').addEventListener('click', () => { score=0; milestonesReached[1500]=false; startLevel(currentLevelKey); });
+document.getElementById('restart-btn').addEventListener('click', () => { score=0; startLevel(currentLevelKey); });
 document.addEventListener('touchstart', () => audioCtxState.unlock(), { passive: true, once: true });
 document.addEventListener('mousedown', () => audioCtxState.unlock(), { once: true });
 </script>
