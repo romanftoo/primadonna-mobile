@@ -33,9 +33,14 @@
         /* === ГЛАВНОЕ МЕНЮ С ФОНОМ === */
         #start-screen {
             position: fixed; inset: 0;
-            background: url('menu_bg.jpg') center top / cover no-repeat;
+            background: #080410 url('menu_bg.jpg') center center / contain no-repeat;
             display: flex; flex-direction: column; align-items: center; justify-content: flex-end;
             z-index: 100; padding: 20px 20px 40px 20px; text-align: center;
+        }
+        
+        /* На телефонах постер растягивается на весь экран (cover), на ПК — вписывается целиком (contain) */
+        @media (max-width: 900px) {
+            #start-screen { background-size: cover; background-position: center top; }
         }
         
         .menu-overlay {
@@ -80,13 +85,20 @@
             z-index: 105; gap: 16px; padding: 20px;
         }
         #level-select-title { color: #d4af37; font-size: 1.5em; letter-spacing: 2px; margin-bottom: 10px; text-shadow: 0 0 10px rgba(212,175,55,0.5); }
+        
+        /* Контейнер для кнопок уровней с гарантированным отступом */
+        #level-buttons {
+            display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 320px;
+        }
+        
         .level-btn {
-            font-size: 1.2em; padding: 16px 30px; width: 100%; max-width: 320px;
+            font-size: 1.2em; padding: 16px 30px; width: 100%;
             background: rgba(42, 27, 61, 0.8); color: #fff;
             border: 2px solid #8c6b1e; cursor: pointer; border-radius: 30px;
             font-family: inherit; font-weight: bold; transition: all 0.2s;
         }
         .level-btn:hover { border-color: #d4af37; background: rgba(60, 40, 80, 0.9); box-shadow: 0 0 15px rgba(212,175,55,0.3); }
+        
         #close-level-select { margin-top: 10px; font-size: 1em; padding: 10px 30px; color: #aaa; background: none; border: 2px solid #4a3b69; border-radius: 30px; cursor: pointer; font-family: inherit; }
 
         /* === HUD === */
@@ -275,7 +287,7 @@
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn">▶ НАЧАТЬ ШОУ</button>
         <div class="secondary-buttons">
-            <button id="how-to-play-btn" class="secondary-btn">❓ КАК ИГРАТЬ?</button>
+            <button id="how-to-play-btn" class="secondary-btn">❓ КАК ИГРАТЬ</button>
             <button id="open-level-select" class="secondary-btn">📋 УРОВНИ</button>
         </div>
     </div>
@@ -549,6 +561,7 @@ document.getElementById('btn-mute-sfx').addEventListener('click', () => { SETTIN
 document.getElementById('btn-pause').addEventListener('click', () => { if(gameRunning) togglePause(); });
 document.getElementById('pause-resume-btn').addEventListener('click', () => { if(gameRunning && isPaused) togglePause(); });
 
+// Открытие правил во время игры
 document.getElementById('btn-help').addEventListener('click', () => {
     if(!gameRunning) return;
     if(!isPaused) togglePause(); // ставим на паузу
@@ -558,11 +571,13 @@ document.getElementById('btn-help').addEventListener('click', () => {
     help.style.display = 'flex';
 });
 
+// Закрытие справки (возвращает в игру)
 document.getElementById('help-close-btn').addEventListener('click', () => {
     document.getElementById('help-screen').style.display = 'none';
-    if(gameRunning && isPaused) togglePause(); // продолжаем игру, если были на паузе
+    if(gameRunning && isPaused) togglePause(); // продолжаем игру
 });
 
+// Открытие правил из главного меню
 document.getElementById('how-to-play-btn').addEventListener('click', () => {
     document.getElementById('help-level-name').textContent = 'КАК ИГРАТЬ';
     let text = 'ЦЕЛЬ ИГРЫ:\n';
@@ -573,7 +588,7 @@ document.getElementById('how-to-play-btn').addEventListener('click', () => {
     document.getElementById('help-screen').style.display = 'flex';
 });
 
-// Кнопки главного меню
+// Кнопки выбора уровня в меню
 document.getElementById('open-level-select').addEventListener('click', () => {
     document.getElementById('level-select').style.display = 'flex';
 });
