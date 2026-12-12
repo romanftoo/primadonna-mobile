@@ -277,6 +277,7 @@
         <button id="start-btn" class="gold-btn">▶ НАЧАТЬ ШОУ</button>
         <div class="secondary-buttons">
             <button id="how-to-play-btn" class="secondary-btn">❓ КАК ИГРАТЬ</button>
+            <button id="open-level-select" class="secondary-btn">📋 УРОВНИ</button>
         </div>
     </div>
     
@@ -564,9 +565,16 @@ document.getElementById('help-close-btn').addEventListener('click', () => {
     if(gameRunning && isPaused) togglePause(); // продолжаем игру
 });
 
-// Кнопка "Как играть" в главном меню открывает панель выбора уровня
+// Кнопка "Как играть" открывает список уровней (для правил)
 document.getElementById('how-to-play-btn').addEventListener('click', () => {
-    renderLevelButtons(true); // true = режим "только посмотреть правила"
+    renderLevelButtons(true); 
+    document.getElementById('level-select-title').textContent = 'ПРАВИЛА УРОВНЕЙ';
+    document.getElementById('level-select').style.display = 'flex';
+});
+
+// Кнопка "Уровни" открывает список уровней (для запуска)
+document.getElementById('open-level-select').addEventListener('click', () => {
+    renderLevelButtons(false); 
     document.getElementById('level-select-title').textContent = 'ВЫБЕРИ УРОВЕНЬ';
     document.getElementById('level-select').style.display = 'flex';
 });
@@ -574,7 +582,6 @@ document.getElementById('how-to-play-btn').addEventListener('click', () => {
 // Закрыть панель выбора уровня
 document.getElementById('close-level-select').addEventListener('click', () => {
     document.getElementById('level-select').style.display = 'none';
-    renderLevelButtons(false); // возвращаем кнопкам режим запуска игры
 });
 
 const particles = [];
