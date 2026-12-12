@@ -301,7 +301,7 @@ const LEVELS = {
             [1,1,1,0,1,0,1,1,1,1,1,1,0,1,0,1,1,1,1,1,0,1,0,1,1,1,1],
             [1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,1],
             [1,0,1,1,1,0,1,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,0,1,1],
-            [1,4,0,7,0,7,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,4,1],
+            [1,4,0,7,0,0,0,0,0,0,7,0,0,1,0,0,0,0,0,0,0,0,0,0,0,4,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ],
         enemyDelay: 180, huntDuration: 6000, playerDelay: 110, respawnTime: 5000,
@@ -728,7 +728,10 @@ function updatePlayer(ts) {
             if(collectedItems >= currentLevel.specialItems.length && bossPhase===1) {
                 bossPhase=2; audio.play('vulnerable');
                 setTimeout(()=>audio.startBoss(), 500);
-                huntMode=false; document.getElementById('hunt-ui').style.display='none';
+                // НЕ сбрасываем huntMode, если охота ещё идёт
+                if(!huntMode) {
+                    document.getElementById('hunt-ui').style.display='none';
+                }
                 spawnRescueVodka();
             }
         }
@@ -819,8 +822,14 @@ function drawMap() {
             ctx.fillStyle='rgba(0,210,255,0.07)'; ctx.fillRect(px,py,TILE,TILE);
             ctx.strokeStyle='rgba(0,210,255,0.18)'; ctx.lineWidth=1;
             ctx.strokeRect(px+1,py+1,TILE-2,TILE-2);
-        } else if(c===4) {
-            const size = TILE * 1.5, off = (size - TILE) / 2;
+        }
+    }
+}
+function drawVodka() {
+    for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) {
+        if(MAP[y][x] === 4) {
+            const px = x*TILE, py = y*TILE;
+            const size = TILE * 1.275, off = (size - TILE) / 2;
             if(vodkaImg.complete && vodkaImg.naturalWidth>0) ctx.drawImage(vodkaImg, px - off, py - off, size, size);
             else { ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,TILE/2,0,Math.PI*2); ctx.fill(); }
         }
@@ -847,10 +856,12 @@ function drawPlayer() {
     if(!heroImg.complete || heroImg.naturalWidth===0) {
         ctx.save(); ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(player.visualX+TILE/2,player.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
     }
+    const heroSize = HEAD_SIZE * 1.15, heroOffset = (heroSize - TILE) / 2;
     ctx.save();
     if(Date.now()<speedBoostUntil) { const pulse=Math.sin(Date.now()/60)*0.5+0.5; ctx.shadowColor='#00ff88'; ctx.shadowBlur=25+pulse*25; }
     else { ctx.shadowColor='#00d2ff'; ctx.shadowBlur=20; }
-    ctx.drawImage(heroImg,player.visualX-HEAD_OFFSET,player.visualY-HEAD_OFFSET,HEAD_SIZE,HEAD_SIZE); ctx.restore();
+    ctx.drawImage(heroImg, player.visualX - heroOffset, player.visualY - heroOffset, heroSize, heroSize);
+    ctx.restore();
 }
 function drawEnemies() {
     enemies.forEach(en => {
@@ -870,7 +881,7 @@ function drawBoss() {
     boss.visualX=lerp(boss.visualX,boss.x*TILE,0.45); boss.visualY=lerp(boss.visualY,boss.y*TILE,0.45);
     const img = (bossPhase===2 && boss.imgVulnerableImg) ? boss.imgVulnerableImg : boss.img;
     if(!img || !img.complete || img.naturalWidth===0) return;
-    const bossSize = HEAD_SIZE * 1.7, bossOffset = (bossSize - TILE) / 2;
+    const bossSize = HEAD_SIZE * 1.36, bossOffset = (bossSize - TILE) / 2;
     ctx.save();
     if(bossPhase===2) { const pulse=Math.sin(Date.now()/80)*0.5+0.5; ctx.shadowColor='#ff0000'; ctx.shadowBlur=25+pulse*15; }
     else { ctx.shadowColor='#ffd700'; ctx.shadowBlur=20; }
@@ -898,7 +909,7 @@ function gameLoop(ts) {
     cameraX = lerp(cameraX, targetX, 0.15); cameraY = lerp(cameraY, targetY, 0.15);
     ctx.save(); ctx.translate(-cameraX + tx, -cameraY + ty);
     ctx.clearRect(cameraX-20, cameraY-20, canvas.width+40, canvas.height+40);
-    drawMap(); drawSpecialItems(); drawEnemies(); drawBoss(); drawPlayer(); drawParticles();
+    drawMap(); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(); drawPlayer(); drawParticles();
     ctx.restore();
     if(bossDefeated) drawBossVictoryAnimation(ts);
     if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop);
@@ -927,7 +938,6 @@ function preloadLevelAssets(level, onProgress, onDone) {
     unique.forEach(src => {
         let done = false;
         const once = () => { if(!done) { done = true; loaded++; onProgress(loaded, total); if(loaded >= total) setTimeout(onDone, 200); } };
-        // Страховка: если событие не сработало за 3 секунды
         const safety = setTimeout(once, 3000);
         const wrapped = () => { clearTimeout(safety); once(); };
         if(src.endsWith('.mp3')) {
