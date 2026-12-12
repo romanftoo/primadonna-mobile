@@ -25,7 +25,7 @@
         }
         canvas {
             background: #080410;
-            image-rendering: pixelated;
+            image-rendering: auto;
             display: block;
             width: 100vw;
             height: 100vh;
@@ -43,7 +43,6 @@
         .hud-left { color: #aaa; text-transform: uppercase; letter-spacing: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .hud-center { color: #ffd700; text-shadow: 0 0 10px rgba(255,215,0,0.6); font-weight: bold; white-space: nowrap; }
         .hud-right { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
-        #kill-counter { display: none; color: #ff2e63; text-shadow: 0 0 10px rgba(255,46,99,0.6); font-weight: bold; }
         #item-counter { display: none; color: #00d2ff; text-shadow: 0 0 10px rgba(0,210,255,0.6); font-weight: bold; }
         .icon-btn {
             background: rgba(15,5,24,0.7); border: 2px solid #4a3b69; color: #aaa;
@@ -105,7 +104,6 @@
         @media (hover: hover) and (pointer: fine) {
             #joystick-zone { display: none !important; }
         }
-        /* Экран загрузки */
         #loading-screen {
             display: none; position: fixed; inset: 0;
             background: rgba(15,5,24,0.97);
@@ -202,7 +200,6 @@
     <div class="hud-left" id="level-name">УР.1: СПЛЕТНИ</div>
     <div class="hud-center">ОЧКИ: <span id="score">0</span></div>
     <div class="hud-right">
-        <div id="kill-counter">СЪЕДЕНО: <span id="kills">0</span></div>
         <div id="item-counter">ПРЕДМ.: <span id="items">0</span>/5</div>
         <button id="btn-pause" class="icon-btn" title="Пауза" style="display:none;">⏸️</button>
         <button id="btn-mute-music" class="icon-btn active" title="Музыка">🎵</button>
@@ -572,6 +569,7 @@ let isPaused=false, enemiesEatenInHunt=0;
 let MAP=[], levelStartTime=0, safeRect=null;
 let boss=null, bossPhase=1, collectedItems=0, bossDefeated=false, bossVictoryTimer=0;
 let speedBoostUntil=0;
+let lastFrameTime = 0;
 
 const milestonesReached = { 1500: false };
 const heroImg = new Image(); heroImg.src="hero.png";
@@ -579,7 +577,6 @@ const vodkaImg = new Image(); vodkaImg.src="vodka.png";
 let enemyImages=[]; const bossImages={normal:null,vulnerable:null};
 let specialItemImages=[], specialItemPositions=[];
 
-// Флаг: какие уровни уже загружены в этой сессии
 const levelLoaded = {};
 
 const player = { x:9, y:7, dir:{x:0,y:0}, nextDir:{x:0,y:0}, visualX:9*TILE, visualY:7*TILE };
@@ -693,7 +690,6 @@ function goToMainMenu() {
     document.getElementById('pause-screen').style.display='none';
     document.getElementById('game-over').style.display='none';
     document.getElementById('hunt-ui').style.display='none';
-    document.getElementById('kill-counter').style.display='none';
     document.getElementById('item-counter').style.display='none';
     document.getElementById('start-screen').style.display='flex';
     renderLevelButtons();
@@ -723,10 +719,11 @@ function eatEnemy(en, ts) {
     en.respawnTimer = ts + currentLevel.respawnTime;
     score += 200 * Math.pow(2, enemiesEatenInHunt); enemiesEatenInHunt++;
     document.getElementById('score').textContent = score;
-    document.getElementById('kills').textContent = enemiesEatenInHunt;
     audio.play('eat'); checkMilestones(score);
     spawnParticles(en.visualX+TILE/2, en.visualY+TILE/2, '#ff00ff', 20);
     speedBoostUntil = ts + 3000;
+    // Зелёная вспышка при ускорении
+    spawnParticles(player.visualX+TILE/2, player.visualY+TILE/2, '#00ff88', 30);
 }
 function eatBoss(ts) {
     if(bossDefeated) return;
@@ -919,8 +916,11 @@ function drawMap() {
             ctx.strokeStyle='rgba(0,210,255,0.18)'; ctx.lineWidth=1;
             ctx.strokeRect(px+1,py+1,TILE-2,TILE-2);
         } else if(c===4) {
-            if(vodkaImg.complete && vodkaImg.naturalWidth>0) ctx.drawImage(vodkaImg,px+TILE*0.15,py+TILE*0.15,TILE*0.7,TILE*0.7);
-            else { ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,TILE/3,0,Math.PI*2); ctx.fill(); }
+            // Водка — увеличена на 50% (1.5×TILE)
+            const size = TILE * 1.5;
+            const off = (size - TILE) / 2;
+            if(vodkaImg.complete && vodkaImg.naturalWidth>0) ctx.drawImage(vodkaImg, px - off, py - off, size, size);
+            else { ctx.fillStyle='#ffd700'; ctx.beginPath(); ctx.arc(px+TILE/2,py+TILE/2,TILE/2,0,Math.PI*2); ctx.fill(); }
         }
     }
 }
@@ -931,8 +931,11 @@ function drawSpecialItems() {
             const idx = getSpecialItemIndexAt(x,y);
             if(idx>=0 && idx<specialItemImages.length) {
                 const img = specialItemImages[idx];
-                if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img,x*TILE+TILE*0.15,y*TILE+TILE*0.15,TILE*0.7,TILE*0.7);
-                else { ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(x*TILE+TILE/2,y*TILE+TILE/2,TILE/3,0,Math.PI*2); ctx.fill(); }
+                // Предметы — увеличены на 50% (1.5×TILE)
+                const size = TILE * 1.5;
+                const off = (size - TILE) / 2;
+                if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img, x*TILE - off, y*TILE - off, size, size);
+                else { ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(x*TILE+TILE/2,y*TILE+TILE/2,TILE/2,0,Math.PI*2); ctx.fill(); }
             }
         }
     }
@@ -949,7 +952,7 @@ function drawPlayer() {
     ctx.save();
     if(Date.now()<speedBoostUntil) {
         const pulse=Math.sin(Date.now()/60)*0.5+0.5;
-        ctx.shadowColor='#00ff88'; ctx.shadowBlur=20+pulse*20;
+        ctx.shadowColor='#00ff88'; ctx.shadowBlur=25+pulse*25;
     } else { ctx.shadowColor='#00d2ff'; ctx.shadowBlur=20; }
     ctx.drawImage(heroImg,player.visualX-HEAD_OFFSET,player.visualY-HEAD_OFFSET,HEAD_SIZE,HEAD_SIZE);
     ctx.restore();
@@ -978,12 +981,15 @@ function drawBoss() {
     boss.visualX=lerp(boss.visualX,boss.x*TILE,0.45); boss.visualY=lerp(boss.visualY,boss.y*TILE,0.45);
     const img = (bossPhase===2 && boss.imgVulnerableImg) ? boss.imgVulnerableImg : boss.img;
     if(!img || !img.complete || img.naturalWidth===0) return;
+    // Алла — увеличена на 70% (1.7×HEAD_SIZE)
+    const bossSize = HEAD_SIZE * 1.7;
+    const bossOffset = (bossSize - TILE) / 2;
     ctx.save();
     if(bossPhase===2) {
         const pulse=Math.sin(Date.now()/80)*0.5+0.5;
         ctx.shadowColor='#ff0000'; ctx.shadowBlur=25+pulse*15;
     } else { ctx.shadowColor='#ffd700'; ctx.shadowBlur=20; }
-    ctx.drawImage(img,boss.visualX-HEAD_OFFSET,boss.visualY-HEAD_OFFSET,HEAD_SIZE,HEAD_SIZE);
+    ctx.drawImage(img, boss.visualX - bossOffset, boss.visualY - bossOffset, bossSize, bossSize);
     ctx.restore();
 }
 function drawParticles() {
@@ -1010,6 +1016,13 @@ function drawBossVictoryAnimation(ts) {
 }
 function gameLoop(ts) {
     if(!gameRunning && !bossDefeated) return;
+    // Ограничение до ~60 FPS (убирает дёрганость на высокогерцовых мониторах)
+    if(ts - lastFrameTime < 16.6) {
+        requestAnimationFrame(gameLoop);
+        return;
+    }
+    lastFrameTime = ts;
+
     if(gameRunning){ updatePlayer(ts); updateEnemies(ts); updateBoss(ts); }
     let tx=0,ty=0;
     if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; }
@@ -1036,42 +1049,33 @@ function gameLoop(ts) {
 // 📦 ЗАГРУЗКА АССЕТОВ УРОВНЯ
 // ==========================================
 function preloadLevelAssets(level, onProgress, onDone) {
-    // Собираем список всех файлов для этого уровня
     const files = [];
-    // Общие
     files.push('hero.png');
     files.push('dot.mp3');
     files.push('death.mp3');
     files.push('win.mp3');
     files.push('milestone1500.mp3');
-    // Водка
     if(level.powerItem) {
         files.push(level.powerItem.img);
         files.push(level.powerItem.takeSound);
     }
-    // Враги
     if(level.enemyImages) level.enemyImages.forEach(f => files.push(f));
-    // Звук поедания
     if(level.eatSound) files.push(level.eatSound);
-    // Музыка
     if(level.music.bg) files.push(level.music.bg);
     if(level.music.hunt) files.push(level.music.hunt);
     if(level.music.boss) files.push(level.music.boss);
-    // Босс
     if(level.boss) {
         files.push(level.boss.img);
         files.push(level.boss.imgVulnerable);
         files.push(level.boss.vulnerableSound);
         files.push(level.boss.eatSound);
     }
-    // Предметы
     if(level.specialItems) {
         level.specialItems.forEach(it => {
             files.push(it.img);
             files.push(it.sound);
         });
     }
-    // Убираем дубликаты
     const unique = [...new Set(files)];
     const total = unique.length;
     let loaded = 0;
@@ -1080,7 +1084,7 @@ function preloadLevelAssets(level, onProgress, onDone) {
     const checkDone = () => {
         loaded++;
         onProgress(loaded, total);
-        if(loaded >= total) setTimeout(onDone, 200); // небольшая пауза, чтобы прогресс-бар успел заполниться
+        if(loaded >= total) setTimeout(onDone, 200);
     };
 
     unique.forEach(src => {
@@ -1162,7 +1166,6 @@ function loadLevel(key) {
     }
     audio.setupForLevel(currentLevel);
     document.getElementById('score').textContent = score;
-    document.getElementById('kills').textContent = 0;
     document.getElementById('kill-counter').style.display='none';
     document.getElementById('hunt-ui').style.display='none';
     if(currentLevel.safeStart) {
@@ -1175,12 +1178,10 @@ function loadLevel(key) {
 }
 
 function startLevel(key) {
-    // Если уровень уже загружен в этой сессии — стартуем сразу
     if(levelLoaded[key]) {
         actuallyStartLevel(key);
         return;
     }
-    // Иначе — показываем загрузку, грузим, потом стартуем
     const level = LEVELS[key];
     const ui = showLoadingScreen(level, key);
     preloadLevelAssets(level,
@@ -1204,12 +1205,12 @@ function actuallyStartLevel(key) {
     audio.startBg();
     gameRunning=true; isPaused=false; huntMode=false; bossDefeated=false;
     enemiesEatenInHunt=0;
-    document.getElementById('kill-counter').style.display='none';
     document.getElementById('hunt-ui').style.display='none';
     document.getElementById('btn-pause').style.display='flex';
     document.getElementById('btn-pause').textContent='⏸️';
     if(IS_TOUCH) document.getElementById('joystick-zone').style.display='block';
     playerMoveTime = performance.now();
+    lastFrameTime = 0;
     enemies.forEach(e=>e.lastMoveTime=performance.now());
     if(boss) boss.lastMoveTime=performance.now();
     requestAnimationFrame(gameLoop);
@@ -1254,7 +1255,6 @@ function gameOver() {
     document.getElementById('game-over').style.display='block';
     document.getElementById('pause-screen').style.display='none';
     document.getElementById('hunt-ui').style.display='none';
-    document.getElementById('kill-counter').style.display='none';
     document.getElementById('item-counter').style.display='none';
     if(score>0){ saveScore(score); renderHighscores(); }
 }
