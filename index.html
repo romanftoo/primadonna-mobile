@@ -6,7 +6,6 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Примадонна">
-    <meta name="screen-orientation" content="portrait">
     <title>ПРИМАДОННА И ВРАГИ | UNIVERSAL</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -183,7 +182,7 @@
             z-index: 95; padding: 20px; text-align: center;
         }
         #help-screen { z-index: 96; }
-        #level-rules-screen { z-index: 106; } /* поверх списка уровней */
+        #level-rules-screen { z-index: 106; }
         
         #pause-text { font-size: 2.5em; color: #fff; text-shadow: 0 0 20px #fff; margin-bottom: 16px; }
         #pause-hint { font-size: 1em; color: #888; margin-bottom: 24px; }
@@ -389,6 +388,67 @@ const LEVELS = {
         ],
         dogGrowlSound: 'dog_growl.mp3',
         dogWhineSound: 'dog_whine.mp3'
+    },
+    // ✅ LEVEL 3: БОСС ГУЛЯ (ИСПРАВЛЕННЫЙ)
+    level3: {
+        name: "ГУЛЯ",
+        help: "Главная сцена! Гуля ждёт.\n\nСобери 5 предметов подношений, чтобы вывести её из себя.\n\nКогда она разозлится — атакуй водкой!",
+        // Карта 25x25. Центр 9x9 (координаты 8-16) полностью свободен (0).
+        map: [
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+            [1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,0,1,1,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,1,0,1,0,1],
+            [1,0,1,7,0,0,0,0,0,1,0,1,0,1,0,0,0,0,0,7,1,0,1,0,1],
+            [1,0,1,0,1,1,1,1,0,1,0,1,0,1,0,1,1,1,1,0,1,0,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1],
+            [1,0,1,1,1,0,1,1,1,1,0,1,0,1,1,1,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1],
+            [1,0,1,1,1,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,1,0,1],
+            [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1],
+            [1,0,1,0,1,1,1,1,1,1,0,0,0,1,1,1,1,1,1,0,1,0,1,0,1],
+            [1,0,0,0,1,0,0,0,0,1,0,0,0,1,0,0,0,0,1,0,0,0,0,0,1],
+            [1,1,1,0,1,0,1,0,0,1,0,0,0,1,0,0,1,0,1,0,1,1,1,1,1],
+            [1,0,0,0,1,0,1,0,0,1,0,0,0,1,0,0,1,0,1,0,0,0,0,0,1],
+            [1,0,1,0,1,1,1,0,1,1,0,0,0,1,1,0,1,1,1,0,1,0,1,0,1],
+            [1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1],
+            [1,0,1,1,1,0,1,0,0,0,0,0,0,0,0,0,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,1],
+            [1,0,1,1,1,0,1,1,1,1,0,1,0,1,1,1,1,0,1,1,1,0,1,0,1],
+            [1,0,1,7,0,0,0,0,0,1,0,1,0,1,0,0,0,0,0,7,1,0,1,0,1],
+            [1,0,1,0,1,1,1,1,0,1,0,1,0,1,0,1,1,1,1,0,1,0,1,0,1],
+            [1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1],
+            [1,0,1,1,1,0,1,1,1,1,0,1,0,1,1,1,1,0,1,1,1,0,1,0,1],
+            [1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1],
+            [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+        ],
+        enemyDelay: 150, huntDuration: 6000, playerDelay: 100, respawnTime: 4000,
+        // ✅ СПАВН ИГРОКА НА БЕЗОПАСНОЙ КЛЕТКЕ (0), А НЕ НА СТЕНЕ
+        spawns: { player: { x: 12, y: 14 }, enemies: [] }, 
+        safeStart: { radius: 3, duration: 4000 },
+        palette: { wallFill: '#1a0b2e', wallStroke: '#6c5ce7', wallGlow: '#a29bfe', bg: '#05020a' },
+        enemyImages: [], // ✅ ВРАГОВ НЕТ
+        enemyDelays: [],
+        music: { bg: 'bgMusic3.mp3', boss: 'bossMusic.mp3' },
+        eatSound: 'eat.mp3',
+        powerItem: { img: 'vodka.png', takeSound: 'vodka.mp3' },
+        boss: {
+            name: "ГУЛЯ", 
+            img: 'boss3_1.png', 
+            imgVulnerable: 'boss3_1.png', 
+            spawn: { x: 12, y: 12 }, // ✅ ЦЕНТР АРЕНЫ 9X9
+            moveDelayPhase1: 300, 
+            moveDelayPhase2: 80,  
+            eatScore: 5000, 
+            eatSound: 'win.mp3', 
+            vulnerableSound: 'vodka.mp3'
+        },
+        specialItems: [
+            { img: 'item_offering.png', sound: 'dot.mp3', name: 'Цветы' },
+            { img: 'item_offering.png', sound: 'dot.mp3', name: 'Шампанское' },
+            { img: 'item_offering.png', sound: 'dot.mp3', name: 'Кольцо' },
+            { img: 'item_offering.png', sound: 'dot.mp3', name: 'Мишка' },
+            { img: 'item_offering.png', sound: 'dot.mp3', name: 'Письмо' }
+        ]
     }
 };
 let currentLevelKey = 'level1';
@@ -403,7 +463,7 @@ function unlockLevel(key) {
     const u = getUnlockedLevels(); u[key] = true;
     localStorage.setItem('primadonna_unlocked', JSON.stringify(u));
 }
-function isLevelUnlocked(key) { return true; } // все уровни открыты
+function isLevelUnlocked(key) { return true; }
 
 const SETTINGS = {
     musicMuted: localStorage.getItem('primadonna_mute_music') === 'true',
@@ -423,9 +483,6 @@ function updateMuteButtons() {
     btnSfx.textContent = SETTINGS.sfxMuted ? '🔇' : '🔊';
 }
 
-// ==========================================
-// 🎵 WEB AUDIO для плавного сбора точек (только тач)
-// ==========================================
 const audioCtxState = {
     ctx: null, dotBuffer: null, ready: false,
     init() {
@@ -574,7 +631,6 @@ document.getElementById('btn-mute-sfx').addEventListener('click', () => { SETTIN
 document.getElementById('btn-pause').addEventListener('click', () => { if(gameRunning) togglePause(); });
 document.getElementById('pause-resume-btn').addEventListener('click', () => { if(gameRunning && isPaused) togglePause(); });
 
-// Открытие правил во время игры (кнопка "?")
 document.getElementById('btn-help').addEventListener('click', () => {
     if(!gameRunning) return;
     if(!isPaused) togglePause();
@@ -605,10 +661,9 @@ document.getElementById('close-level-select').addEventListener('click', () => {
     document.getElementById('level-select').style.display = 'none';
 });
 
-// Кнопка ОК в слое правил (возвращает в список уровней)
 document.getElementById('rules-ok-btn').addEventListener('click', () => {
     document.getElementById('level-rules-screen').style.display = 'none';
-    document.getElementById('level-select').style.display = 'flex'; // возвращаем список
+    document.getElementById('level-select').style.display = 'flex';
 });
 
 const particles = [];
@@ -660,9 +715,6 @@ function renderLevelButtons(showHelpMode = false) {
     });
 }
 
-// ==========================================
-// 🎮 УНИВЕРСАЛЬНЫЕ НАСТРОЙКИ
-// ==========================================
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 let TILE = IS_TOUCH ? 30 : 50;
 let DPR = Math.min(window.devicePixelRatio || 1, 2);
@@ -681,6 +733,11 @@ let boss=null, bossPhase=1, collectedItems=0, bossDefeated=false, bossVictoryTim
 let speedBoostUntil=0;
 let lastFrameTime = 0;
 let dogGrowlActive = false;
+
+// ✅ АНИМАЦИЯ БОССА ДЛЯ LEVEL 3
+let bossFrames = [];
+let bossCurrentFrame = 0;
+let bossFrameTimer = 0;
 
 const heroImg = new Image(); heroImg.src="hero.png";
 const vodkaImg = new Image(); vodkaImg.src="vodka.png";
@@ -713,9 +770,6 @@ function canMove(x,y) { return x>=0&&x<COLS&&y>=0&&y<ROWS&&MAP[y][x]!==1; }
 function lerp(s,e,t) { return s+(e-s)*t; }
 function inSafeRect(x,y) { if(!safeRect) return false; return x>=safeRect.x1&&x<=safeRect.x2&&y>=safeRect.y1&&y<=safeRect.y2; }
 
-// ==========================================
-// 🕹️ ДЖОЙСТИК (только на тач)
-// ==========================================
 const joyZone = document.getElementById('joystick-zone');
 const joyBase = document.getElementById('joystick-base');
 const joyStick = document.getElementById('joystick-stick');
@@ -793,7 +847,7 @@ function goToMainMenu() {
     document.getElementById('item-counter').style.display='none';
     document.getElementById('start-screen').style.display='flex';
     renderLevelButtons(false);
-    audio.playMenuMusic(); // включаем музыку меню
+    audio.playMenuMusic();
 }
 function spawnRescueVodka() {
     if(!currentLevel.boss || MAP.some(r=>r.includes(4))) return false;
@@ -816,7 +870,6 @@ function eatEnemy(en, ts) {
     score += 200 * Math.pow(2, enemiesEatenInHunt); enemiesEatenInHunt++;
     document.getElementById('score').textContent = score;
     
-    // Проверка на собаку (enemy2_1)
     if (en.img && en.img.src.includes('enemy2_1') && audio.sfx.dogWhine) {
         audio.sfx.dogWhine.currentTime = 0;
         audio.sfx.dogWhine.play().catch(()=>{});
@@ -900,7 +953,6 @@ function updateEnemies(ts) {
         if(ts-en.lastMoveTime < myDelay) return;
         if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; }
         
-        // Логика рычания собаки (enemy2_1)
         if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) {
             const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y);
             if (distToPlayer <= 3) {
@@ -1039,17 +1091,61 @@ function drawEnemies() {
         ctx.drawImage(en.img,en.visualX-HEAD_OFFSET,en.visualY-HEAD_OFFSET,HEAD_SIZE,HEAD_SIZE); ctx.restore();
     });
 }
-function drawBoss() {
-    if(!boss || bossDefeated) return;
-    boss.visualX=lerp(boss.visualX,boss.x*TILE,0.45); boss.visualY=lerp(boss.visualY,boss.y*TILE,0.45);
-    const img = (bossPhase===2 && boss.imgVulnerableImg) ? boss.imgVulnerableImg : boss.img;
-    if(!img || !img.complete || img.naturalWidth===0) return;
-    const bossSize = HEAD_SIZE * 1.36, bossOffset = (bossSize - TILE) / 2;
+
+// ✅ УНИВЕРСАЛЬНАЯ ОТРИСОВКА БОССА (ДЛЯ LEVEL 2 И LEVEL 3)
+function drawBoss(ts) {
+    if (!boss || bossDefeated) return;
+    
+    let currentImg = null;
+    const isAnimated = bossFrames.length > 0; // Level 3
+    const isStatic = !isAnimated && boss.img;   // Level 2
+    
+    // Логика выбора картинки
+    if (isAnimated) {
+        // Анимация для Level 3
+        const frameDelay = bossPhase === 1 ? 500 : 100;
+        if (ts - bossFrameTimer > frameDelay) {
+            bossCurrentFrame = (bossCurrentFrame + 1) % bossFrames.length;
+            bossFrameTimer = ts;
+        }
+        currentImg = bossFrames[bossCurrentFrame];
+    } else if (isStatic) {
+        // Статика для Level 2 с учетом фазы
+        if (bossPhase === 2 && boss.imgVulnerableImg) {
+            currentImg = boss.imgVulnerableImg;
+        } else {
+            currentImg = boss.img;
+        }
+    }
+    
+    if (!currentImg || !currentImg.complete || currentImg.naturalWidth === 0) return;
+    
+    // Интерполяция позиции
+    boss.visualX = lerp(boss.visualX, boss.x * TILE, 0.45);
+    boss.visualY = lerp(boss.visualY, boss.y * TILE, 0.45);
+    
+    // ✅ РАЗНЫЙ РАЗМЕР ДЛЯ РАЗНЫХ БОССОВ
+    let bossSize;
+    if (currentLevel.boss.name === "ГУЛЯ") {
+        bossSize = HEAD_SIZE * 2.5; // Размер для Гули (меняй число здесь)
+    } else {
+        bossSize = HEAD_SIZE * 1.36; // Стандартный размер для Аллы
+    }
+    const bossOffset = (bossSize - TILE) / 2;
+    
     ctx.save();
-    if(bossPhase===2) { const pulse=Math.sin(Date.now()/80)*0.5+0.5; ctx.shadowColor='#ff0000'; ctx.shadowBlur=25+pulse*15; }
-    else { ctx.shadowColor='#ffd700'; ctx.shadowBlur=20; }
-    ctx.drawImage(img, boss.visualX - bossOffset, boss.visualY - bossOffset, bossSize, bossSize); ctx.restore();
+    if (bossPhase === 2) {
+        const pulse = Math.sin(ts / 80) * 0.5 + 0.5;
+        ctx.shadowColor = '#ff0000';
+        ctx.shadowBlur = 25 + pulse * 15;
+    } else {
+        ctx.shadowColor = '#ffd700';
+        ctx.shadowBlur = 20;
+    }
+    ctx.drawImage(currentImg, boss.visualX - bossOffset, boss.visualY - bossOffset, bossSize, bossSize);
+    ctx.restore();
 }
+
 function drawParticles() { for(let i=particles.length-1;i>=0;i--){ particles[i].update(); particles[i].draw(ctx); if(particles[i].life<=0) particles.splice(i,1); } }
 function drawBossVictoryAnimation(ts) {
     if(!bossDefeated) return;
@@ -1057,7 +1153,7 @@ function drawBossVictoryAnimation(ts) {
     const elapsed = 3500-(bossVictoryTimer-ts); const scale = Math.min(1, elapsed/500); const alpha = Math.min(1, elapsed/400);
     ctx.globalAlpha = alpha; ctx.translate(canvas.width/2, canvas.height/2); ctx.scale(scale,scale);
     ctx.font='bold 32px "Arial Black", Arial, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-    ctx.shadowColor='#ffd700'; ctx.shadowBlur=40; ctx.fillStyle='#ffd700'; ctx.fillText('АЛЛА ПОВЕРЖЕНА!',0,0);
+    ctx.shadowColor='#ffd700'; ctx.shadowBlur=40; ctx.fillStyle='#ffd700'; ctx.fillText(`${currentLevel.boss.name.toUpperCase()} ПОВЕРЖЕНА!`,0,0);
     ctx.restore();
     if(Math.random()<0.5) spawnParticles(canvas.width/2+(Math.random()-0.5)*300, canvas.height/2+(Math.random()-0.5)*100, Math.random()<0.5?'#ffd700':'#ff2e63', 2);
 }
@@ -1080,16 +1176,13 @@ function gameLoop(ts) {
     ctx.translate(-cameraX + tx, -cameraY + ty);
     ctx.clearRect(cameraX-20, cameraY-20, window.innerWidth+40, window.innerHeight+40);
     
-    drawMap(); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(); drawPlayer(); drawParticles();
+    drawMap(); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(ts); drawPlayer(); drawParticles();
     ctx.restore();
 
     if(bossDefeated) drawBossVictoryAnimation(ts);
     if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop);
 }
 
-// ==========================================
-// 📦 НАДЕЖНАЯ ЗАГРУЗКА АССЕТОВ
-// ==========================================
 function loadImage(src) {
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -1120,6 +1213,11 @@ async function preloadLevelAssets(level, onProgress, onDone) {
     if(level.specialItems) level.specialItems.forEach(it => { files.push(it.img); files.push(it.sound); });
     if(level.dogGrowlSound) files.push(level.dogGrowlSound);
     if(level.dogWhineSound) files.push(level.dogWhineSound);
+    
+    // ✅ ДОБАВЛЕНИЕ КАДРОВ АНИМАЦИИ БОССА ДЛЯ LEVEL 3
+    if (level.name === "ГУЛЯ") {
+        for(let i=1; i<=5; i++) files.push(`boss3_${i}.png`);
+    }
     
     const unique = [...new Set(files)];
     const total = unique.length;
@@ -1154,6 +1252,16 @@ function preloadLevelImages() {
     enemyImages = []; if(currentLevel.enemyImages) currentLevel.enemyImages.forEach(src=>{ const i=new Image(); i.src=src; enemyImages.push(i); });
     if(currentLevel.boss) { bossImages.normal = new Image(); bossImages.normal.src = currentLevel.boss.img; bossImages.vulnerable = new Image(); bossImages.vulnerable.src = currentLevel.boss.imgVulnerable; }
     specialItemImages = []; if(currentLevel.specialItems) currentLevel.specialItems.forEach(it=>{ const i=new Image(); i.src=it.img; specialItemImages.push(i); });
+    
+    // ✅ ЗАГРУЗКА КАДРОВ АНИМАЦИИ БОССА ДЛЯ LEVEL 3
+    bossFrames = [];
+    if (currentLevelKey === 'level3') {
+        for (let i = 1; i <= 5; i++) {
+            const img = new Image();
+            img.src = `boss3_${i}.png`;
+            bossFrames.push(img);
+        }
+    }
 }
 
 function loadLevel(key) {
@@ -1173,6 +1281,8 @@ function loadLevel(key) {
     preloadLevelImages();
     enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0, isGrowling:false }));
     enemiesEatenInHunt=0; boss=null; bossPhase=1; collectedItems=0; bossDefeated=false; bossVictoryTimer=0; speedBoostUntil=0;
+    bossCurrentFrame = 0; bossFrameTimer = 0; // Сброс анимации босса
+    
     if(currentLevel.boss) {
         boss = { x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1}, img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable, visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0 };
         document.getElementById('item-counter').style.display='block'; document.getElementById('items').textContent='0';
@@ -1190,7 +1300,7 @@ function loadLevel(key) {
 function startLevel(key) {
     document.getElementById('start-screen').style.display='none';
     document.getElementById('level-select').style.display='none';
-    audio.stopMenuMusic(); // останавливаем музыку меню
+    audio.stopMenuMusic();
     if(levelLoaded[key]) { actuallyStartLevel(key); return; }
     const level = LEVELS[key];
     const ui = showLoadingScreen(level, key);
@@ -1260,7 +1370,6 @@ document.getElementById('restart-btn').addEventListener('click', () => { score=0
 document.addEventListener('touchstart', () => audioCtxState.unlock(), { passive: true, once: true });
 document.addEventListener('mousedown', () => audioCtxState.unlock(), { once: true });
 
-// При загрузке страницы включаем музыку меню (если разрешено)
 window.addEventListener('load', () => {
     if(!SETTINGS.musicMuted) audio.playMenuMusic();
 });
