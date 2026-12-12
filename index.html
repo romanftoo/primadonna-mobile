@@ -38,11 +38,6 @@
             z-index: 100; padding: 20px 20px 40px 20px; text-align: center;
         }
         
-        /* На телефонах постер растягивается на весь экран (cover), на ПК — вписывается целиком (contain) */
-        @media (max-width: 900px) {
-            #start-screen { background-size: cover; background-position: center top; }
-        }
-        
         .menu-overlay {
             display: flex; flex-direction: column; align-items: center; gap: 12px;
             width: 100%; max-width: 400px;
@@ -86,7 +81,6 @@
         }
         #level-select-title { color: #d4af37; font-size: 1.5em; letter-spacing: 2px; margin-bottom: 10px; text-shadow: 0 0 10px rgba(212,175,55,0.5); }
         
-        /* Контейнер для кнопок уровней с гарантированным отступом */
         #level-buttons {
             display: flex; flex-direction: column; gap: 16px; width: 100%; max-width: 320px;
         }
@@ -282,7 +276,6 @@
     <button id="help-close-btn">ПОНЯТНО</button>
 </div>
 
-<!-- НОВОЕ ГЛАВНОЕ МЕНЮ -->
 <div id="start-screen">
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn">▶ НАЧАТЬ ШОУ</button>
@@ -292,7 +285,6 @@
         </div>
     </div>
     
-    <!-- Панель выбора уровня -->
     <div id="level-select">
         <div id="level-select-title">ВЫБОР УРОВНЯ</div>
         <div id="level-buttons"></div>
@@ -317,7 +309,7 @@
 const LEVELS = {
     level1: {
         name: "СПЛЕТНИ",
-        help: "Собери все точки, чтобы победить!\n\nСобирай водку — она даёт охоту на 7 секунд, во время которой можно есть врагов.",
+        help: "Собери все точки, чтобы победить!\n\nСобирай водку — она даёт охоту на 8 секунд, во время которой можно есть врагов.",
         map: [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             [1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
@@ -335,7 +327,7 @@ const LEVELS = {
             [1,4,0,1,0,1,0,1,1,1,1,1,0,1,0,1,0,4,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ],
-        enemyDelay: 200, huntDuration: 7000, playerDelay: 120, respawnTime: 6000,
+        enemyDelay: 200, huntDuration: 8000, playerDelay: 120, respawnTime: 6000,
         spawns: { player: { x: 9, y: 7 }, enemies: [ { x: 1, y: 1 }, { x: 17, y: 1 }, { x: 1, y: 13 } ] },
         safeStart: { radius: 2, duration: 3000 },
         enemyImages: ['enemy1.png', 'enemy2.png', 'enemy3.png'],
@@ -370,7 +362,7 @@ const LEVELS = {
             [1,4,0,7,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,4,1],
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
         ],
-        enemyDelay: 180, huntDuration: 6000, playerDelay: 110, respawnTime: 5000,
+        enemyDelay: 180, huntDuration: 8000, playerDelay: 110, respawnTime: 5000,
         spawns: { player: { x: 13, y: 11 }, enemies: [ { x: 1, y: 1 }, { x: 25, y: 1 }, { x: 1, y: 19 } ] },
         safeStart: { radius: 2, duration: 3000 },
         palette: { wallFill: '#2a0a14', wallStroke: '#c9a227', wallGlow: '#ffd700', bg: '#0d0208' },
@@ -577,7 +569,7 @@ document.getElementById('help-close-btn').addEventListener('click', () => {
     if(gameRunning && isPaused) togglePause(); // продолжаем игру
 });
 
-// Открытие правил из главного меню
+// Открытие правил из главного меню (КОТОРАЯ НЕ РАБОТАЛА)
 document.getElementById('how-to-play-btn').addEventListener('click', () => {
     document.getElementById('help-level-name').textContent = 'КАК ИГРАТЬ';
     let text = 'ЦЕЛЬ ИГРЫ:\n';
