@@ -25,7 +25,7 @@
         }
         canvas {
             background: #080410;
-            image-rendering: auto;  /* ← УБРАЛИ PIXELATED */
+            image-rendering: auto;
             display: block;
             width: 100vw;
             height: 100vh;
@@ -529,10 +529,11 @@ function renderLevelButtons() {
 }
 
 // ==========================================
-// 🎮 УНИВЕРСАЛЬНЫЕ НАСТРОЙКИ (БЕЗ DPR)
+// 🎮 УНИВЕРСАЛЬНЫЕ НАСТРОЙКИ
 // ==========================================
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 let TILE = IS_TOUCH ? 30 : 50;
+let DPR = Math.min(window.devicePixelRatio || 1, 2); // Ограничим до 2 для производительности
 
 const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
 let cameraX = 0, cameraY = 0;
@@ -628,8 +629,12 @@ if(IS_TOUCH) {
 }
 
 function resizeCanvas() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    canvas.width = window.innerWidth * DPR;
+    canvas.height = window.innerHeight * DPR;
+    canvas.style.width = window.innerWidth + 'px';
+    canvas.style.height = window.innerHeight + 'px';
+    ctx.imageSmoothingEnabled = true;
 }
 window.addEventListener('resize', resizeCanvas);
 resizeCanvas();
@@ -837,7 +842,6 @@ function drawSpecialItems() {
             const idx = getSpecialItemIndexAt(x,y);
             if(idx>=0 && idx<specialItemImages.length) {
                 const img = specialItemImages[idx];
-                // Микрофон (idx 2) — 1.35×TILE, остальные — 1.5×TILE
                 const size = (idx === 2) ? TILE * 1.35 : TILE * 1.5;
                 const off = (size - TILE) / 2;
                 if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img, x*TILE - off, y*TILE - off, size, size);
@@ -895,10 +899,15 @@ function drawBossVictoryAnimation(ts) {
     ctx.restore();
     if(Math.random()<0.5) spawnParticles(canvas.width/2+(Math.random()-0.5)*300, canvas.height/2+(Math.random()-0.5)*100, Math.random()<0.5?'#ffd700':'#ff2e63', 2);
 }
+
 function gameLoop(ts) {
     if(!gameRunning && !bossDefeated) return;
     if(ts - lastFrameTime < 16.6) { requestAnimationFrame(gameLoop); return; }
     lastFrameTime = ts;
+    
+    // Ограничиваем логику в «логических» координатах
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
     if(gameRunning){ updatePlayer(ts); updateEnemies(ts); updateBoss(ts); }
     let tx=0,ty=0; if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; }
     
@@ -936,9 +945,6 @@ function loadAudio(src) {
         a.load();
     });
 }
-function loadAudioBuffer(src) {
-    return fetch(src).then(r => r.arrayBuffer());
-}
 
 async function preloadLevelAssets(level, onProgress, onDone) {
     const files = [];
@@ -956,22 +962,18 @@ async function preloadLevelAssets(level, onProgress, onDone) {
     const total = unique.length;
     let loaded = 0;
     
-    // Разделяем на картинки и звуки
     const images = unique.filter(f => !f.endsWith('.mp3'));
     const sounds = unique.filter(f => f.endsWith('.mp3'));
 
     const tasks = [];
-    // Грузим картинки
     images.forEach(src => {
         tasks.push(loadImage(src).then(() => { loaded++; onProgress(loaded, total); }).catch(() => { loaded++; onProgress(loaded, total); }));
     });
-    // Грузим звуки
     sounds.forEach(src => {
         tasks.push(loadAudio(src).then(() => { loaded++; onProgress(loaded, total); }).catch(() => { loaded++; onProgress(loaded, total); }));
     });
 
     await Promise.all(tasks);
-    // Гарантируем, что прогресс покажет 100%
     onProgress(total, total);
     setTimeout(onDone, 100);
 }
@@ -1032,7 +1034,6 @@ function startLevel(key) {
         document.getElementById('loading-screen').style.display = 'none';
         actuallyStartLevel(key);
     };
-    // Убрали таймаут 5 секунд. Ждём полной загрузки.
     preloadLevelAssets(level,
         (loaded, total) => { const p = Math.round(loaded / total * 100); ui.fill.style.width = p + '%'; ui.pct.textContent = p + '%'; },
         () => { forceStart(); }
