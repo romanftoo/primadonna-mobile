@@ -43,7 +43,6 @@
             width: 100%; max-width: 400px;
         }
 
-        /* Золотые кнопки */
         .gold-btn {
             font-family: inherit; font-weight: 900; cursor: pointer;
             border: 2px solid #8c6b1e; border-radius: 50px;
@@ -58,9 +57,7 @@
 
         #start-btn { width: 100%; font-size: 1.6em; padding: 18px 20px; }
         
-        .secondary-buttons {
-            display: flex; gap: 12px; width: 100%;
-        }
+        .secondary-buttons { display: flex; gap: 12px; width: 100%; }
         
         .secondary-btn {
             flex: 1; font-size: 1em; padding: 14px 10px;
@@ -72,7 +69,6 @@
         }
         .secondary-btn:hover { background: rgba(30, 15, 40, 0.9); border-color: #d4af37; }
 
-        /* Панель выбора уровня (выезжает поверх меню) */
         #level-select {
             display: none; position: absolute; inset: 0;
             background: rgba(15, 5, 24, 0.92); backdrop-filter: blur(8px);
@@ -281,12 +277,11 @@
         <button id="start-btn" class="gold-btn">▶ НАЧАТЬ ШОУ</button>
         <div class="secondary-buttons">
             <button id="how-to-play-btn" class="secondary-btn">❓ КАК ИГРАТЬ</button>
-            <button id="open-level-select" class="secondary-btn">📋 УРОВНИ</button>
         </div>
     </div>
     
     <div id="level-select">
-        <div id="level-select-title">ВЫБОР УРОВНЯ</div>
+        <div id="level-select-title">ВЫБЕРИ УРОВЕНЬ</div>
         <div id="level-buttons"></div>
         <button id="close-level-select">ЗАКРЫТЬ</button>
     </div>
@@ -309,7 +304,7 @@
 const LEVELS = {
     level1: {
         name: "СПЛЕТНИ",
-        help: "Собери все точки, чтобы победить!\n\nСобирай водку — она даёт охоту на 8 секунд, во время которой можно есть врагов.",
+        help: "Собери все монетки, чтобы уехать на такси домой!\n\nОпасайся ВРАГОВ - РМ, Андрей и Захарик не дремлют. Догоняйся водкой - она даёт прирост сил на 8 секунд, во время которого врагов можно победить.",
         map: [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             [1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,1],
@@ -338,7 +333,7 @@ const LEVELS = {
     },
     level2: {
         name: "КОМНАТА АЛЛЫ",
-        help: "Собери 5 предметов, чтобы ослабить Аллу.\n\nПока все 5 предметов не собраны — Алла смертельна, даже под водкой!\n\nПосле сбора всех предметов Алла станет уязвимой, но съесть её можно только под ВОДКОЙ.",
+        help: "Домой уехать не получилось, и ты оказался у АЛЛЫ!\n\nВстреча с Аллой смертельна, даже под водкой! Собери 5 вещей Аллы, чтобы её ослабить.\n\nПосле сбора всех предметов Алла станет уязвимой, но победить её можно только ПОД ВОДКОЙ.",
         map: [
             [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
             [1,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1],
@@ -553,7 +548,7 @@ document.getElementById('btn-mute-sfx').addEventListener('click', () => { SETTIN
 document.getElementById('btn-pause').addEventListener('click', () => { if(gameRunning) togglePause(); });
 document.getElementById('pause-resume-btn').addEventListener('click', () => { if(gameRunning && isPaused) togglePause(); });
 
-// Открытие правил во время игры
+// Открытие правил во время игры (кнопка "?")
 document.getElementById('btn-help').addEventListener('click', () => {
     if(!gameRunning) return;
     if(!isPaused) togglePause(); // ставим на паузу
@@ -569,23 +564,17 @@ document.getElementById('help-close-btn').addEventListener('click', () => {
     if(gameRunning && isPaused) togglePause(); // продолжаем игру
 });
 
-// Открытие правил из главного меню (КОТОРАЯ НЕ РАБОТАЛА)
+// Кнопка "Как играть" в главном меню открывает панель выбора уровня
 document.getElementById('how-to-play-btn').addEventListener('click', () => {
-    document.getElementById('help-level-name').textContent = 'КАК ИГРАТЬ';
-    let text = 'ЦЕЛЬ ИГРЫ:\n';
-    Object.keys(LEVELS).forEach((key, i) => {
-        text += `\nУРОВЕНЬ ${i+1} — ${LEVELS[key].name}:\n${LEVELS[key].help || 'Правила не заданы'}\n`;
-    });
-    document.getElementById('help-text').textContent = text;
-    document.getElementById('help-screen').style.display = 'flex';
-});
-
-// Кнопки выбора уровня в меню
-document.getElementById('open-level-select').addEventListener('click', () => {
+    renderLevelButtons(true); // true = режим "только посмотреть правила"
+    document.getElementById('level-select-title').textContent = 'ВЫБЕРИ УРОВЕНЬ';
     document.getElementById('level-select').style.display = 'flex';
 });
+
+// Закрыть панель выбора уровня
 document.getElementById('close-level-select').addEventListener('click', () => {
     document.getElementById('level-select').style.display = 'none';
+    renderLevelButtons(false); // возвращаем кнопкам режим запуска игры
 });
 
 const particles = [];
@@ -609,14 +598,32 @@ function renderHighscores() {
     const s = JSON.parse(localStorage.getItem('primadonna_scores')||'[]');
     l.innerHTML = s.map((v,i)=>`<li>${i+1}. ${v} очков <span>#${i+1}</span></li>`).join('') || '<li style="text-align:center;color:#555;">Пока пусто...</li>';
 }
-function renderLevelButtons() {
+
+function renderLevelButtons(showHelpMode = false) {
     const c = document.getElementById('level-buttons'); c.innerHTML = '';
     Object.keys(LEVELS).forEach((key,i) => {
         const unlocked = isLevelUnlocked(key);
         const btn = document.createElement('button');
         btn.className = 'level-btn' + (unlocked?'':' locked');
-        if(unlocked) { btn.innerHTML = `Уровень ${i+1}: ${LEVELS[key].name}`; btn.addEventListener('click', () => startGame(key)); }
-        else { btn.innerHTML = `Уровень ${i+1}: ???<span class="level-sub">Пройди предыдущий</span>`; }
+        
+        if (showHelpMode) {
+            // Режим: показываем описание уровня
+            btn.innerHTML = `Уровень ${i+1}: ${LEVELS[key].name}`;
+            btn.addEventListener('click', () => {
+                document.getElementById('level-select').style.display = 'none'; // прячем список
+                document.getElementById('help-level-name').textContent = `УРОВЕНЬ ${i+1}: ${LEVELS[key].name}`;
+                document.getElementById('help-text').textContent = LEVELS[key].help || 'Правила не заданы';
+                document.getElementById('help-screen').style.display = 'flex'; // показываем правила
+            });
+        } else {
+            // Режим: запускаем игру
+            if(unlocked) { 
+                btn.innerHTML = `Уровень ${i+1}: ${LEVELS[key].name}`; 
+                btn.addEventListener('click', () => startGame(key)); 
+            } else { 
+                btn.innerHTML = `Уровень ${i+1}: ???<span class="level-sub">Пройди предыдущий</span>`; 
+            }
+        }
         c.appendChild(btn);
     });
 }
@@ -751,7 +758,7 @@ function goToMainMenu() {
     document.getElementById('hunt-ui').style.display='none';
     document.getElementById('item-counter').style.display='none';
     document.getElementById('start-screen').style.display='flex';
-    renderLevelButtons();
+    renderLevelButtons(false);
 }
 function spawnRescueVodka() {
     if(!currentLevel.boss || MAP.some(r=>r.includes(4))) return false;
@@ -1163,7 +1170,7 @@ function winLevel() {
     document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none';
     const lk = Object.keys(LEVELS); const idx = lk.indexOf(currentLevelKey);
     if(idx>=0 && idx<lk.length-1) unlockLevel(lk[idx+1]);
-    renderLevelButtons();
+    renderLevelButtons(false);
     document.getElementById('level-complete-msg').style.display='block'; document.getElementById('game-over-title').style.display='none';
     document.getElementById('next-level-btn').style.display='block'; document.getElementById('restart-btn').style.display='block';
     document.getElementById('final-score').textContent = score; document.getElementById('game-over').style.display='block';
@@ -1183,7 +1190,7 @@ function gameOver() {
 document.getElementById('next-level-btn').addEventListener('click', () => { const lk = Object.keys(LEVELS); const idx = lk.indexOf(currentLevelKey); startLevel(lk[(idx+1)%lk.length]); });
 document.getElementById('menu-btn').addEventListener('click', goToMainMenu);
 document.getElementById('pause-menu-btn').addEventListener('click', goToMainMenu);
-updateMuteButtons(); renderHighscores(); renderLevelButtons();
+updateMuteButtons(); renderHighscores(); renderLevelButtons(false);
 document.getElementById('start-btn').addEventListener('click', () => startGame('level1'));
 document.getElementById('restart-btn').addEventListener('click', () => { score=0; startLevel(currentLevelKey); });
 document.addEventListener('touchstart', () => audioCtxState.unlock(), { passive: true, once: true });
