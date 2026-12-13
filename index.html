@@ -1809,7 +1809,8 @@ function loadLevel(key) { currentLevelKey = key; currentLevel = LEVELS[key]; if(
         // Keep exactly about 60% of the original coin dots, shuffled across the whole maze on each run.
         const originalDotCount=MAP.reduce((n,row)=>n+row.filter(c=>c===0).length,0);
         const targetDots=Math.round(originalDotCount*.60);
-        if(MAP[player.y] && MAP[player.y][player.x]===0) MAP[player.y][player.x]=2;
+        const level3Start=currentLevel.spawns.player;
+        if(MAP[level3Start.y] && MAP[level3Start.y][level3Start.x]===0) MAP[level3Start.y][level3Start.x]=2;
         const coinCells=[];
         for(let cy=1;cy<ROWS-1;cy++) for(let cx=1;cx<COLS-1;cx++) if(MAP[cy][cx]===0) coinCells.push({x:cx,y:cy});
         for(let i=coinCells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[coinCells[i],coinCells[j]]=[coinCells[j],coinCells[i]];}
