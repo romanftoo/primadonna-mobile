@@ -100,7 +100,264 @@
 
         #name-submit-btn { font-size: 1.3em; padding: 14px 40px; background: #d4af37; color: #2b1a00; border: none; border-radius: 50px; cursor: pointer; font-family: inherit; font-weight: bold; margin-bottom: 12px; box-shadow: 0 0 15px rgba(212,175,55,0.5); }
         #name-skip-btn { font-size: 1em; padding: 10px 30px; background: transparent; color: #aaa; border: 2px solid #4a3b69; border-radius: 50px; cursor: pointer; font-family: inherit; }
-    </style>
+
+/* ===== PRIMADONNA UI REDESIGN: theatrical luxury system ===== */
+:root {
+  --ui-wine: #3a101f;
+  --ui-wine-deep: #190912;
+  --ui-plum: #211126;
+  --ui-gold: #d7b66a;
+  --ui-gold-light: #f3dfaa;
+  --ui-cream: #f2e7d2;
+  --ui-muted: #c4b5a5;
+  --ui-line: rgba(215,182,106,.62);
+}
+button { -webkit-appearance: none; appearance: none; }
+
+/* Main menu: keep the original cover artwork intact. */
+#start-screen {
+  background-color: #100710;
+  background-image: url('menu_bg.jpg');
+  background-position: center center;
+  background-size: contain;
+  background-repeat: no-repeat;
+}
+.menu-overlay { max-width: 430px; gap: 11px; }
+.gold-btn, .secondary-btn, .level-btn,
+#pause-resume-btn, #pause-restart-btn, #pause-menu-btn,
+#help-close-btn, #rules-ok-btn, #records-close,
+#next-level-btn, #restart-btn, #menu-btn,
+#close-level-select {
+  position: relative;
+  overflow: hidden;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-weight: 700;
+  letter-spacing: .075em;
+  text-transform: uppercase;
+}
+.gold-btn {
+  color: #28151a;
+  border: 1px solid #f1d99a;
+  border-radius: 7px;
+  background: linear-gradient(180deg,#f5e4b7 0%,#d7b66a 48%,#9f783b 100%);
+  box-shadow: 0 5px 0 #53351f, 0 10px 24px rgba(0,0,0,.58), inset 0 1px 0 rgba(255,255,255,.85);
+  text-shadow: 0 1px rgba(255,255,255,.45);
+  transition: transform .16s ease, filter .16s ease, box-shadow .16s ease;
+}
+.gold-btn::before, .secondary-btn::before, .level-btn::before {
+  content: ''; position: absolute; inset: 4px; border: 1px solid rgba(255,239,197,.35); pointer-events: none;
+}
+.gold-btn:hover { filter: brightness(1.09); transform: translateY(-2px); box-shadow: 0 7px 0 #53351f,0 13px 25px rgba(0,0,0,.6); }
+.gold-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #53351f,0 5px 12px rgba(0,0,0,.5); }
+#start-btn { padding: 17px 18px; font-size: clamp(1.15em,4vw,1.55em); border-radius: 8px; }
+.secondary-buttons { gap: 10px; }
+.secondary-btn {
+  min-height: 52px; padding: 12px 9px; color: var(--ui-gold-light);
+  border: 1px solid var(--ui-line); border-radius: 6px;
+  background: linear-gradient(180deg,rgba(55,23,39,.94),rgba(22,10,22,.96));
+  box-shadow: 0 5px 16px rgba(0,0,0,.48), inset 0 1px rgba(255,255,255,.08);
+  font-size: .88em; letter-spacing: .055em; transition: .16s ease;
+}
+.secondary-btn:hover { color: #fff1ca; border-color: var(--ui-gold-light); background: linear-gradient(180deg,#5b263e,#291321); transform: translateY(-2px); }
+#records-open {
+  width: 48px; height: 48px; border-radius: 7px; color: var(--ui-gold-light);
+  border: 1px solid var(--ui-gold); background: linear-gradient(145deg,#51243a,#170b19);
+  box-shadow: 0 4px 16px rgba(0,0,0,.55), inset 0 0 0 3px rgba(215,182,106,.12);
+  font-size: 23px;
+}
+#records-open:hover { transform: translateY(-2px); background: #66304a; }
+
+/* Level picker and information screens. */
+#level-select {
+  background: linear-gradient(135deg,rgba(20,8,18,.97),rgba(53,19,37,.97));
+  border: 1px solid rgba(215,182,106,.55); box-shadow: inset 0 0 0 7px rgba(215,182,106,.06);
+}
+#level-select-title, #help-title, #rules-title {
+  color: var(--ui-gold-light); font-family: Georgia,'Times New Roman',serif;
+  font-weight: 700; letter-spacing: .16em; text-shadow: 0 2px 12px rgba(215,182,106,.28);
+}
+.level-btn {
+  border: 1px solid var(--ui-line); border-radius: 6px; color: var(--ui-cream);
+  background: linear-gradient(180deg,#51263b,#24121f); box-shadow: 0 5px 14px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.08);
+}
+.level-btn:hover { border-color: var(--ui-gold-light); background: linear-gradient(180deg,#71354f,#351827); }
+#close-level-select { color: var(--ui-muted); border: 1px solid rgba(215,182,106,.38); border-radius: 5px; padding: 10px 28px; }
+#close-level-select:hover { color: white; border-color: var(--ui-gold); }
+
+/* HUD: restrained ornament, high contrast, no expensive filters. */
+.hud-panel {
+  max-width: 900px; padding: 9px 13px; gap: 10px;
+  background: linear-gradient(180deg,rgba(18,8,17,.94),rgba(43,17,31,.84) 72%,rgba(43,17,31,0));
+  border-bottom: 1px solid rgba(215,182,106,.32);
+  font-family: Georgia,'Times New Roman',serif;
+}
+.hud-left { color: #f0d9a5; font-weight: 700; letter-spacing: .08em; }
+.hud-center { color: #ffe6ad; text-shadow: 0 1px 5px rgba(0,0,0,.9); letter-spacing: .07em; }
+.hud-right { gap: 7px; }
+.icon-btn {
+  width: 38px; height: 38px; border-radius: 6px; color: #ead7ad;
+  border: 1px solid rgba(215,182,106,.65); background: linear-gradient(145deg,rgba(76,35,55,.96),rgba(25,12,24,.96));
+  box-shadow: 0 3px 9px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.08);
+  font-size: 1em;
+}
+.icon-btn.active { color: #fff0c2; border-color: #f0d28b; background: linear-gradient(145deg,#74405a,#321729); }
+#objective-list {
+  border: 1px solid rgba(215,182,106,.52); border-radius: 5px;
+  background: rgba(24,11,20,.91); color: #f1e4ce;
+  font-family: Georgia,'Times New Roman',serif; box-shadow: 0 4px 14px rgba(0,0,0,.35);
+}
+#objective-list .done { color: #b6d59d; }
+#item-counter { color: #f1d18c; text-shadow: 0 1px 5px #000; }
+
+/* Pause, help and rules: translucent theatre-card over the still-visible game. */
+#pause-screen, #help-screen, #level-rules-screen {
+  background: rgba(9,5,11,.70);
+  -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+#pause-screen::before, #help-screen::before, #level-rules-screen::before {
+  content: ''; position: absolute; width: min(440px,calc(100vw - 34px)); height: min(520px,calc(100vh - 42px));
+  border: 1px solid rgba(215,182,106,.72); border-radius: 9px;
+  background: linear-gradient(145deg,rgba(69,29,48,.97),rgba(25,12,25,.98) 62%,rgba(44,17,32,.98));
+  box-shadow: 0 18px 55px rgba(0,0,0,.72), inset 0 0 0 6px rgba(215,182,106,.07), inset 0 0 34px rgba(0,0,0,.35);
+  pointer-events: none;
+}
+#pause-screen::after, #help-screen::after, #level-rules-screen::after {
+  content: '✦'; position: absolute; z-index: 0; color: rgba(239,211,151,.55); font-size: 22px;
+  top: calc(50% - min(260px, 50vh - 21px) + 18px); left: 50%; transform: translateX(-50%);
+  pointer-events: none;
+}
+#pause-screen > *, #help-screen > *, #level-rules-screen > * { position: relative; z-index: 1; }
+#pause-text { color: var(--ui-gold-light); font-family: Georgia,'Times New Roman',serif; font-size: clamp(2.1em,7vw,2.7em); letter-spacing: .18em; text-shadow: 0 3px 15px rgba(0,0,0,.8); margin-bottom: 12px; }
+#pause-hint { color: #cbbba9; font-family: Georgia,'Times New Roman',serif; margin-bottom: 25px; }
+#pause-resume-btn, #pause-restart-btn, #pause-menu-btn, #help-close-btn, #rules-ok-btn {
+  min-width: min(250px,78vw); padding: 14px 25px; margin-bottom: 11px; border-radius: 5px;
+  border: 1px solid var(--ui-line); color: var(--ui-cream);
+  background: linear-gradient(180deg,#67334c,#321827); box-shadow: 0 5px 13px rgba(0,0,0,.42),inset 0 1px rgba(255,255,255,.1);
+  transition: transform .15s ease,filter .15s ease;
+}
+#pause-resume-btn { color: #28151a; border-color: #f2dca6; background: linear-gradient(180deg,#f2dfad,#c69c52); }
+#pause-restart-btn { background: linear-gradient(180deg,#76503b,#3e241e); }
+#pause-menu-btn { background: linear-gradient(180deg,#50304e,#26172b); }
+#pause-resume-btn:hover, #pause-restart-btn:hover, #pause-menu-btn:hover, #help-close-btn:hover, #rules-ok-btn:hover { filter: brightness(1.13); transform: translateY(-2px); }
+#help-title, #rules-title { font-size: 1.15em; margin-bottom: 9px; }
+#help-level-name, #rules-level-name { color: #f3d89e; font-family: Georgia,'Times New Roman',serif; letter-spacing: .08em; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+#help-text, #rules-text { color: #f1e7d9; font-family: Georgia,'Times New Roman',serif; font-size: clamp(.98em,3.5vw,1.1em); line-height: 1.65; max-width: min(500px,80vw); }
+
+/* Records and end-of-level cards. */
+#records-screen {
+  background: rgba(8,4,10,.78); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+#records-panel {
+  width: min(440px,92vw); max-height: 78vh; padding: 27px 24px 23px;
+  border: 1px solid var(--ui-gold); border-radius: 8px;
+  background: linear-gradient(145deg,#51263b,#1c101d 70%);
+  box-shadow: 0 18px 50px rgba(0,0,0,.72),inset 0 0 0 6px rgba(215,182,106,.07);
+}
+#records-panel h2 { color: var(--ui-gold-light)!important; font-family: Georgia,'Times New Roman',serif; letter-spacing: .16em; }
+#records-close { margin-top: 20px; padding: 11px 30px; border: 1px solid #e8d39e; border-radius: 5px; color: #28151a; background: linear-gradient(180deg,#f2dfad,#bd9148); }
+#game-over {
+  width: min(440px,92vw); max-height: 88vh; overflow-y: auto; padding: 27px 24px 24px;
+  border: 1px solid var(--ui-gold); border-radius: 8px;
+  background: linear-gradient(145deg,rgba(72,31,49,.98),rgba(20,10,20,.99) 72%);
+  box-shadow: 0 18px 55px rgba(0,0,0,.78),inset 0 0 0 6px rgba(215,182,106,.07);
+}
+#level-complete-msg { color: #f4dda7; font-family: Georgia,'Times New Roman',serif; font-weight: 700; letter-spacing: .04em; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+#game-over-title { color: #e8a4a8; font-family: Georgia,'Times New Roman',serif; letter-spacing: .12em; text-shadow: 0 2px 12px rgba(0,0,0,.8); }
+#game-over p { color: #e9ddcc; font-family: Georgia,'Times New Roman',serif; }
+#final-score { color: #f5dca1; }
+.highscores { color: #dfd1c1; font-family: Georgia,'Times New Roman',serif; }
+.highscores h3 { color: #f0d79f; letter-spacing: .07em; }
+.highscores li { padding: 5px 8px; border-bottom: 1px solid rgba(215,182,106,.16); color: #f0e5d7; }
+.highscores span { color: #f4dba4; }
+#next-level-btn, #restart-btn, #menu-btn { padding: 13px 20px; border-radius: 5px; border: 1px solid rgba(239,215,164,.55); font-family: Georgia,'Times New Roman',serif; letter-spacing: .06em; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+#next-level-btn { background: linear-gradient(180deg,#765078,#3b2545); }
+#restart-btn { background: linear-gradient(180deg,#8b4055,#4a1f31); }
+#menu-btn { background: linear-gradient(180deg,#66503b,#35251f); }
+
+/* Loading and initial audio prompt use the same visual language. */
+#loading-screen { background: linear-gradient(145deg,rgba(22,9,20,.98),rgba(55,21,39,.98)); }
+#loading-title { color: #d9c6a9; font-family: Georgia,'Times New Roman',serif; letter-spacing: .14em; }
+#loading-level-name { color: #f1d89e; font-family: Georgia,'Times New Roman',serif; text-shadow: 0 2px 14px rgba(0,0,0,.8); }
+#loading-bar-bg { border-color: rgba(215,182,106,.6); border-radius: 3px; background: rgba(0,0,0,.35); }
+#loading-bar-fill { background: linear-gradient(90deg,#9b5576,#e1bd70); box-shadow: none; }
+#loading-percent { color: #d8c8b4; font-family: Georgia,'Times New Roman',serif; }
+#audio-start-overlay { background: rgba(13,6,13,.83)!important; }
+#audio-start-overlay > div { color: #f1d89e!important; font-family: Georgia,'Times New Roman',serif; letter-spacing: .12em!important; text-shadow: 0 3px 15px rgba(0,0,0,.9)!important; }
+
+@media (max-width: 520px) {
+  .menu-overlay { width: min(100%,390px); }
+  #start-btn { padding: 14px 12px; }
+  .secondary-btn { min-height: 47px; font-size: .76em; letter-spacing: .025em; }
+  .hud-panel { padding: 7px 8px; gap: 5px; font-size: .69em; }
+  .hud-left { letter-spacing: .025em; max-width: 31vw; }
+  .hud-right { gap: 4px; }
+  .icon-btn { width: 34px; height: 34px; font-size: .92em; }
+  #objective-list { top: 91px; left: 7px; padding: 7px 9px; font-size: 10px; }
+  #pause-screen::before, #help-screen::before, #level-rules-screen::before { height: min(500px,calc(100vh - 30px)); }
+  #pause-hint { margin-bottom: 20px; }
+  #pause-resume-btn, #pause-restart-btn, #pause-menu-btn, #help-close-btn, #rules-ok-btn { padding: 12px 18px; margin-bottom: 9px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .gold-btn, .secondary-btn, .level-btn, .icon-btn, #pause-resume-btn, #pause-restart-btn, #pause-menu-btn { transition: none!important; }
+}
+
+
+/* Small bespoke line icons used by the interface controls. */
+.ui-icon { width: 1.18em; height: 1.18em; display: inline-block; flex: 0 0 auto; vertical-align: -0.2em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#start-btn, .secondary-btn, #pause-resume-btn, #pause-restart-btn, #pause-menu-btn, #next-level-btn, #restart-btn, #menu-btn { display: inline-flex; align-items: center; justify-content: center; gap: .65em; }
+#records-open { display: flex; align-items: center; justify-content: center; }
+#records-open .ui-icon { width: 25px; height: 25px; }
+.icon-btn .ui-icon { width: 19px; height: 19px; }
+
+    
+/* ===== Readability and final polish pass ===== */
+#pause-resume-btn, #pause-restart-btn, #pause-menu-btn {
+  display:flex; align-items:center; justify-content:center; gap:10px;
+  width:min(280px,78vw); min-width:0; height:54px; min-height:54px;
+  padding:0 16px; margin:0 auto 12px; box-sizing:border-box;
+  white-space:nowrap; text-align:center; font-size:clamp(.88rem,3.2vw,1.05rem);
+}
+#pause-screen { gap:0; }
+#pause-screen::before { width:min(390px,calc(100vw - 30px)); height:min(440px,calc(100vh - 28px)); }
+#help-screen, #level-rules-screen { overflow-y:auto; overscroll-behavior:contain; }
+#help-screen::before, #level-rules-screen::before { width:min(500px,calc(100vw - 24px)); height:min(620px,calc(100vh - 20px)); }
+#help-level-name, #rules-level-name { width:min(440px,calc(100vw - 60px)); overflow-wrap:anywhere; line-height:1.2; }
+#help-text, #rules-text {
+  display:block; width:min(440px,calc(100vw - 60px)); max-width:none;
+  max-height:min(48vh,390px); overflow-y:auto; overflow-x:hidden;
+  white-space:pre-line; overflow-wrap:anywhere; word-break:normal;
+  line-height:1.48; padding:0 4px; margin:0 auto 18px;
+}
+#hunt-ui { top:56px; left:50%; transform:translateX(-50%); width:min(72vw,330px); padding:6px 11px 7px; border:1px solid rgba(230,194,120,.24); border-radius:6px; background:rgba(30,17,29,.22); box-shadow:0 2px 8px rgba(0,0,0,.12); z-index:22; }
+#hunt-label { color:#ffe4a8; font-family:Georgia,'Times New Roman',serif; font-size:clamp(.78rem,3vw,.98rem); letter-spacing:.1em; text-shadow:0 1px 4px rgba(0,0,0,.85); }
+#hunt-progress-bg { height:6px; background:rgba(255,225,170,.18); }
+#hunt-progress-fill { background:linear-gradient(90deg,#c58a38,#ffe5a0); box-shadow:0 0 5px rgba(255,205,105,.28); }
+#boss-message {
+  top:174px!important; left:12px!important; right:auto!important; transform:none!important;
+  width:min(74vw,290px)!important; max-width:290px!important; padding:7px 10px;
+  border:1px solid rgba(225,190,123,.20); border-radius:5px;
+  background:rgba(27,15,25,.22);
+  color:#ffe7bd!important; font-family:Georgia,'Times New Roman',serif;
+  font-size:clamp(11px,2.7vw,16px)!important; line-height:1.28;
+  letter-spacing:.025em; text-shadow:0 1px 3px rgba(0,0,0,.9)!important;
+  box-shadow:0 2px 7px rgba(0,0,0,.12);
+  overflow-wrap:anywhere;
+}
+#objective-list { background:rgba(24,11,20,.25)!important; border-color:rgba(215,182,106,.22)!important; box-shadow:0 2px 7px rgba(0,0,0,.12)!important; }
+#arousal-ui { background:rgba(30,17,29,.20); border:1px solid rgba(230,194,120,.18); border-radius:6px; padding:5px 9px; }
+@media(min-width:700px){ #boss-message{left:max(16px,calc((100vw - 900px)/2))!important;top:174px!important;} }
+@media(max-width:600px){ #boss-message{left:8px!important;top:174px!important;width:min(72vw,270px)!important;padding:6px 8px;} }
+#objective-list { font-size:clamp(10px,2.7vw,13px); line-height:1.42; }
+@media (max-width:600px) {
+  .hud-panel { padding:7px 8px; gap:6px; font-size:clamp(10px,2.8vw,12px); }
+  .hud-left, .hud-center { letter-spacing:.025em; }
+  .icon-btn { width:34px; height:34px; font-size:.9em; }
+  #objective-list { top:94px; left:7px; max-width:min(245px,78vw); padding:7px 9px; }
+  #pause-screen, #help-screen, #level-rules-screen { padding:12px; }
+  #help-text, #rules-text { max-height:44vh; font-size:clamp(.9rem,3.5vw,1rem); }
+}
+
+</style>
 </head>
 <body>
 <div id="game-wrap"><canvas id="gameCanvas"></canvas></div>
@@ -110,33 +367,33 @@
     <div class="hud-center">ОЧКИ: <span id="score">0</span></div>
     <div class="hud-right">
         <div id="item-counter" style="display:none">ПРЕДМ.: <span id="items">0</span>/5</div>
-        <button id="btn-pause" class="icon-btn" title="Пауза" style="display:none;">⏸️</button>
-        <button id="btn-help" class="icon-btn" title="Правила" style="display:none;">❓</button>
-        <button id="btn-mute-music" class="icon-btn active" title="Музыка">🎵</button>
-        <button id="btn-mute-sfx" class="icon-btn active" title="Звуки">🔊</button>
+        <button id="btn-pause" class="icon-btn" title="Пауза" aria-label="Пауза" style="display:none;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg></button>
+        <button id="btn-help" class="icon-btn" title="Правила" aria-label="Правила" style="display:none;"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.3-1.8 2.8M12 17h.01"/></svg></button>
+        <button id="btn-mute-music" class="icon-btn active" title="Музыка" aria-label="Музыка"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V5l11-2v13M9 8l11-2M6 21a3 2 0 1 0 3-3M17 18a3 2 0 1 0 3-2"/></svg></button>
+        <button id="btn-mute-sfx" class="icon-btn active" title="Звуки" aria-label="Звуки"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4zM17 9a5 5 0 0 1 0 6M19.5 6.5a9 9 0 0 1 0 11"/></svg></button>
     </div>
 </div>
-<div id="hunt-ui"><div id="hunt-label">🍾 ОХОТА! 🍾</div><div id="hunt-progress-bg"><div id="hunt-progress-fill"></div></div></div>
+<div id="hunt-ui"><div id="hunt-label">ВОДОЧКА ДЕЙСТВУЕТ</div><div id="hunt-progress-bg"><div id="hunt-progress-fill"></div></div></div>
 <div id="arousal-ui"><div id="arousal-label">ВОЗБУЖДЕНИЕ ГУЛИ</div><div id="arousal-progress-bg"><div id="arousal-progress-fill"></div></div></div>
 <div id="boss-message" style="display:none;position:fixed;top:58px;left:50%;transform:translateX(-50%);z-index:16;width:90%;max-width:620px;text-align:center;color:#ffd700;font-size:clamp(14px,2.8vw,22px);font-weight:900;text-shadow:0 0 12px #ff2e63;pointer-events:none;">АЛЛА ОСЛАБЛЕНА, АТАКУЙ ПОД ВОДКОЙ</div>
 <div id="joystick-zone"><div id="joystick-base"><div id="joystick-stick"></div></div></div>
 <div id="death-flash"></div>
 <div id="loading-screen"><div id="loading-title">ЗАГРУЗКА</div><div id="loading-level-name">УРОВЕНЬ 1</div><div id="loading-bar-bg"><div id="loading-bar-fill"></div></div><div id="loading-percent">0%</div></div>
-<div id="pause-screen"><div id="pause-text">⏸️ ПАУЗА</div><div id="pause-hint">Нажми «Продолжить» или ESC</div><button id="pause-resume-btn">▶ ПРОДОЛЖИТЬ</button><button id="pause-restart-btn">🔄 ЗАНОВО</button><button id="pause-menu-btn">🏠 ГЛАВНОЕ МЕНЮ</button></div>
+<div id="pause-screen"><div id="pause-text">ПАУЗА</div><div id="pause-hint">Нажми «Продолжить» или ESC</div><button id="pause-resume-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> ПРОДОЛЖИТЬ</button><button id="pause-restart-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.5 10a8 8 0 0 1 13.7-3L20 12M4 17v-5h5m10.5 2a8 8 0 0 1-13.7 3L4 12"/></svg> ЗАНОВО</button><button id="pause-menu-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg> ГЛАВНОЕ МЕНЮ</button></div>
 <div id="help-screen"><div id="help-title">ПРАВИЛА</div><div id="help-level-name">УРОВЕНЬ 1</div><div id="help-text"></div><button id="help-close-btn">ПОНЯТНО</button></div>
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
     <div class="menu-overlay">
-        <button id="start-btn" class="gold-btn">▶ НАЧАТЬ ШОУ</button>
+        <button id="start-btn" class="gold-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> НАЧАТЬ ШОУ</button>
         <div class="secondary-buttons">
-            <button id="how-to-play-btn" class="secondary-btn">❓ КАК ИГРАТЬ</button>
-            <button id="open-level-select" class="secondary-btn">📋 УРОВНИ</button>
+            <button id="how-to-play-btn" class="secondary-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.7 9a2.4 2.4 0 1 1 4.1 1.7c-1.1 1-1.8 1.3-1.8 2.8M12 17h.01"/></svg> КАК ИГРАТЬ</button>
+            <button id="open-level-select" class="secondary-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5h12M8 12h12M8 19h12M3 5h.01M3 12h.01M3 19h.01"/></svg> УРОВНИ</button>
         </div>
         
     </div>
     <div id="level-select"><div id="level-select-title">ВЫБЕРИ УРОВЕНЬ</div><div id="level-buttons"></div><button id="close-level-select">ЗАКРЫТЬ</button></div>
-    <button id="records-open" aria-label="Рекорды" title="Рекорды">🏆</button>
+    <button id="records-open" aria-label="Рекорды" title="Рекорды"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H4v2a4 4 0 0 0 4 4M16 6h4v2a4 4 0 0 1-4 4M12 13v5M8 21h8M9 18h6"/></svg></button>
 </div>
 <div id="records-screen"><div id="records-panel"><h2 style="color:#ffd700;margin-bottom:14px;">РЕКОРДЫ</h2><div class="highscores"><ol id="records-list"></ol></div><button id="records-close">ЗАКРЫТЬ</button></div></div>
 <div id="audio-start-overlay" style="position:fixed;inset:0;z-index:210;background:rgba(8,4,16,.72);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;cursor:pointer;"><div style="font-size:clamp(22px,5vw,42px);font-weight:900;color:#ffd700;text-shadow:0 0 22px #ff2e63;letter-spacing:2px;">НАЖМИТЕ, ЧТОБЫ НАЧАТЬ</div></div>
@@ -145,9 +402,9 @@
     <h2 id="game-over-title">GAME OVER</h2>
     <p style="font-size:1.4em; margin:16px 0;">Счёт: <span id="final-score">0</span></p>
     <div class="highscores"><h3>🏆 ТАБЛИЦА РЕКОРДОВ</h3><ol id="highscores-list"></ol></div>
-    <button id="next-level-btn">➡️ СЛЕДУЮЩИЙ УРОВЕНЬ</button>
-    <button id="restart-btn">🔄 ЗАНОВО</button>
-    <button id="menu-btn">🏠 ГЛАВНОЕ МЕНЮ</button>
+    <button id="next-level-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15m-6-6 6 6-6 6"/></svg> СЛЕДУЮЩИЙ УРОВЕНЬ</button>
+    <button id="restart-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.5 10a8 8 0 0 1 13.7-3L20 12M4 17v-5h5m10.5 2a8 8 0 0 1-13.7 3L4 12"/></svg> ЗАНОВО</button>
+    <button id="menu-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg> ГЛАВНОЕ МЕНЮ</button>
 </div>
 <script>
 const LEVELS = {
@@ -162,7 +419,7 @@ const LEVELS = {
         enemyDelay: 180, huntDuration: 8000, playerDelay: 110, respawnTime: 5000, spawns: { player: { x: 13, y: 11 }, enemies: [ { x: 1, y: 1 }, { x: 25, y: 1 }, { x: 1, y: 19 } ] }, safeStart: { radius: 2, duration: 3000 }, palette: { wallFill: '#2a0a14', wallStroke: '#c9a227', wallGlow: '#ffd700', bg: '#0d0208' }, enemyImages: ['enemy2_1.png', 'enemy2_2.png', 'enemy2_3.png'], enemyDelays: [180, 180, 180], music: { bg: 'bgMusic2.mp3', boss: 'bossMusic2.mp3' }, eatSound: 'eat.mp3', powerItem: { img: 'vodka.png', takeSound: 'vodka.mp3' }, boss: { name: "АЛЛА", img: 'boss_alla.png', imgVulnerable: 'boss_alla_vulnerable.png', spawn: { x: 13, y: 9 }, moveDelayPhase1: 200, moveDelayPhase2: 70, eatScore: 2000, eatSound: 'winalla.mp3', vulnerableSound: 'alla_vulnerable.mp3' }, specialItems: [{ img: 'item_speaker.png', sound: 'speaker.mp3', name: 'Колонка' },{ img: 'item_cigarette.png', sound: 'cigarette.mp3', name: 'Сигарета' },{ img: 'item_microphone.png', sound: 'micro.mp3', name: 'Микрофон' },{ img: 'item_condom.png', sound: 'condom.mp3', name: 'Презерватив' },{ img: 'item_guitar.png', sound: 'guitar.mp3', name: 'Гитара' }], dogGrowlSound: 'dog_growl.mp3', dogWhineSound: 'dog_whine.mp3'
     },
     level3: {
-        name: "ГУЛЯ", help: "Главная сцена! Гуля ждёт.\n\nСобери 5 разных предметов, чтобы начать битву.\n\nПосле этого найди водку: под водочкой Гуля убегает, а ты можешь атаковать её. Нужно три успешных попадания.\n\nВ укрытиях можно спрятаться от Гули на 5 секунд. Каждое укрытие перезаряжается отдельно.",
+        name: "ГУЛЯ", help: "Главная сцена! Гуля ждёт.\n\nСобери 5 разных предметов, чтобы начать битву.\n\nПосле этого найди водку: пока действует водка, Гуля убегает, и ты можешь атаковать её. Нужно три успешных попадания.\n\nВ укрытиях можно спрятаться от Гули на 5 секунд. Каждое укрытие перезаряжается отдельно.",
         map: [[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],[1,8,8,8,8,8,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,8,8,8,8,8],[1,8,1,1,1,8,1,0,1,1,1,1,0,1,0,1,0,1,1,1,1,0,1,0,0,1,8,1,1,1,8],[1,8,1,0,1,8,0,0,1,0,0,0,0,1,0,1,0,0,0,0,1,0,1,0,0,0,8,1,0,1,8],[1,8,1,0,1,8,1,0,1,0,1,1,1,1,0,1,0,1,1,1,1,0,1,1,1,0,8,1,0,1,8],[1,8,8,8,8,8,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,8,8,8,8,8],[1,0,0,0,0,0,0,0,1,1,1,1,0,1,0,1,0,1,1,1,1,0,1,0,0,0,0,0,0,0,1],[1,0,1,1,1,1,1,0,0,0,0,0,0,1,0,1,0,0,0,0,0,0,1,0,1,1,1,1,1,0,1],[1,0,1,0,0,0,1,0,1,1,1,1,0,1,0,1,0,1,1,1,1,0,1,0,1,0,0,0,1,0,1],[1,0,1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,0,1,0,1,0,1],[1,0,1,0,1,0,1,0,1,0,1,1,1,1,0,1,0,1,1,1,1,0,1,0,1,0,1,0,1,0,1],[1,0,0,0,1,0,0,0,1,0,0,0,0,1,0,1,0,0,0,0,0,0,1,0,0,0,1,0,0,0,1],[1,1,1,1,1,0,1,1,1,1,1,1,0,1,0,1,0,1,1,1,1,0,1,1,1,0,1,1,1,1,1],[1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,1],[1,0,1,1,1,0,1,0,1,1,1,1,1,1,0,1,0,1,1,1,1,0,1,0,1,1,1,0,1,0,1],[1,0,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,1,0,1],[1,0,1,0,1,1,1,1,1,1,0,1,0,1,0,1,0,1,0,1,1,1,1,1,1,0,1,0,1,0,1],[1,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1,0,1,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,0,1,1,1,1,1,0,1,1,1,1,0,1,0,1,0,1,1,1,1,0,1,1,1,1,1,0,1,0,1],[1,0,1,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1,0,1],[1,0,1,0,1,1,1,1,1,0,1,1,1,1,0,1,0,1,1,1,1,1,1,1,1,0,1,0,1,0,1],[1,0,0,0,1,0,0,0,0,0,1,0,0,0,0,1,0,0,0,0,0,0,0,0,1,0,0,0,0,0,1],[1,0,1,1,1,0,1,1,1,0,1,0,1,1,1,1,1,1,1,0,1,0,1,1,1,0,1,1,1,0,1],[1,0,0,0,0,0,1,0,0,0,1,0,1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,1],[1,0,1,1,1,1,1,0,1,1,1,0,1,0,1,1,1,0,1,1,1,0,1,1,1,1,1,1,1,0,1],[1,0,1,7,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,0,1],[1,0,1,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1,1,1,1,1,1,1,1,1,1,0,1,0,1],[1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1],[1,0,1,1,1,0,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,1,0,1],[1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1],[1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]],
         enemyDelay: 150, huntDuration: 8000, playerDelay: 100, respawnTime: 4000, spawns: { player: { x: 15, y: 20 }, enemies: [] }, safeStart: { radius: 3, duration: 4000 }, palette: { wallFill: '#2a0b1e', wallStroke: '#ff69b4', wallGlow: '#ff1493', bg: '#1a0510' }, enemyImages: [], enemyDelays: [], music: { bg: 'bgMusic3.mp3', boss: 'ghoul_battle.mp3' }, eatSound: 'eat.mp3', powerItem: { img: 'vodka.png', takeSound: 'vodka.mp3' }, boss: { name: "ГУЛЯ", img: 'boss3_1.png', imgVulnerable: 'boss3_1.png', spawn: { x: 15, y: 15 }, moveDelayPhase1: 300, moveDelayPhase2: 80, eatScore: 5000, eatSound: 'milestone1500.mp3', vulnerableSound: null }, specialItems: [{ img: 'machine.png', sound: 'machine.mp3', name: 'Машина' },{ img: 'money.png', sound: 'money.mp3', name: 'Деньги' },{ img: 'dido.png', sound: 'dido.mp3', name: 'Дидо' },{ img: 'shamp.png', sound: 'shamp.mp3', name: 'Шампанское' },{ img: 'kura.png', sound: 'kura.mp3', name: 'Кура' }]
     }
@@ -340,7 +597,7 @@ function updatePowerVodka(ts) {
     while(powerVodkaRespawns.length && powerVodkaRespawns[0]<=ts){
         powerVodkaRespawns.shift();
         if(count<powerVodkaTargetCount()){
-            if(spawnRandomPowerVodka()){count++;if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='flee'&&gulyaState!=='stunned'){document.getElementById('boss-message').textContent='ВОДКА СНОВА ПОЯВИЛАСЬ! НАЙДИ ЕЁ И АТАКУЙ АЛЛУ';document.getElementById('boss-message').style.display='block';}}
+            if(spawnRandomPowerVodka()){count++;if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='flee'&&gulyaState!=='stunned'){document.getElementById('boss-message').textContent='БУТЫЛКА ПОЯВИЛАСЬ — НАЙДИ ЕЁ И АТАКУЙ АЛЛУ';document.getElementById('boss-message').style.display='block';}}
             else powerVodkaRespawns.push(ts+1200);
         }
     }
@@ -415,7 +672,7 @@ function updatePlayer(ts) {
             score+=100; document.getElementById('score').textContent=score;
             audio.play('vodka');
             spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#e8c5ff',20);
-            document.getElementById('boss-message').textContent='ТЕПЕРЬ ДОГОНИ ГУЛЮ! ВОДОЧКА ОБНОВЛЕНА';
+            document.getElementById('boss-message').textContent='ВОДКА ОБНОВЛЕНА — ДОГОНИ ГУЛЮ!';
             document.getElementById('boss-message').style.display='block';
         }
 
@@ -447,7 +704,7 @@ function updatePlayer(ts) {
                 if (!wasHunt && currentLevel.music.hunt) audio.switchToHunt();
                 if(currentLevelKey==='level2' && bossPhase===2){
                     gulyaState='flee';
-                    document.getElementById('boss-message').textContent='АТАКУЙ АЛЛУ ПОКА ПОД ВОДОЧКОЙ!';
+                    document.getElementById('boss-message').textContent='АТАКУЙ АЛЛУ, ПОКА ДЕЙСТВУЕТ ВОДКА!';
                     document.getElementById('boss-message').style.display='block';
                 }
             }
@@ -472,13 +729,13 @@ function updatePlayer(ts) {
                     bossPhase = 2; gulyaLives = 3; gulyaState='hunt'; gulyaVodkaPos=null; gulyaVodkaPositions=[]; gulyaVodkaRespawns=[];
                     gulyaVodkaSpawnAt=0; gulyaStunUntil=0; spawnRescueVodka(); spawnRescueVodka();
                     document.getElementById('arousal-ui').style.display='none';
-                    document.getElementById('boss-message').textContent='ГУЛЯ ПРЕСЛЕДУЕТ! ИЩИ ВОДКУ';
+                    document.getElementById('boss-message').textContent='ГУЛЯ НАСТУПАЕТ — ИЩИ ВОДКУ';
                     document.getElementById('boss-message').style.display='block';
                     ghoulBattleStarted=false; ghoulBattleStartAt=ts+3000; audio.startGhoulIntro();
                 }
             } else if (currentLevelKey === 'level2' && collectedItems === 1) {
                 boss.lastMoveTime = 0;
-                document.getElementById('boss-message').textContent='АЛЛА ЗАМЕТИЛА ТЕБЯ! ОНА ПРЕСЛЕДУЕТ!';
+                document.getElementById('boss-message').textContent='АЛЛА ЗАМЕТИЛА ТЕБЯ — ОНА ИДЁТ ЗА ТОБОЙ!';
                 document.getElementById('boss-message').style.display='block';
             } else if (currentLevelKey === 'level2' && collectedItems >= 5 && bossPhase !== 2) {
                 const vodkaActive = huntMode && ts < huntEndTime;
@@ -486,7 +743,7 @@ function updatePlayer(ts) {
                 if(!vodkaActive){huntMode=false;huntEndTime=0;}
                 
                 document.getElementById('arousal-ui').style.display = 'none';
-                document.getElementById('boss-message').textContent = vodkaActive ? 'АТАКУЙ АЛЛУ ПОКА ПОД ВОДОЧКОЙ!' : 'АЛЛА ОСЛАБЕЛА — ИЩИ ВОДКУ И АТАКУЙ';
+                document.getElementById('boss-message').textContent = vodkaActive ? 'АТАКУЙ АЛЛУ, ПОКА ДЕЙСТВУЕТ ВОДКА!' : 'АЛЛА ОСЛАБЛА — НАЙДИ ВОДКУ И АТАКУЙ';
                 document.getElementById('boss-message').style.display = 'block';
                 audio.play('vulnerable');
                 setTimeout(() => { if(gameRunning && currentLevelKey==='level2' && bossPhase===2) audio.startBoss(); }, 300);
@@ -524,7 +781,7 @@ function updatePlayer(ts) {
         if (currentLevelKey==='level1') checkLevel1Victory(); else if (dotsLeft <= 0 && !currentLevel.boss) winLevel();
     }
 }
-function updateEnemies(ts) { if(isPaused || bossDefeated) return; const safeActive = (ts - levelStartTime) < (currentLevel.safeStart ? currentLevel.safeStart.duration : 0); if(huntMode) { const rem = Math.max(0, huntEndTime-ts); document.getElementById('hunt-progress-fill').style.width = `${(rem/currentLevel.huntDuration)*100}%`; if(ts>huntEndTime) { huntMode=false;  document.getElementById('hunt-ui').style.display='none'; if(currentLevel.music.hunt) audio.switchToBg(); if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='stunned'){ document.getElementById('boss-message').textContent='АЛЛА СНОВА АТАКУЕТ! ИЩИ ВОДКУ'; document.getElementById('boss-message').style.display='block'; } } } enemies.forEach((en, idx) => { const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay; if(ts-en.lastMoveTime < mobileAdjustedDelay(myDelay, 0.8)) return; if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; } if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) { const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y); if (distToPlayer <= 3) { if (!en.isGrowling) { en.isGrowling = true; if (audio.sfx.dogGrowl) { audio.sfx.dogGrowl.currentTime = 0; audio.sfx.dogGrowl.play().catch(()=>{}); } } } else { en.isGrowling = false; } } const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]; const valid=dirs.filter(d=>{ const nx=en.x+d.x, ny=en.y+d.y; if(!canMove(nx,ny)) return false; if(safeActive && inSafeRect(nx,ny)) return false; if(enemies.some(o=>o!==en&&o.respawnTimer===0&&nx===o.x&&ny===o.y)) return false; if(boss && !bossDefeated && nx===boss.x && ny===boss.y) return false; const isBack=(d.x===-en.dir.x&&d.y===-en.dir.y); if(isBack&&dirs.some(dd=>dd!==d&&canMove(en.x+dd.x,en.y+dd.y)&&!enemies.some(o=>o!==en&&o.respawnTimer===0&&en.x+dd.x===o.x&&en.y+dd.y===o.y))) return false; return true; }); if(valid.length>0) { let chosen; if(huntMode) { let b=valid[0], m=-Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b; } else { if(Math.random()<0.6) { let b=valid[0], m=Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b; } else chosen=valid[Math.floor(Math.random()*valid.length)]; } en.dir=chosen; const nx=en.x+en.dir.x, ny=en.y+en.dir.y; if(nx===player.x&&ny===player.y) { if(huntMode&&ts<huntEndTime){eatEnemy(en,ts);return;} else{gameOver();return;} } en.x=nx; en.y=ny; } else { const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&canMove(en.x+d.x,en.y+d.y)); if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; } } en.lastMoveTime=ts; }); }
+function updateEnemies(ts) { if(isPaused || bossDefeated) return; const safeActive = (ts - levelStartTime) < (currentLevel.safeStart ? currentLevel.safeStart.duration : 0); if(huntMode) { const rem = Math.max(0, huntEndTime-ts); document.getElementById('hunt-progress-fill').style.width = `${(rem/currentLevel.huntDuration)*100}%`; if(ts>huntEndTime) { huntMode=false;  document.getElementById('hunt-ui').style.display='none'; if(currentLevel.music.hunt) audio.switchToBg(); if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='stunned'){ document.getElementById('boss-message').textContent='АЛЛА СНОВА НАСТУПАЕТ — ИЩИ ВОДКУ'; document.getElementById('boss-message').style.display='block'; } } } enemies.forEach((en, idx) => { const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay; if(ts-en.lastMoveTime < mobileAdjustedDelay(myDelay, 0.8)) return; if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; } if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) { const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y); if (distToPlayer <= 3) { if (!en.isGrowling) { en.isGrowling = true; if (audio.sfx.dogGrowl) { audio.sfx.dogGrowl.currentTime = 0; audio.sfx.dogGrowl.play().catch(()=>{}); } } } else { en.isGrowling = false; } } const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]; const valid=dirs.filter(d=>{ const nx=en.x+d.x, ny=en.y+d.y; if(!canMove(nx,ny)) return false; if(safeActive && inSafeRect(nx,ny)) return false; if(enemies.some(o=>o!==en&&o.respawnTimer===0&&nx===o.x&&ny===o.y)) return false; if(boss && !bossDefeated && nx===boss.x && ny===boss.y) return false; const isBack=(d.x===-en.dir.x&&d.y===-en.dir.y); if(isBack&&dirs.some(dd=>dd!==d&&canMove(en.x+dd.x,en.y+dd.y)&&!enemies.some(o=>o!==en&&o.respawnTimer===0&&en.x+dd.x===o.x&&en.y+dd.y===o.y))) return false; return true; }); if(valid.length>0) { let chosen; if(huntMode) { let b=valid[0], m=-Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b; } else { if(Math.random()<0.6) { let b=valid[0], m=Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b; } else chosen=valid[Math.floor(Math.random()*valid.length)]; } en.dir=chosen; const nx=en.x+en.dir.x, ny=en.y+en.dir.y; if(nx===player.x&&ny===player.y) { if(huntMode&&ts<huntEndTime){eatEnemy(en,ts);return;} else{gameOver();return;} } en.x=nx; en.y=ny; } else { const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&canMove(en.x+d.x,en.y+d.y)); if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; } } en.lastMoveTime=ts; }); }
 function findBossStep(targetX,targetY, flee=false) {
     const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
     const bossInside=getSaveRoomIndex(boss.x,boss.y);
@@ -560,7 +817,7 @@ function updateBoss(ts) {
         if(gulyaState==='stunned'){
             if(ts<gulyaStunUntil) return;
             gulyaState='hunt'; boss.dir={x:0,y:0}; boss.lastMoveTime=ts;
-            document.getElementById('boss-message').textContent='АЛЛА СНОВА АТАКУЕТ! ИЩИ ВОДКУ';
+            document.getElementById('boss-message').textContent='АЛЛА СНОВА НАСТУПАЕТ — ИЩИ ВОДКУ';
             document.getElementById('boss-message').style.display='block';
         }
         const fleeing=huntMode && ts<huntEndTime;
@@ -597,7 +854,7 @@ function updateBoss(ts) {
             if(gulyaLives<=0) { eatBoss(ts); return; }
             gulyaState='hunt'; if(gulyaVodkaRespawns.length===0 && gulyaVodkaPositions.length<2) gulyaVodkaRespawns.push(ts+VODKA_RESPAWN_DELAY);
             document.getElementById('hunt-ui').style.display='none';
-            document.getElementById('boss-message').textContent='ГУЛЯ ОПЯТЬ ПРЕСЛЕДУЕТ!';
+            document.getElementById('boss-message').textContent='ГУЛЯ СНОВА ИДЁТ ЗА ТОБОЙ!';
             document.getElementById('boss-message').style.display='block';
         }
         if(gulyaState==='flee') {
@@ -606,11 +863,11 @@ function updateBoss(ts) {
             if(ts>=gulyaHuntEndTime) {
                 gulyaState='hunt'; if(gulyaVodkaRespawns.length===0 && gulyaVodkaPositions.length<2) gulyaVodkaRespawns.push(ts+VODKA_RESPAWN_DELAY); gulyaSpeedBoostUntil=0;
                 document.getElementById('hunt-ui').style.display='none';
-                document.getElementById('boss-message').textContent='ВРЕМЯ ВЫШЛО! ГУЛЯ СНОВА ПРЕСЛЕДУЕТ';
+                document.getElementById('boss-message').textContent='ВОДКА ПЕРЕСТАЛА ДЕЙСТВОВАТЬ — ГУЛЯ СНОВА НАСТУПАЕТ';
                 document.getElementById('boss-message').style.display='block';
             }
         }
-        if(gulyaState==='hunt' && gulyaVodkaRespawns.length && ts>=gulyaVodkaRespawns[0] && gulyaVodkaPositions.length<2) { const appeared=spawnRescueVodka(); if(appeared) gulyaVodkaRespawns.shift(); else gulyaVodkaRespawns[0]=ts+1200; document.getElementById('boss-message').textContent='НАЙДИ БУТЫЛКУ ВОДКИ!'; }
+        if(gulyaState==='hunt' && gulyaVodkaRespawns.length && ts>=gulyaVodkaRespawns[0] && gulyaVodkaPositions.length<2) { const appeared=spawnRescueVodka(); if(appeared) gulyaVodkaRespawns.shift(); else gulyaVodkaRespawns[0]=ts+1200; document.getElementById('boss-message').textContent='НАЙДИ НОВУЮ БУТЫЛКУ ВОДКИ!'; }
         if(gulyaState==='stunned') return;
         const protectedInRoom=isPlayerProtectedInSaveRoom(ts);
         const fleeing=gulyaState==='flee' || protectedInRoom;
@@ -658,9 +915,17 @@ function drawClubFloorTile(px, py, x, y, ts = 0) {
     ctx.strokeStyle = 'rgba(230,155,190,0.10)';
     ctx.lineWidth = 1;
     ctx.strokeRect(px + .5, py + .5, TILE - 1, TILE - 1);
-    // A few fixed, subtle marble streaks; no animation or blur.
+    // Subtle fixed floor reflections return some club atmosphere without animated lights.
+    if ((seed % 17) === 0) {
+        const cx = px + TILE*.5, cy = py + TILE*.5;
+        const glow = ctx.createRadialGradient(cx, cy, 1, cx, cy, TILE*.72);
+        glow.addColorStop(0, (seed % 2) ? 'rgba(255,45,165,.16)' : 'rgba(0,195,255,.14)');
+        glow.addColorStop(.55, (seed % 2) ? 'rgba(170,55,145,.07)' : 'rgba(35,115,175,.06)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow; ctx.fillRect(px, py, TILE, TILE);
+    }
     if ((seed % 7) === 0) {
-        ctx.strokeStyle = 'rgba(190,105,155,0.13)';
+        ctx.strokeStyle = 'rgba(210,135,190,0.17)';
         ctx.beginPath();
         ctx.moveTo(px + TILE*.18, py + TILE*.28);
         ctx.lineTo(px + TILE*.72, py + TILE*.66);
@@ -680,7 +945,7 @@ function drawClubWallTile(px, py, x, y, ts = performance.now()) {
     // Cool neon edge instead of the previous gold palace-like trim.
     ctx.strokeStyle = (((x+y)&1) ? 'rgba(0,210,255,.78)' : 'rgba(255,45,165,.82)');
     ctx.lineWidth = Math.max(1.2, TILE*.035);
-    ctx.shadowBlur = 0;
+    ctx.shadowBlur = IS_TOUCH ? 3 : 5;
     ctx.beginPath(); ctx.moveTo(px+3,py+3); ctx.lineTo(px+TILE-4,py+3); ctx.lineTo(px+TILE-4,py+TILE-side-2); ctx.stroke();
     ctx.shadowBlur = 0;
     ctx.strokeStyle = 'rgba(255,65,180,0.42)'; ctx.lineWidth = 1;
@@ -696,7 +961,7 @@ function drawClubWallTile(px, py, x, y, ts = performance.now()) {
         const cx = px + TILE*.5, cy = py + TILE*.48;
         const hue = ornamentSeed % 2 ? '#ff36a8' : '#20d9ff';
         ctx.globalAlpha = .82;
-        ctx.shadowColor = hue; ctx.shadowBlur = 0;
+        ctx.shadowColor = hue; ctx.shadowBlur = IS_TOUCH ? 3 : 6;
         ctx.fillStyle = 'rgba(12,7,24,.92)';
         ctx.fillRect(cx-TILE*.19, cy-TILE*.25, TILE*.38, TILE*.5);
         ctx.strokeStyle = hue; ctx.lineWidth = Math.max(1.2,TILE*.04);
@@ -708,7 +973,7 @@ function drawClubWallTile(px, py, x, y, ts = performance.now()) {
         // Small iridescent club-light disc embedded in the wall.
         const cx = px + TILE*.5, cy = py + TILE*.48;
         const hue = ornamentSeed % 2 ? '#ff42b5' : '#27dfff';
-        ctx.globalAlpha = .78; ctx.shadowColor = hue; ctx.shadowBlur = 0;
+        ctx.globalAlpha = .78; ctx.shadowColor = hue; ctx.shadowBlur = IS_TOUCH ? 3 : 5;
         ctx.fillStyle = '#160d25'; ctx.beginPath(); ctx.arc(cx,cy,TILE*.14,0,Math.PI*2); ctx.fill();
         ctx.strokeStyle = hue; ctx.lineWidth = Math.max(1.2,TILE*.035);
         ctx.beginPath(); ctx.arc(cx,cy,TILE*.14,0,Math.PI*2); ctx.stroke();
@@ -861,14 +1126,14 @@ function drawClubOuterBackdrop(ts = performance.now()) {
 function drawCoin(px, py) {
     // Tiny readable coin icon, drawn with inexpensive solid fills and strokes.
     const cx = px + TILE/2, cy = py + TILE/2;
-    const r = Math.max(3, TILE * .14);
+    const r = Math.max(2.6, TILE * .105);
     ctx.save();
     ctx.fillStyle = '#9b5b08';
     ctx.beginPath(); ctx.ellipse(cx+1, cy+1, r*1.02, r*.82, -0.18, 0, Math.PI*2); ctx.fill();
-    ctx.fillStyle = '#e6a91b';
+    ctx.fillStyle = '#c98d25';
     ctx.beginPath(); ctx.ellipse(cx, cy, r, r*.82, -0.18, 0, Math.PI*2); ctx.fill();
-    ctx.strokeStyle = '#ffe58a'; ctx.lineWidth = Math.max(1, TILE*.025); ctx.stroke();
-    ctx.strokeStyle = 'rgba(255,246,190,.85)'; ctx.lineWidth = Math.max(.8, TILE*.018);
+    ctx.strokeStyle = 'rgba(255,222,145,.78)'; ctx.lineWidth = Math.max(1, TILE*.025); ctx.stroke();
+    ctx.strokeStyle = 'rgba(255,231,175,.62)'; ctx.lineWidth = Math.max(.8, TILE*.018);
     ctx.beginPath(); ctx.moveTo(cx, cy-r*.48); ctx.lineTo(cx, cy+r*.48); ctx.stroke();
     ctx.restore();
 }
@@ -912,12 +1177,22 @@ function drawMap(ts = performance.now()) {
             ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = protectedNow ? 22 : 8;
             ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
             ctx.shadowBlur = 0;
+            // Compact readable signboard: it belongs to the room, not a floating HUD label.
+            const signW = Math.min(w - TILE*.55, TILE*4.25), signH = TILE*.78;
+            const signX = x + (w-signW)/2, signY = y + TILE*.22;
+            ctx.fillStyle = protectedNow ? 'rgba(66,24,66,.96)' : 'rgba(31,13,35,.96)';
+            ctx.fillRect(signX, signY, signW, signH);
+            ctx.strokeStyle = protectedNow ? '#ffb0ee' : '#d39acb';
+            ctx.lineWidth = Math.max(1.2,TILE*.035);
+            ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = protectedNow ? (IS_TOUCH?5:9) : (IS_TOUCH?2:4);
+            ctx.strokeRect(signX+1, signY+1, signW-2, signH-2); ctx.shadowBlur = 0;
+            ctx.strokeStyle = 'rgba(255,226,250,.35)'; ctx.lineWidth = 1;
+            ctx.strokeRect(signX+4, signY+4, signW-8, signH-8);
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.font = `bold ${Math.max(10, TILE * 0.42)}px Arial`;
-            ctx.fillStyle = protectedNow ? '#ffe0fb' : '#d58bc9';
-            let label = 'УКРЫТИЕ';
-            if (active) label = protectedNow ? `УКРЫТИЕ ${Math.max(0, (saveRoomProtectionUntil-ts)/1000).toFixed(1)}с` : 'ВЫХОДИ!';
-            ctx.fillText(label, x + w/2, y + h/2);
+            ctx.font = `bold ${Math.max(9, TILE * 0.30)}px Georgia,serif`;
+            ctx.fillStyle = protectedNow ? '#ffe5fa' : '#f0cce9';
+            const label = active ? (protectedNow ? `ЗАЩИТА ${Math.max(0, (saveRoomProtectionUntil-ts)/1000).toFixed(1)} С` : 'ЗОНА ОТКРЫТА') : 'УКРЫТИЕ';
+            ctx.fillText(label, x + w/2, signY + signH/2);
             ctx.restore();
         });
     }
@@ -930,6 +1205,145 @@ function drawVodka() {
 }
 function drawSpecialItems() { if(!currentLevel.specialItems) return; for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) { if(MAP[y][x]===7) { const idx = getSpecialItemIndexAt(x,y); if(idx>=0 && idx<specialItemImages.length) { const img = specialItemImages[idx]; const size = TILE * (currentLevelKey === 'level3' ? 2 : currentLevelKey === 'level2' ? 1.5 : 1); const off = (size - TILE) / 2; if(img && img.complete && img.naturalWidth>0) ctx.drawImage(img, x*TILE - off, y*TILE - off, size, size); else { ctx.fillStyle='#ff69b4'; ctx.shadowColor='#ff1493'; ctx.shadowBlur=8; ctx.beginPath(); ctx.arc(x*TILE+TILE/2,y*TILE+TILE/2,TILE/3,0,Math.PI*2); ctx.fill(); ctx.shadowBlur=0; } } } } }
 function getSpecialItemIndexAt(x,y) { const f = specialItemPositions.find(p=>p.x===x&&p.y===y); return f?f.idx:-1; }
+// Cached alpha silhouettes let us add a crisp outline without altering the source portraits.
+const outlineSilhouetteCache = new WeakMap();
+function getOutlineSilhouette(img, color) {
+    if (!img || !img.complete || !img.naturalWidth) return null;
+    let byColor = outlineSilhouetteCache.get(img);
+    if (!byColor) { byColor = new Map(); outlineSilhouetteCache.set(img, byColor); }
+    if (byColor.has(color)) return byColor.get(color);
+    const c = document.createElement('canvas');
+    c.width = img.naturalWidth; c.height = img.naturalHeight;
+    const cctx = c.getContext('2d');
+    cctx.drawImage(img, 0, 0);
+    cctx.globalCompositeOperation = 'source-in';
+    cctx.fillStyle = color; cctx.fillRect(0, 0, c.width, c.height);
+    byColor.set(color, c);
+    return c;
+}
+function drawHeadWithOutline(img, x, y, size, color, shadowColor, glow = 0) {
+    const silhouette = getOutlineSilhouette(img, color);
+    const edge = Math.max(1.35, Math.min(2.5, TILE * 0.065));
+    ctx.save();
+    // Broad soft shadow gives the portrait depth; the cached silhouette adds a readable edge.
+    ctx.shadowColor = shadowColor || 'rgba(0,0,0,.95)';
+    ctx.shadowBlur = Math.max(8, TILE * 0.28);
+    ctx.shadowOffsetY = Math.max(2, TILE * 0.08);
+    // State glows intentionally disabled; retain the consistent depth shadow.
+    if (silhouette) {
+        ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
+        const d = edge;
+        for (let a = 0; a < 8; a++) {
+            const angle = a * Math.PI / 4;
+            ctx.drawImage(silhouette, x + Math.cos(angle) * d, y + Math.sin(angle) * d, size, size);
+        }
+    }
+    ctx.shadowColor = shadowColor || 'rgba(0,0,0,.95)';
+    ctx.shadowBlur = Math.max(8, TILE * 0.28);
+    ctx.shadowOffsetY = Math.max(2, TILE * 0.08);
+    ctx.drawImage(img, x, y, size, size);
+    ctx.restore();
+}
+function drawSweatMarks(x, y, size, ts, count=2) {
+    // Small hand-drawn sweat drops communicate fear without a surrounding aura.
+    ctx.save();
+    for (let i=0;i<count;i++) {
+        const phase=(ts/230+i*.47)%1;
+        const dx=(i-(count-1)/2)*size*.34;
+        const dy=-size*.48-phase*size*.16;
+        const r=Math.max(2,size*.055);
+        ctx.globalAlpha=.9-phase*.35;
+        ctx.fillStyle='#b9e8f4';
+        ctx.strokeStyle='rgba(35,91,112,.9)';
+        ctx.lineWidth=Math.max(1,size*.018);
+        ctx.beginPath();
+        ctx.moveTo(x+dx, y+dy-r*1.6);
+        ctx.quadraticCurveTo(x+dx+r*1.35,y+dy-r*.1,x+dx,y+dy+r);
+        ctx.quadraticCurveTo(x+dx-r*1.35,y+dy-r*.1,x+dx,y+dy-r*1.6);
+        ctx.fill(); ctx.stroke();
+    }
+    ctx.restore();
+}
+function drawBossAngerMarks(cx, top, size, ts) {
+    // Compact animated comic anger marks: red stars and a small @%#! cluster.
+    ctx.save();
+    const pulse = 0.88 + Math.sin(ts / 82) * 0.12;
+    const jitterX = Math.sin(ts / 47) * size * 0.012;
+    const jitterY = Math.cos(ts / 59) * size * 0.012;
+    const markSize = Math.max(9, size * 0.075);
+    const starSize = Math.max(7, size * 0.065);
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    // Two small red comic-book impact stars, one on each side.
+    for (let i=0;i<2;i++) {
+        const side = i===0 ? -1 : 1;
+        ctx.save();
+        ctx.translate(cx + side*size*.34 + jitterX*side, top - size*.12 + jitterY);
+        ctx.rotate((i?1:-1)*Math.sin(ts/95)*.22);
+        ctx.scale(pulse,pulse);
+        ctx.font = `900 ${starSize*1.7}px Arial`;
+        ctx.lineWidth = Math.max(1,size*.009);
+        ctx.strokeStyle = '#5b101b'; ctx.fillStyle = '#e52b3c';
+        ctx.strokeText('★',0,0); ctx.fillText('★',0,0);
+        ctx.restore();
+    }
+    // Classic comic profanity symbols, kept deliberately smaller than the boss head.
+    ctx.save();
+    ctx.translate(cx + size*.20 + jitterX, top - size*.34 + jitterY);
+    ctx.rotate(Math.sin(ts/72)*.13);
+    ctx.scale(pulse,pulse);
+    ctx.font = `900 ${markSize*1.35}px Arial Black, Arial`;
+    ctx.lineWidth = Math.max(1,size*.012);
+    ctx.strokeStyle = '#5b101b'; ctx.fillStyle = '#ff4652';
+    ctx.strokeText('@%#!',0,0); ctx.fillText('@%#!',0,0);
+    ctx.restore();
+    ctx.restore();
+}
+function drawBossStunStars(cx, top, size, ts) {
+    // Three small orbiting stars make the stunned state readable without a halo.
+    ctx.save();
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for (let i=0;i<3;i++) {
+        const a = ts/330 + i*Math.PI*2/3;
+        const x = cx + Math.cos(a)*size*.38;
+        const y = top - size*.12 + Math.sin(a)*size*.10;
+        const r = Math.max(8,size*.14);
+        ctx.save(); ctx.translate(x,y); ctx.rotate(-a*.7);
+        ctx.font = `bold ${r*1.7}px Arial`;
+        ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(45,28,76,.9)';
+        ctx.fillStyle = i===1 ? '#fff1a8' : '#e5d5ff';
+        ctx.strokeText('★',0,0); ctx.fillText('★',0,0);
+        ctx.restore();
+    }
+    ctx.restore();
+}
+function drawBossHearts(cx, y, lives, size) {
+    // Custom dimensional hearts: dark drop shadow, rich fill and a small highlight.
+    const count = Math.max(0, lives|0);
+    const heartSize = Math.max(13, Math.min(20, size*.18));
+    const gap = heartSize*.22;
+    const total = count*heartSize + Math.max(0,count-1)*gap;
+    ctx.save(); ctx.translate(cx-total/2, y);
+    for(let i=0;i<count;i++) {
+        const x=i*(heartSize+gap), h=heartSize;
+        ctx.save(); ctx.translate(x,0);
+        ctx.shadowColor='rgba(0,0,0,.9)'; ctx.shadowBlur=4; ctx.shadowOffsetY=2;
+        ctx.beginPath();
+        ctx.moveTo(h*.5,h*.88);
+        ctx.bezierCurveTo(h*.28,h*.70,-h*.12,h*.43,h*.08,h*.17);
+        ctx.bezierCurveTo(h*.23,-h*.02,h*.43,h*.08,h*.5,h*.24);
+        ctx.bezierCurveTo(h*.61,h*.02,h*.84,-h*.02,h*.94,h*.17);
+        ctx.bezierCurveTo(h*1.12,h*.46,h*.72,h*.75,h*.5,h*.88);
+        ctx.closePath();
+        const g=ctx.createLinearGradient(0,0,0,h);
+        g.addColorStop(0,'#ff8b9b'); g.addColorStop(.48,'#ed3155'); g.addColorStop(1,'#8e1738');
+        ctx.fillStyle=g; ctx.fill(); ctx.shadowColor='transparent';
+        ctx.strokeStyle='#ffe0d2'; ctx.lineWidth=1.1; ctx.stroke();
+        ctx.beginPath(); ctx.ellipse(h*.32,h*.22,h*.10,h*.055,-.5,0,Math.PI*2);
+        ctx.fillStyle='rgba(255,255,255,.72)'; ctx.fill();
+        ctx.restore();
+    }
+    ctx.restore();
+}
 function drawPlayer() {
     player.visualX=lerp(player.visualX,player.x*TILE,0.45);
     player.visualY=lerp(player.visualY,player.y*TILE,0.45);
@@ -939,52 +1353,87 @@ function drawPlayer() {
     if(!heroImg.complete || heroImg.naturalWidth===0) {
         ctx.save(); ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(cx,player.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
     }
-    // Keep the original face PNG intact; add another 15% over the previous build.
     const heroSize = Math.round(HEAD_SIZE * 1.15 * 1.15), heroOffset = (heroSize - TILE) / 2;
-    ctx.save();
-    if(vodkaVisualActive) {
-        const pulse=Math.sin(now/520)*0.5+0.5;
-        const glow=ctx.createRadialGradient(cx,player.visualY+TILE*.5,HEAD_SIZE*.12,cx,player.visualY+TILE*.5,HEAD_SIZE*1.02);
-        glow.addColorStop(0,'rgba(255,205,90,0.20)'); glow.addColorStop(.58,'rgba(255,190,70,0.13)'); glow.addColorStop(1,'rgba(255,175,50,0)');
-        ctx.save(); ctx.globalAlpha=.88; ctx.fillStyle=glow; ctx.beginPath(); ctx.arc(cx,player.visualY+TILE*.5,HEAD_SIZE*1.02,0,Math.PI*2); ctx.fill(); ctx.restore();
-        ctx.shadowColor='rgba(255,209,102,0.55)'; ctx.shadowBlur=18+pulse*3;
-    } else {
-        // A restrained silhouette shadow and fine neon edge; no badge or round backing.
-        ctx.shadowColor='rgba(0,0,0,.92)'; ctx.shadowBlur=8; ctx.shadowOffsetY=3;
+    // Keep the hero's portrait treatment identical in every state: no gold outline or aura.
+    drawHeadWithOutline(heroImg, player.visualX-heroOffset, player.visualY-heroOffset, heroSize, '#f4d6a0', 'rgba(0,0,0,.98)', 0);
+    if (vodkaVisualActive) {
+        // Subtle cool bubbles signal intoxication without changing the portrait silhouette.
+        for(let i=0;i<4;i++) {
+            const phase=(now/1050+i*.25)%1;
+            const bx=cx+Math.sin(now/720+i*2.0)*HEAD_SIZE*.55+(i-1.5)*2;
+            const by=player.visualY+TILE*.5+HEAD_SIZE*.62-phase*HEAD_SIZE*1.45;
+            const r=1.5+(i%2)*.7;
+            ctx.save(); ctx.globalAlpha=.32+.48*(1-phase);
+            ctx.strokeStyle='rgba(220,235,245,.9)'; ctx.lineWidth=1.15;
+            ctx.beginPath(); ctx.arc(bx,by,r,0,Math.PI*2); ctx.stroke(); ctx.restore();
+        }
     }
-    ctx.shadowColor = vodkaVisualActive ? 'rgba(255,205,105,.45)' : 'rgba(8,3,14,.95)';
-    ctx.shadowBlur = IS_TOUCH ? 5 : 9;
-    ctx.shadowOffsetX = 0; ctx.shadowOffsetY = IS_TOUCH ? 2 : 4;
-    ctx.drawImage(heroImg, player.visualX-heroOffset, player.visualY-heroOffset, heroSize, heroSize);
-    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-    if(vodkaVisualActive) {
-        for(let i=0;i<5;i++) { const phase=(now/850+i*.21)%1; const bx=cx+Math.sin(now/600+i*2.1)*HEAD_SIZE*.72+(i-2)*2; const by=player.visualY+TILE*.5+HEAD_SIZE*.78-phase*HEAD_SIZE*1.9; const r=1.8+(i%3)*.65; ctx.save(); ctx.globalAlpha=.28+(.72*(1-phase)); ctx.strokeStyle='rgba(255,225,160,.9)'; ctx.lineWidth=1.1; ctx.beginPath(); ctx.arc(bx,by,r,0,Math.PI*2); ctx.stroke(); ctx.restore(); }
-    }
-    ctx.restore();
 }
 function drawEnemies() {
+    const ts=performance.now();
+    const playerVodkaActive=(huntMode && ts<huntEndTime) || (currentLevelKey==='level3' && gulyaState==='flee' && ts<gulyaHuntEndTime);
     enemies.forEach(en => {
         if(en.respawnTimer>0) { const sp=currentLevel.spawns.enemies[enemies.indexOf(en)]; en.visualX=lerp(en.visualX,sp.x*TILE,0.2); en.visualY=lerp(en.visualY,sp.y*TILE,0.2); return; }
         en.visualX=lerp(en.visualX,en.x*TILE,0.45); en.visualY=lerp(en.visualY,en.y*TILE,0.45);
         if(!en.img || !en.img.complete || en.img.naturalWidth===0) { ctx.save(); ctx.fillStyle='#ff2e63'; ctx.beginPath(); ctx.arc(en.visualX+TILE/2,en.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return; }
-        ctx.save();
-        if(huntMode) { const pulse=Math.sin(Date.now()/100)*0.5+0.5; ctx.shadowColor='#ff2e63'; ctx.shadowBlur=20+pulse*10; }
-        else { ctx.shadowColor='rgba(0,0,0,.92)'; ctx.shadowBlur=8; ctx.shadowOffsetY=3; }
-        ctx.shadowColor = huntMode ? 'rgba(255,45,115,.55)' : 'rgba(8,3,14,.95)';
-        ctx.shadowBlur = IS_TOUCH ? 5 : 9;
-        ctx.shadowOffsetX = 0; ctx.shadowOffsetY = IS_TOUCH ? 2 : 4;
-        ctx.drawImage(en.img,en.visualX-HEAD_OFFSET,en.visualY-HEAD_OFFSET,HEAD_SIZE,HEAD_SIZE);
-        ctx.shadowBlur=0; ctx.shadowOffsetY=0; ctx.restore();
+        const frightened=playerVodkaActive;
+        const tremble=frightened ? Math.sin(ts/42+en.x*2+en.y)*Math.max(1.2,TILE*.045) : 0;
+        const edgeColor=frightened ? '#d9f1f5' : '#f0c4ff';
+        drawHeadWithOutline(en.img, en.visualX-HEAD_OFFSET+tremble, en.visualY-HEAD_OFFSET, HEAD_SIZE, edgeColor, 'rgba(0,0,0,.98)', 0);
+        if(frightened) drawSweatMarks(en.visualX+TILE/2+tremble,en.visualY-HEAD_OFFSET,HEAD_SIZE,ts,2);
     });
 }
-function drawBoss(ts) { if (!boss || bossDefeated) return; let currentImg = null; const isAnimated = bossFrames.length > 0; const isStatic = !isAnimated && boss.img; if (isAnimated) { let frameDelay; if (bossPhase === 2) frameDelay = 100; else frameDelay = 500; if (ts - bossFrameTimer > frameDelay) { bossCurrentFrame = (bossCurrentFrame + 1) % bossFrames.length; bossFrameTimer = ts; } currentImg = bossFrames[bossCurrentFrame]; } else if (isStatic) { if (bossPhase === 2 && boss.imgVulnerableImg) { currentImg = boss.imgVulnerableImg; } else { currentImg = boss.img; } } boss.visualX = lerp(boss.visualX, boss.x * TILE, 0.45); boss.visualY = lerp(boss.visualY, boss.y * TILE, 0.45); let bossSize; if (currentLevel.boss.name === "ГУЛЯ") { bossSize = HEAD_SIZE * 2.5; } else { bossSize = HEAD_SIZE * 1.36; } const bossOffset = (bossSize - TILE) / 2; ctx.save(); if ((currentLevelKey==='level3' || currentLevelKey==='level2') && gulyaState==='stunned') { const pulse=Math.sin(ts/55)*0.5+0.5; ctx.shadowColor='#e9b5ff'; ctx.shadowBlur=IS_TOUCH?8:14; } else if (bossPhase === 2) { const pulse = Math.sin(ts / 80) * 0.5 + 0.5; ctx.shadowColor = '#ff4fb8'; ctx.shadowBlur = IS_TOUCH ? 7 : 12; } else { ctx.shadowColor = '#ffd700'; ctx.shadowBlur = IS_TOUCH ? 6 : 10; } if (currentImg && currentImg.complete && currentImg.naturalWidth > 0) ctx.drawImage(currentImg, boss.visualX - bossOffset, boss.visualY - bossOffset, bossSize, bossSize); ctx.restore(); if (currentLevelKey === 'level3' || currentLevelKey === 'level2') {
-        ctx.save(); ctx.font=`bold ${Math.max(16,TILE*0.72)}px Arial`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillStyle='#ff3158'; ctx.shadowColor='#ff003c'; ctx.shadowBlur=12;
-        ctx.fillText('♥ '.repeat(gulyaLives).trim(),boss.visualX+TILE/2,boss.visualY-bossSize*0.55); ctx.restore();
-        if(gulyaState==='stunned' && (currentLevelKey==='level3'||currentLevelKey==='level2')) { const pulse=Math.sin(ts/70)*0.5+0.5; ctx.save(); ctx.font=`bold ${Math.max(16,TILE*0.55)}px Arial`; ctx.textAlign='center'; ctx.fillStyle='#f4caff'; ctx.shadowColor='#d96cff'; ctx.shadowBlur=18; ctx.fillText('✦  ✦  ✦',boss.visualX+TILE/2,boss.visualY-bossSize*0.85-8-pulse*4); ctx.fillText('ОГЛУШЕНА',boss.visualX+TILE/2,boss.visualY-bossSize*0.85-28); ctx.restore(); }
-    } if (currentLevelKey === 'level2' && ts < bossSleepUntil) { const bob = Math.sin(ts / 180) * 4; ctx.save(); ctx.font = `bold ${Math.max(18, TILE * 0.62)}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d8f4ff'; ctx.shadowColor = '#54c8ff'; ctx.shadowBlur = 12; ctx.fillText('Zzz', boss.visualX + TILE * 0.75, boss.visualY - bossSize * 0.62 + bob); ctx.restore(); } }
+function drawBoss(ts) {
+    if (!boss || bossDefeated) return;
+    let currentImg = null;
+    const isAnimated = bossFrames.length > 0;
+    const isStatic = !isAnimated && boss.img;
+    if (isAnimated) {
+        const frameDelay = bossPhase === 2 ? 100 : 500;
+        if (ts - bossFrameTimer > frameDelay) { bossCurrentFrame = (bossCurrentFrame + 1) % bossFrames.length; bossFrameTimer = ts; }
+        currentImg = bossFrames[bossCurrentFrame];
+    } else if (isStatic) {
+        if (bossPhase === 2 && boss.imgVulnerableImg) currentImg = boss.imgVulnerableImg;
+        else currentImg = boss.img;
+    }
+    boss.visualX = lerp(boss.visualX, boss.x * TILE, 0.45);
+    boss.visualY = lerp(boss.visualY, boss.y * TILE, 0.45);
+    const bossSize = currentLevel.boss.name === 'ГУЛЯ' ? HEAD_SIZE * 2.5 : HEAD_SIZE * 1.36;
+    const bossOffset = (bossSize - TILE) / 2;
+    const stunned = (currentLevelKey==='level3' || currentLevelKey==='level2') && gulyaState==='stunned';
+    const vodkaActive = (currentLevelKey==='level2' && bossPhase===2 && huntMode && ts<huntEndTime) || (currentLevelKey==='level3' && bossPhase===2 && gulyaState==='flee' && ts<gulyaHuntEndTime);
+    const aggressive = bossPhase===2 && !stunned && !vodkaActive;
+    // State is shown by a crisp contour and small character animation, never a large halo.
+    let outlineColor = '#f0d7b0';
+    if (stunned) outlineColor='#d9c2ff';
+    else if (vodkaActive) outlineColor='#e9f4f4';
+    else if (aggressive) outlineColor='#ff8585';
+    const bossCx = boss.visualX + TILE/2;
+    const bossTop = boss.visualY - bossOffset;
+    if (currentImg && currentImg.complete && currentImg.naturalWidth > 0) {
+        const tremble = (stunned || vodkaActive) ? Math.sin(ts/(stunned?38:48))*Math.max(1.5,TILE*.045) : (aggressive ? Math.sin(ts/65)*Math.max(.5,TILE*.012) : 0);
+        const recoil = vodkaActive ? Math.abs(Math.sin(ts/105))*TILE*.025 : 0;
+        drawHeadWithOutline(currentImg,boss.visualX-bossOffset+tremble-recoil,bossTop,bossSize,outlineColor,'rgba(0,0,0,.98)',0);
+        if (vodkaActive) {
+            drawSweatMarks(bossCx+tremble,bossTop+bossSize*.03,bossSize*.48,ts,3);
+            // A brief backward bob adds a clear frightened reaction.
+            if (Math.sin(ts/150)>0.72) {
+                ctx.save(); ctx.font=`bold ${Math.max(13,bossSize*.19)}px Arial`; ctx.textAlign='center';
+                ctx.fillStyle='#d9f4ff'; ctx.strokeStyle='rgba(24,66,87,.9)'; ctx.lineWidth=2;
+                ctx.strokeText('!',bossCx+bossSize*.42,bossTop+bossSize*.12); ctx.fillText('!',bossCx+bossSize*.42,bossTop+bossSize*.12); ctx.restore();
+            }
+        } else if (aggressive) drawBossAngerMarks(bossCx,bossTop,bossSize,ts);
+        else if (stunned) drawBossStunStars(bossCx,bossTop,bossSize,ts);
+    }
+    if (currentLevelKey === 'level2' || currentLevelKey === 'level3') {
+        drawBossHearts(bossCx,boss.visualY-bossSize*.55,gulyaLives,bossSize);
+        if(stunned) { ctx.save(); ctx.font=`bold ${Math.max(13,TILE*.48)}px Arial`; ctx.textAlign='center'; ctx.fillStyle='#f4eaff'; ctx.strokeStyle='rgba(39,24,64,.95)'; ctx.lineWidth=2; ctx.strokeText('ОГЛУШЕНА',bossCx,boss.visualY-bossSize*.85-27); ctx.fillText('ОГЛУШЕНА',bossCx,boss.visualY-bossSize*.85-27); ctx.restore(); }
+    }
+    if (currentLevelKey === 'level2' && ts < bossSleepUntil) { const bob = Math.sin(ts / 180) * 4; ctx.save(); ctx.font = `bold ${Math.max(18, TILE * .62)}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d8f4ff'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 3; ctx.fillText('Zzz', boss.visualX + TILE * .75, boss.visualY - bossSize * .62 + bob); ctx.restore(); }
+}
 function drawParticles() { for(let i=particles.length-1;i>=0;i--){ particles[i].update(); particles[i].draw(ctx); if(particles[i].life<=0) particles.splice(i,1); } }
 function drawBossVictoryAnimation(ts) { if(!bossDefeated) return; ctx.save(); ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(0,0,canvas.width,canvas.height); const elapsed = 3500-(bossVictoryTimer-ts); const scale = Math.min(1, elapsed/500); const alpha = Math.min(1, elapsed/400); ctx.globalAlpha = alpha; ctx.translate(canvas.width/2, canvas.height/2); ctx.scale(scale,scale); ctx.font='bold 32px "Arial Black", Arial, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.shadowColor='#ffd700'; ctx.shadowBlur=40; ctx.fillStyle='#ffd700'; ctx.fillText(`${currentLevel.boss.name.toUpperCase()} ПОВЕРЖЕНА!`,0,0); ctx.restore(); if(Math.random()<0.5) spawnParticles(canvas.width/2+(Math.random()-0.5)*300, canvas.height/2+(Math.random()-0.5)*100, Math.random()<0.5?'#ffd700':'#ff2e63', 2); }
-function gameLoop(ts) { if(!gameRunning && !bossDefeated) return; if(ts - lastFrameTime < 16.6) { requestAnimationFrame(gameLoop); return; } lastFrameTime = ts; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if(gameRunning){ updateSaveRoomState(ts); updatePowerVodka(ts); updatePlayer(ts); updateEnemies(ts); updateBoss(ts); } let tx=0,ty=0; if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; } const halfW = window.innerWidth / 2, halfH = window.innerHeight / 2; let targetX = player.visualX + TILE/2 - halfW, targetY = player.visualY + TILE/2 - halfH; cameraX = lerp(cameraX, targetX, 0.15); cameraY = lerp(cameraY, targetY, 0.15); ctx.save(); ctx.translate(-cameraX + tx, -cameraY + ty); ctx.clearRect(cameraX-20, cameraY-20, window.innerWidth+40, window.innerHeight+40); drawClubOuterBackdrop(ts); drawMap(ts); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(ts); drawPlayer(); drawParticles(); ctx.restore(); if(bossDefeated) drawBossVictoryAnimation(ts); if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop); }
+function gameLoop(ts) { if(!gameRunning && !bossDefeated) return; if(ts - lastFrameTime < 16.6) { requestAnimationFrame(gameLoop); return; } lastFrameTime = ts; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if(gameRunning){ updateSaveRoomState(ts); updatePowerVodka(ts); updatePlayer(ts); updateEnemies(ts); updateBoss(ts); } let tx=0,ty=0; if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; } const halfW = window.innerWidth / 2, halfH = window.innerHeight / 2; let targetX = player.visualX + TILE/2 - halfW, targetY = player.visualY + TILE/2 - halfH; cameraX = lerp(cameraX, targetX, 0.15); cameraY = lerp(cameraY, targetY, 0.15); ctx.save(); const renderCameraX = Math.round(cameraX * DPR) / DPR; const renderCameraY = Math.round(cameraY * DPR) / DPR; ctx.translate(-renderCameraX + tx, -renderCameraY + ty); ctx.clearRect(cameraX-20, cameraY-20, window.innerWidth+40, window.innerHeight+40); drawClubOuterBackdrop(ts); drawMap(ts); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(ts); drawPlayer(); drawParticles(); ctx.restore(); if(bossDefeated) drawBossVictoryAnimation(ts); if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop); }
 function loadImage(src) { return new Promise(resolve => { const img = new Image(); let settled=false; const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);resolve(img);}; const timer=setTimeout(finish,5000); img.onload=()=>{if(typeof img.decode==='function') img.decode().then(finish).catch(finish); else finish();}; img.onerror=finish; img.src=src; }); }
 function loadAudio(src) { return new Promise(resolve => { const a = new Audio(); a.preload='auto'; a.src=src; let settled=false; const finish=()=>{if(settled)return;settled=true;clearTimeout(timer);a.removeEventListener('canplaythrough',finish);a.removeEventListener('loadeddata',finish);a.removeEventListener('error',finish);resolve(a);};a.addEventListener('canplaythrough',finish,{once:true});a.addEventListener('loadeddata',finish,{once:true});a.addEventListener('error',finish,{once:true});const timer=setTimeout(finish,9000);a.load(); }); }
 async function preloadLevelAssets(level, onProgress, onDone) { const files = []; ['hero.png','dot.mp3','death.mp3','win.mp3','bonk.mp3','bonk1.mp3','bonk2.mp3','bonk3.mp3'].forEach(f => files.push(f)); if(level.powerItem) { files.push(level.powerItem.img); files.push(level.powerItem.takeSound); } if(level.enemyImages) level.enemyImages.forEach(f => files.push(f)); if(level.eatSound) files.push(level.eatSound); if(level.music.bg) files.push(level.music.bg); if(level.music.hunt) files.push(level.music.hunt); if(level.music.boss) files.push(level.music.boss); if(level.boss) { files.push(level.boss.img); files.push(level.boss.imgVulnerable); if(level.boss.vulnerableSound) files.push(level.boss.vulnerableSound); if(level.boss.eatSound) files.push(level.boss.eatSound); } if(level.specialItems) level.specialItems.forEach(it => { files.push(it.img); files.push(it.sound); }); if(level.dogGrowlSound) files.push(level.dogGrowlSound); if(level.dogWhineSound) files.push(level.dogWhineSound); if (level.name === "ГУЛЯ") { files.push('ghoul_intro.mp3'); for(let i=1; i<=5; i++) files.push(`boss3_${i}.png`); } const unique = [...new Set(files)]; const total = unique.length; let loaded = 0; const images = unique.filter(f => !f.endsWith('.mp3')); const sounds = unique.filter(f => f.endsWith('.mp3')); const tasks = []; images.forEach(src => { tasks.push(loadImage(src).then(() => { loaded++; onProgress(loaded, total); }).catch(() => { loaded++; onProgress(loaded, total); })); }); sounds.forEach(src => { tasks.push(loadAudio(src).then(() => { loaded++; onProgress(loaded, total); }).catch(() => { loaded++; onProgress(loaded, total); })); }); await Promise.all(tasks); onProgress(total, total); setTimeout(onDone, 100); }
