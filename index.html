@@ -1705,7 +1705,21 @@ function drawEnemies() {
         const tremble=frightened ? Math.sin(ts/34+en.x*2+en.y)*Math.max(2.1,TILE*.065) : 0;
         const recoil=frightened ? Math.abs(Math.sin(ts/95+en.y))*TILE*.025 : 0;
         const edgeColor=frightened ? '#e7fbff' : '#f0c4ff';
+        // Shared walk/breath animation; the original enemy portrait remains untouched.
+        const enemyMoving=!!(en.dir && (en.dir.x!==0 || en.dir.y!==0));
+        const enemyWalk=Math.sin(ts/78+en.x*1.7+en.y*.9);
+        const enemyBreath=Math.sin(ts/620+en.x+en.y*.6);
+        const enemyBob=enemyMoving ? Math.abs(enemyWalk)*TILE*.105 : Math.sin(ts/720+en.x)*TILE*.045;
+        const enemySway=enemyMoving ? enemyWalk*.038 : Math.sin(ts/980+en.y)*.026;
+        const enemyScale=1+enemyBreath*.028;
+        const enemyCx=en.visualX+TILE/2+tremble-recoil, enemyCy=en.visualY+TILE/2;
+        ctx.save();
+        ctx.translate(enemyCx,enemyCy-enemyBob);
+        ctx.rotate(enemySway);
+        ctx.scale(enemyScale,1+enemyBreath*.022);
+        ctx.translate(-enemyCx,-enemyCy);
         drawHeadWithOutline(en.img, en.visualX-HEAD_OFFSET+tremble-recoil, en.visualY-HEAD_OFFSET, HEAD_SIZE, edgeColor, 'rgba(0,0,0,.98)', 0);
+        ctx.restore();
         if(frightened) { drawSweatMarks(en.visualX+TILE/2+tremble,en.visualY-HEAD_OFFSET,HEAD_SIZE,ts,3); if(Math.sin(ts/135+en.x)>.72){ctx.save();ctx.font=`900 ${Math.max(12,HEAD_SIZE*.16)}px Arial`;ctx.textAlign='center';ctx.lineWidth=2;ctx.strokeStyle='rgba(20,54,70,.95)';ctx.fillStyle='#e7fbff';ctx.strokeText('!',en.visualX+TILE*.82,en.visualY-HEAD_OFFSET-HEAD_SIZE*.05);ctx.fillText('!',en.visualX+TILE*.82,en.visualY-HEAD_OFFSET-HEAD_SIZE*.05);ctx.restore();} }
     });
 }
@@ -1739,7 +1753,22 @@ function drawBoss(ts) {
     if (currentImg && currentImg.complete && currentImg.naturalWidth > 0) {
         const tremble = (stunned || vodkaActive) ? Math.sin(ts/(stunned?38:37))*Math.max(2.2,TILE*.065) : (aggressive ? Math.sin(ts/48)*Math.max(1.2,TILE*.028) : 0);
         const recoil = vodkaActive ? Math.abs(Math.sin(ts/90))*TILE*.035 : 0;
+        // The same subtle walk/breath motion is applied to both Alla and Gulya.
+        const bossMoving=!!(boss.dir && (boss.dir.x!==0 || boss.dir.y!==0));
+        const bossWalk=Math.sin(ts/78);
+        const bossBreath=Math.sin(ts/620);
+        const bossBob=bossMoving ? Math.abs(bossWalk)*TILE*.105 : Math.sin(ts/720)*TILE*.045;
+        const bossSway=bossMoving ? bossWalk*.038 : Math.sin(ts/980)*.026;
+        const bossScale=1+bossBreath*.028;
+        const portraitCx=boss.visualX+TILE/2+tremble-recoil;
+        const portraitCy=boss.visualY-bossOffset+bossSize/2;
+        ctx.save();
+        ctx.translate(portraitCx,portraitCy-bossBob);
+        ctx.rotate(bossSway);
+        ctx.scale(bossScale,1+bossBreath*.022);
+        ctx.translate(-portraitCx,-portraitCy);
         drawHeadWithOutline(currentImg,boss.visualX-bossOffset+tremble-recoil,bossTop,bossSize,outlineColor,'rgba(0,0,0,.98)',0);
+        ctx.restore();
         if (vodkaActive) {
             drawSweatMarks(bossCx+tremble,bossTop+bossSize*.03,bossSize*.48,ts,4);
             // A brief backward bob adds a clear frightened reaction.
