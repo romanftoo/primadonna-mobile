@@ -662,7 +662,7 @@ function eatBoss(ts) { if(bossDefeated) return; bossDefeated = true; updateObjec
 function updatePlayer(ts) {
     if (isPaused || bossDefeated) return;
     const baseDelay = 110;
-    const delay = ts < vodkaSpeedBoostUntil ? baseDelay / 1.15 : baseDelay; // умеренное ускорение от водки: +15% на 3 секунды
+    const delay = ts < vodkaSpeedBoostUntil ? baseDelay / 1.10 : baseDelay; // умеренное ускорение от водки: +10% на 3 секунды
     if (ts - playerMoveTime < delay) return;
 
     const kd = getDir();
@@ -1259,19 +1259,19 @@ function drawMap(ts = performance.now()) {
         if(c!==1 && c!==8) {
             if (currentLevelKey === 'level1') drawClubFloorTile(px, py, x, y, ts);
             else {
-                let floor = currentLevelKey==='level2' ? ((x+y)%2===0 ? '#594033' : '#4b352a') : '#170914';
+                let floor = currentLevelKey==='level2' ? ((x+y)%2===0 ? '#593323' : '#48291f') : '#170914';
                 if(currentLevelKey==='level2') {
                     // Тёплый старый дощатый пол: волокна, швы, потёртости и мягкая глубина.
                     const seed=(x*73856093 ^ y*19349663)>>>0;
                     ctx.fillStyle=floor; ctx.fillRect(px,py,TILE,TILE);
-                    ctx.fillStyle='rgba(20,10,6,.16)'; ctx.fillRect(px,py+TILE*.08,TILE,TILE*.035);
-                    ctx.strokeStyle='rgba(218,170,112,.20)'; ctx.lineWidth=1;
+                    ctx.fillStyle='rgba(16,7,4,.24)'; ctx.fillRect(px,py+TILE*.08,TILE,TILE*.035);
+                    ctx.strokeStyle='rgba(226,169,112,.25)'; ctx.lineWidth=1;
                     ctx.beginPath(); ctx.moveTo(px+2,py+TILE*.18); ctx.lineTo(px+TILE-2,py+TILE*.18); ctx.moveTo(px+2,py+TILE*.82); ctx.lineTo(px+TILE-2,py+TILE*.82); ctx.stroke();
                     ctx.strokeStyle='rgba(24,12,8,.28)'; ctx.beginPath(); ctx.moveTo(px+TILE*.0,py+2); ctx.lineTo(px+TILE*.0,py+TILE-2); ctx.stroke();
-                    for(let k=0;k<3;k++){const yy=py+TILE*(.30+k*.18);ctx.strokeStyle=(seed+k)%2?'rgba(226,181,125,.10)':'rgba(24,12,8,.12)';ctx.beginPath();ctx.moveTo(px+TILE*.10,yy);ctx.lineTo(px+TILE*(.48+((seed+k*7)%35)/100),yy+((k%2)?1:-1));ctx.stroke();}
-                    if(seed%9===0){ctx.fillStyle='rgba(224,177,119,.10)';ctx.fillRect(px+TILE*.18,py+TILE*.42,TILE*.24,TILE*.035);}
+                    for(let k=0;k<3;k++){const yy=py+TILE*(.30+k*.18);ctx.strokeStyle=(seed+k)%2?'rgba(238,178,116,.14)':'rgba(18,7,4,.18)';ctx.beginPath();ctx.moveTo(px+TILE*.10,yy);ctx.lineTo(px+TILE*(.48+((seed+k*7)%35)/100),yy+((k%2)?1:-1));ctx.stroke();}
+                    if(seed%9===0){ctx.fillStyle='rgba(230,166,105,.13)';ctx.fillRect(px+TILE*.18,py+TILE*.42,TILE*.24,TILE*.035);}
                     ctx.strokeStyle='rgba(12,7,5,.22)';ctx.strokeRect(px+.5,py+.5,TILE-1,TILE-1);
-                    const shade=ctx.createLinearGradient(px,py,px+TILE,py+TILE);shade.addColorStop(0,'rgba(255,215,155,.055)');shade.addColorStop(1,'rgba(0,0,0,.10)');ctx.fillStyle=shade;ctx.fillRect(px,py,TILE,TILE);
+                    const shade=ctx.createLinearGradient(px,py,px+TILE,py+TILE);shade.addColorStop(0,'rgba(255,199,139,.07)');shade.addColorStop(1,'rgba(0,0,0,.14)');ctx.fillStyle=shade;ctx.fillRect(px,py,TILE,TILE);
                 }
                 if(currentLevelKey==='level3') {
                     if(y<=10 && x>=13 && x<=27) floor='#321326';
@@ -1289,11 +1289,13 @@ function drawMap(ts = performance.now()) {
                 // Объёмная штукатурка и тёмный цоколь — уютная старая квартира, без неона клуба.
                 const side=Math.max(4,TILE*.14), seed=(x*92821+y*68917)>>>0;
                 ctx.save();ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(px+2,py+side,TILE-1,TILE-side);
-                const plaster=ctx.createLinearGradient(px,py,px+TILE,py+TILE);plaster.addColorStop(0,seed%2?'#8a7057':'#79634f');plaster.addColorStop(.55,'#5f493b');plaster.addColorStop(1,'#3b2a25');ctx.fillStyle=plaster;ctx.fillRect(px+1,py+1,TILE-2,TILE-side);
-                ctx.fillStyle='#30211e';ctx.fillRect(px+1,py+TILE-side,TILE-2,side-1);
-                ctx.strokeStyle='rgba(222,190,145,.42)';ctx.lineWidth=Math.max(1,TILE*.025);ctx.beginPath();ctx.moveTo(px+2,py+2);ctx.lineTo(px+TILE-3,py+2);ctx.lineTo(px+TILE-3,py+TILE-side-1);ctx.stroke();
-                ctx.strokeStyle='rgba(20,12,9,.42)';ctx.beginPath();ctx.moveTo(px+3,py+TILE-side+1);ctx.lineTo(px+TILE-3,py+TILE-side+1);ctx.stroke();
-                if(seed%5===0){ctx.fillStyle='rgba(231,203,160,.12)';ctx.fillRect(px+TILE*.18,py+TILE*.22,TILE*.48,Math.max(1,TILE*.025));}
+                const plaster=ctx.createLinearGradient(px,py,px+TILE,py+TILE);plaster.addColorStop(0,seed%2?'#c5a982':'#b99b76');plaster.addColorStop(.58,'#a98a68');plaster.addColorStop(1,'#8e7057');ctx.fillStyle=plaster;ctx.fillRect(px+1,py+1,TILE-2,TILE-side);
+                // Чёткий тёмный плинтус отделяет светлую штукатурку от деревянного пола.
+                ctx.fillStyle='#281914';ctx.fillRect(px+1,py+TILE-side,TILE-2,side-1);
+                ctx.fillStyle='rgba(220,178,128,.55)';ctx.fillRect(px+2,py+TILE-side,TILE-4,Math.max(1,side*.16));
+                ctx.strokeStyle='rgba(244,220,184,.62)';ctx.lineWidth=Math.max(1,TILE*.025);ctx.beginPath();ctx.moveTo(px+2,py+2);ctx.lineTo(px+TILE-3,py+2);ctx.lineTo(px+TILE-3,py+TILE-side-1);ctx.stroke();
+                ctx.strokeStyle='rgba(12,7,5,.72)';ctx.beginPath();ctx.moveTo(px+3,py+TILE-side+1);ctx.lineTo(px+TILE-3,py+TILE-side+1);ctx.stroke();
+                if(seed%5===0){ctx.fillStyle='rgba(255,231,194,.20)';ctx.fillRect(px+TILE*.18,py+TILE*.22,TILE*.48,Math.max(1,TILE*.025));}
                 ctx.restore();
             }
             else { ctx.fillStyle=p.wallFill; ctx.fillRect(px,py,TILE,TILE); ctx.strokeStyle=p.wallStroke; ctx.lineWidth=1; ctx.shadowColor=p.wallGlow; ctx.shadowBlur=8; ctx.strokeRect(px+1,py+1,TILE-2,TILE-2); ctx.shadowBlur=0; }
