@@ -1699,14 +1699,17 @@ function drawEnemies() {
     const playerVodkaActive=(huntMode && ts<huntEndTime) || (currentLevelKey==='level3' && gulyaState==='flee' && ts<gulyaHuntEndTime);
     enemies.forEach(en => {
         if(en.respawnTimer>0) { const sp=currentLevel.spawns.enemies[enemies.indexOf(en)]; en.visualX=lerp(en.visualX,sp.x*TILE,0.2); en.visualY=lerp(en.visualY,sp.y*TILE,0.2); return; }
+        const previousVisualX=en.visualX, previousVisualY=en.visualY;
         en.visualX=lerp(en.visualX,en.x*TILE,0.45); en.visualY=lerp(en.visualY,en.y*TILE,0.45);
+        // Detect actual pixel movement between cells, not merely a direction flag.
         if(!en.img || !en.img.complete || en.img.naturalWidth===0) { ctx.save(); ctx.fillStyle='#ff2e63'; ctx.beginPath(); ctx.arc(en.visualX+TILE/2,en.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return; }
         const frightened=playerVodkaActive;
         const tremble=frightened ? Math.sin(ts/34+en.x*2+en.y)*Math.max(2.1,TILE*.065) : 0;
         const recoil=frightened ? Math.abs(Math.sin(ts/95+en.y))*TILE*.025 : 0;
         const edgeColor=frightened ? '#e7fbff' : '#f0c4ff';
         // Shared walk/breath animation; the original enemy portrait remains untouched.
-        const enemyMoving=!!(en.dir && (en.dir.x!==0 || en.dir.y!==0));
+        const enemyVisualSpeed=Math.hypot(en.visualX-previousVisualX,en.visualY-previousVisualY);
+        const enemyMoving=enemyVisualSpeed>0.08;
         const enemyWalk=Math.sin(ts/78+en.x*1.7+en.y*.9);
         const enemyBreath=Math.sin(ts/620+en.x+en.y*.6);
         const enemyBob=enemyMoving ? Math.abs(enemyWalk)*TILE*.105 : Math.sin(ts/720+en.x)*TILE*.045;
@@ -1736,8 +1739,10 @@ function drawBoss(ts) {
         if (bossPhase === 2 && boss.imgVulnerableImg) currentImg = boss.imgVulnerableImg;
         else currentImg = boss.img;
     }
+    const previousBossVisualX=boss.visualX, previousBossVisualY=boss.visualY;
     boss.visualX = lerp(boss.visualX, boss.x * TILE, 0.45);
     boss.visualY = lerp(boss.visualY, boss.y * TILE, 0.45);
+    const bossVisualSpeed=Math.hypot(boss.visualX-previousBossVisualX,boss.visualY-previousBossVisualY);
     const bossSize = currentLevel.boss.name === 'ГУЛЯ' ? HEAD_SIZE * 2.5 : HEAD_SIZE * 1.36;
     const bossOffset = (bossSize - TILE) / 2;
     const stunned = (currentLevelKey==='level3' || currentLevelKey==='level2') && gulyaState==='stunned';
@@ -1754,12 +1759,14 @@ function drawBoss(ts) {
         const tremble = (stunned || vodkaActive) ? Math.sin(ts/(stunned?38:37))*Math.max(2.2,TILE*.065) : (aggressive ? Math.sin(ts/48)*Math.max(1.2,TILE*.028) : 0);
         const recoil = vodkaActive ? Math.abs(Math.sin(ts/90))*TILE*.035 : 0;
         // The same subtle walk/breath motion is applied to both Alla and Gulya.
-        const bossMoving=!!(boss.dir && (boss.dir.x!==0 || boss.dir.y!==0));
+        const bossSleeping=currentLevelKey==='level2' && ts<bossSleepUntil;
+        const bossMoving=!bossSleeping && bossVisualSpeed>0.08;
         const bossWalk=Math.sin(ts/78);
         const bossBreath=Math.sin(ts/620);
-        const bossBob=bossMoving ? Math.abs(bossWalk)*TILE*.105 : Math.sin(ts/720)*TILE*.045;
+        const sleepBreath=Math.sin(ts/560);
+        const bossBob=bossMoving ? Math.abs(bossWalk)*TILE*.105 : (bossSleeping ? Math.sin(ts/720)*TILE*.055 : Math.sin(ts/720)*TILE*.045);
         const bossSway=bossMoving ? bossWalk*.038 : Math.sin(ts/980)*.026;
-        const bossScale=1+bossBreath*.028;
+        const bossScale=1+(bossSleeping?sleepBreath*.032:bossBreath*.028);
         const portraitCx=boss.visualX+TILE/2+tremble-recoil;
         const portraitCy=boss.visualY-bossOffset+bossSize/2;
         ctx.save();
