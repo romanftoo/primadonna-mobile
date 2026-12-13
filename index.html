@@ -1264,7 +1264,7 @@ function drawGhoulFloorTile(px,py,x,y) {
         (x>=31&&x<=37&&y>=15&&y<=25)?2:
         (y>=31&&y<=37&&x>=15&&x<=25)?3:
         (y<=10&&x>=13&&x<=27)?4:5;
-    const bases=[['#321525','#3b192d','#2b1222'],['#33202a','#3c2631','#2c1a25'],['#351725','#40202e','#2b121f'],['#29202a','#332532','#241a27'],['#3b172c','#321324','#431b31'],['#281722','#301b27','#24131e']];
+    const bases=[['#59303b','#653845','#4b2934'],['#563743','#67414d','#492d39'],['#633541','#71404b','#522b37'],['#51404a','#604751','#45343e'],['#673747','#5a2c3d','#754252'],['#50303d','#603947','#432735']];
     ctx.fillStyle=bases[zone][seed%3];ctx.fillRect(px,py,TILE,TILE);
     // Worn parquet boards with clear seams and short wood grain.
     const plank=(seed%2===0);
@@ -1283,16 +1283,30 @@ function drawGhoulFloorTile(px,py,x,y) {
 function drawGhoulWallTile(px,py,x,y,basement=false) {
     const seed=(x*92821+y*68917)>>>0,side=Math.max(4,TILE*.14);
     ctx.save();
-    ctx.fillStyle='rgba(0,0,0,.52)';ctx.fillRect(px+2,py+side,TILE-1,TILE-side);
+    ctx.fillStyle='rgba(0,0,0,.58)';ctx.fillRect(px+2,py+side,TILE-1,TILE-side);
     const g=ctx.createLinearGradient(px,py,px+TILE,py+TILE);
-    if(basement){g.addColorStop(0,'#625c55');g.addColorStop(.55,'#48433f');g.addColorStop(1,'#302d2b');}
-    else{g.addColorStop(0,seed%2?'#63364a':'#704052');g.addColorStop(.52,'#482536');g.addColorStop(1,'#2b1724');}
+    if(basement){g.addColorStop(0,'#77736d');g.addColorStop(.52,'#56514c');g.addColorStop(1,'#393633');}
+    else{g.addColorStop(0,seed%2?'#82717a':'#746a70');g.addColorStop(.48,'#5b5059');g.addColorStop(1,'#39323b');}
     ctx.fillStyle=g;ctx.fillRect(px+1,py+1,TILE-2,TILE-side);
-    ctx.fillStyle=basement?'#242321':'#211019';ctx.fillRect(px+1,py+TILE-side,TILE-2,side-1);
-    ctx.strokeStyle=basement?'rgba(205,194,174,.22)':'rgba(224,150,170,.24)';ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(px+3,py+3);ctx.lineTo(px+TILE-3,py+3);ctx.lineTo(px+TILE-3,py+TILE-side-2);ctx.stroke();
-    if(basement && seed%4===0){ctx.strokeStyle='rgba(25,23,21,.55)';ctx.beginPath();ctx.moveTo(px+TILE*.22,py+TILE*.2);ctx.lineTo(px+TILE*.42,py+TILE*.42);ctx.lineTo(px+TILE*.35,py+TILE*.68);ctx.stroke();}
-    else if(!basement && seed%5===0){ctx.fillStyle='rgba(223,130,165,.13)';ctx.fillRect(px+TILE*.16,py+TILE*.22,TILE*.58,TILE*.07);}
+    // Distinct plaster/brick texture: horizontal mortar seams, offset joints and worn vertical grain.
+    const seam=basement?'rgba(18,17,16,.34)':'rgba(24,18,24,.38)';
+    ctx.strokeStyle=seam;ctx.lineWidth=Math.max(1,TILE*.025);
+    ctx.beginPath();
+    ctx.moveTo(px+2,py+TILE*.34);ctx.lineTo(px+TILE-2,py+TILE*.34);
+    ctx.moveTo(px+2,py+TILE*.68);ctx.lineTo(px+TILE-2,py+TILE*.68);
+    const joint=(seed%2)?TILE*.28:TILE*.72;
+    ctx.moveTo(px+joint,py+2);ctx.lineTo(px+joint,py+TILE*.34);
+    ctx.moveTo(px+TILE-joint,py+TILE*.34);ctx.lineTo(px+TILE-joint,py+TILE*.68);
+    ctx.stroke();
+    ctx.strokeStyle=basement?'rgba(225,216,198,.19)':'rgba(244,205,214,.18)';
+    ctx.beginPath();ctx.moveTo(px+TILE*.12,py+TILE*.17);ctx.lineTo(px+TILE*.44,py+TILE*.13);ctx.moveTo(px+TILE*.56,py+TILE*.52);ctx.lineTo(px+TILE*.87,py+TILE*.48);ctx.stroke();
+    if(seed%3===0){ctx.fillStyle=basement?'rgba(18,16,14,.18)':'rgba(30,18,28,.18)';ctx.fillRect(px+TILE*.18,py+TILE*.12,TILE*.12,TILE*.07);}
+    if(seed%5===0){ctx.strokeStyle='rgba(230,216,200,.20)';ctx.beginPath();ctx.moveTo(px+TILE*.76,py+TILE*.18);ctx.lineTo(px+TILE*.69,py+TILE*.28);ctx.lineTo(px+TILE*.73,py+TILE*.39);ctx.stroke();}
+    // Deep, separate skirting board makes the wall edge readable against the parquet.
+    ctx.fillStyle=basement?'#292725':'#29232b';ctx.fillRect(px+1,py+TILE-side,TILE-2,side-1);
+    ctx.fillStyle=basement?'rgba(205,194,174,.32)':'rgba(222,171,180,.28)';ctx.fillRect(px+2,py+TILE-side,TILE-4,Math.max(1,TILE*.025));
+    ctx.strokeStyle=basement?'rgba(220,210,193,.28)':'rgba(245,207,216,.30)';ctx.lineWidth=1;
+    ctx.strokeRect(px+1.5,py+1.5,TILE-3,TILE-side-2);
     ctx.restore();
 }
 function drawGhoulDecor(ts=performance.now()) {
@@ -1354,6 +1368,31 @@ function drawGhoulDecor(ts=performance.now()) {
         ctx.fillStyle='rgba(255,215,181,.55)';ctx.beginPath();ctx.arc(px+TILE*.5,py+TILE*.42,TILE*.10,0,Math.PI*2);ctx.fill();
         ctx.restore();
     }
+    // Highly visible cellar thresholds: paired metal jambs and a warm worn threshold strip.
+    const doors=[
+        {x:4,y:7,vertical:true},{x:7,y:4,vertical:false},
+        {x:36,y:7,vertical:true},{x:33,y:4,vertical:false},
+        {x:4,y:33,vertical:true},{x:7,y:36,vertical:false},
+        {x:36,y:33,vertical:true},{x:33,y:36,vertical:false}
+    ];
+    doors.forEach(d=>{
+        const px=d.x*TILE,py=d.y*TILE;
+        ctx.save();
+        ctx.fillStyle='rgba(15,12,12,.76)';
+        if(d.vertical) ctx.fillRect(px+TILE*.08,py+TILE*.39,TILE*.84,TILE*.22);
+        else ctx.fillRect(px+TILE*.39,py+TILE*.08,TILE*.22,TILE*.84);
+        ctx.fillStyle='#b38a58';
+        if(d.vertical){
+            ctx.fillRect(px+TILE*.12,py+TILE*.37,TILE*.76,Math.max(2,TILE*.045));
+            ctx.fillRect(px+TILE*.12,py+TILE*.58,TILE*.76,Math.max(2,TILE*.045));
+            ctx.fillStyle='rgba(235,205,151,.9)';ctx.fillRect(px+TILE*.46,py+TILE*.40,TILE*.08,TILE*.16);
+        } else {
+            ctx.fillRect(px+TILE*.37,py+TILE*.12,Math.max(2,TILE*.045),TILE*.76);
+            ctx.fillRect(px+TILE*.58,py+TILE*.12,Math.max(2,TILE*.045),TILE*.76);
+            ctx.fillStyle='rgba(235,205,151,.9)';ctx.fillRect(px+TILE*.40,py+TILE*.46,TILE*.16,TILE*.08);
+        }
+        ctx.restore();
+    });
 }
 function drawMap(ts = performance.now()) {
     const p = currentLevel.palette || { wallFill:'#1a1025', wallStroke:'#4a3b69', wallGlow:'#6c5ce7' };
@@ -1433,7 +1472,7 @@ function drawMap(ts = performance.now()) {
             ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
             ctx.font = `bold ${Math.max(9, TILE * 0.27)}px Georgia,serif`;
             ctx.fillStyle = protectedNow ? '#f5dfb9' : '#d2c7b5';
-            const label = active ? (protectedNow ? `ТАЙНИК ${Math.max(0, (saveRoomProtectionUntil-ts)/1000).toFixed(1)} С` : 'ПОДВАЛ ГУЛИ') : 'ТАЙНИК ГУЛИ';
+            const label = active ? `УКРЫТИЕ ${Math.max(0, (saveRoomProtectionUntil-ts)/1000).toFixed(1)} С` : 'УКРЫТИЕ';
             ctx.fillText(label, x + w/2, signY + signH/2);
             ctx.restore();
         });
@@ -1765,7 +1804,20 @@ function placeRandomSpecialItems(){
     }
     chosen.forEach((pos,idx)=>{MAP[pos.y][pos.x]=7;specialItemPositions.push({...pos,idx});});
 }
-function loadLevel(key) { currentLevelKey = key; currentLevel = LEVELS[key]; if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; } document.getElementById('help-screen').style.display='none'; document.getElementById('level-rules-screen').style.display='none'; COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length; HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2; resizeCanvas(); document.getElementById('level-name').textContent = `УР.${key.replace('level','')}: ${currentLevel.name}`; MAP = JSON.parse(JSON.stringify(currentLevel.map)); dotsLeft=0; MAP.forEach(r=>r.forEach(c=>{ if(c===0) dotsLeft++; })); const sp = currentLevel.spawns; player.x=sp.player.x; player.y=sp.player.y; player.dir={x:0,y:0}; player.nextDir={x:0,y:0}; player.visualX=player.x*TILE; player.visualY=player.y*TILE; preloadLevelImages(); enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0, isGrowling:false })); enemiesEatenInHunt=0; boss=null; bossPhase=(currentLevelKey === 'level3' ? 0 : 1); collectedItems=0; bossDefeated=false; bossVictoryTimer=0;  bossCurrentFrame = 0; bossFrameTimer = 0; arousalTimer = 0; gulyaLives=3; gulyaState='wander'; gulyaStunUntil=0; gulyaStunStartedAt=0; ghoulBattleStartAt=0; ghoulBattleStarted=false; gulyaVodkaSpawnAt=0; gulyaVodkaPos=null; gulyaVodkaPositions=[]; gulyaVodkaRespawns=[]; gulyaHuntEndTime=0; gulyaSpeedBoostUntil=0; saveRoomIndex=-1; saveRoomEnteredAt=0; saveRoomProtectionUntil=0; saveRoomAvailableAt=0; saveRoomProtectionConsumed=false; saveRoomProtectionUntilByRoom=[0,0,0,0]; saveRoomAvailableAtByRoom=[0,0,0,0]; saveRoomConsumedByRoom=[false,false,false,false]; bossSleepUntil = (currentLevelKey === 'level2') ? performance.now() + 3000 : 0; if(currentLevel.boss) { boss = { x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1}, img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable, visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0 }; } document.getElementById('item-counter').style.display='none'; placeRandomSpecialItems(); audio.setupForLevel(currentLevel);
+function loadLevel(key) { currentLevelKey = key; currentLevel = LEVELS[key]; if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; } document.getElementById('help-screen').style.display='none'; document.getElementById('level-rules-screen').style.display='none'; COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length; HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2; resizeCanvas(); document.getElementById('level-name').textContent = `УР.${key.replace('level','')}: ${currentLevel.name}`; MAP = JSON.parse(JSON.stringify(currentLevel.map));
+    if(currentLevelKey==='level3'){
+        // Keep exactly about 60% of the original coin dots, shuffled across the whole maze on each run.
+        const originalDotCount=MAP.reduce((n,row)=>n+row.filter(c=>c===0).length,0);
+        const targetDots=Math.round(originalDotCount*.60);
+        const level3Start=currentLevel.spawns.player;
+        if(MAP[level3Start.y] && MAP[level3Start.y][level3Start.x]===0) MAP[level3Start.y][level3Start.x]=2;
+        const coinCells=[];
+        for(let cy=1;cy<ROWS-1;cy++) for(let cx=1;cx<COLS-1;cx++) if(MAP[cy][cx]===0) coinCells.push({x:cx,y:cy});
+        for(let i=coinCells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[coinCells[i],coinCells[j]]=[coinCells[j],coinCells[i]];}
+        const keep=Math.min(coinCells.length,targetDots);
+        for(let i=keep;i<coinCells.length;i++){const p=coinCells[i];MAP[p.y][p.x]=2;}
+    }
+    dotsLeft=0; MAP.forEach(r=>r.forEach(c=>{ if(c===0) dotsLeft++; })); const sp = currentLevel.spawns; player.x=sp.player.x; player.y=sp.player.y; player.dir={x:0,y:0}; player.nextDir={x:0,y:0}; player.visualX=player.x*TILE; player.visualY=player.y*TILE; preloadLevelImages(); enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0, isGrowling:false })); enemiesEatenInHunt=0; boss=null; bossPhase=(currentLevelKey === 'level3' ? 0 : 1); collectedItems=0; bossDefeated=false; bossVictoryTimer=0;  bossCurrentFrame = 0; bossFrameTimer = 0; arousalTimer = 0; gulyaLives=3; gulyaState='wander'; gulyaStunUntil=0; gulyaStunStartedAt=0; ghoulBattleStartAt=0; ghoulBattleStarted=false; gulyaVodkaSpawnAt=0; gulyaVodkaPos=null; gulyaVodkaPositions=[]; gulyaVodkaRespawns=[]; gulyaHuntEndTime=0; gulyaSpeedBoostUntil=0; saveRoomIndex=-1; saveRoomEnteredAt=0; saveRoomProtectionUntil=0; saveRoomAvailableAt=0; saveRoomProtectionConsumed=false; saveRoomProtectionUntilByRoom=[0,0,0,0]; saveRoomAvailableAtByRoom=[0,0,0,0]; saveRoomConsumedByRoom=[false,false,false,false]; bossSleepUntil = (currentLevelKey === 'level2') ? performance.now() + 3000 : 0; if(currentLevel.boss) { boss = { x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1}, img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable, visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0 }; } document.getElementById('item-counter').style.display='none'; placeRandomSpecialItems(); audio.setupForLevel(currentLevel);
     powerVodkaRespawnAt=0; powerVodkaRespawns=[]; vodkaSpeedBoostUntil=0; powerVodkaUnderlay=Object.create(null); if(currentLevelKey!=='level3') { for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(MAP[y][x]===4) MAP[y][x]=2; for(let i=0;i<powerVodkaTargetCount();i++) spawnRandomPowerVodka(false); }
     document.getElementById('score').textContent = score; document.getElementById('hunt-ui').style.display='none'; document.getElementById('arousal-ui').style.display='none'; document.getElementById('boss-message').style.display='none'; document.getElementById('status-row').style.display='none'; if(currentLevel.safeStart) { const r = currentLevel.safeStart.radius; safeRect = { x1:player.x-r, y1:player.y-r, x2:player.x+r, y2:player.y+r }; } else safeRect=null; cameraX = player.x*TILE + TILE/2 - window.innerWidth/2; cameraY = player.y*TILE + TILE/2 - window.innerHeight/2; levelStartTime = performance.now(); updateObjectives(); }
 async function startLevel(key){document.getElementById('start-screen').style.display='none';document.getElementById('level-select').style.display='none';document.getElementById('records-screen').style.display='none';const level=LEVELS[key];audio.startBgFromGesture(level);const ui=showLoadingScreen(level,key);ui.retry.onclick=()=>startLevel(key);try{await preloadLevelAssets(level,(loaded,total)=>{const p=Math.round(loaded/total*100);ui.fill.style.width=p+'%';ui.pct.textContent=`ЗАГРУЗКА РЕСУРСОВ ${p}%`;});levelLoaded[key]=true;document.getElementById('loading-screen').style.display='none';actuallyStartLevel(key);}catch(err){ui.title.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ РЕСУРСЫ';ui.pct.textContent=String(err.message).split('\n').slice(0,5).join(' • ');ui.fill.style.width='100%';ui.retry.style.display='inline-flex';}}
