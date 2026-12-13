@@ -532,7 +532,7 @@ let TILE = IS_TOUCH ? 30 : 50; let DPR = Math.min(window.devicePixelRatio || 1, 
 const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
 let cameraX = 0, cameraY = 0; let COLS, ROWS; let HEAD_SIZE = Math.round(TILE * 1.5); let HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
 let score=0, gameRunning=false, dotsLeft=0; let playerMoveTime=0, huntMode=false, huntEndTime=0, vodkaSpeedBoostUntil=0, shakeTimer=0; let isPaused=false, enemiesEatenInHunt=0;
-let MAP=[], levelStartTime=0, safeRect=null; let boss=null, bossPhase=1, collectedItems=0, bossDefeated=false, bossVictoryTimer=0; let lastFrameTime = 0; let dogGrowlActive = false;
+let MAP=[], levelStartTime=0, safeRect=null; let boss=null, bossPhase=1, collectedItems=0, allaAwake=false, bossDefeated=false, bossVictoryTimer=0; let lastFrameTime = 0; let dogGrowlActive = false;
 let arousalTimer = 0; const AROUSAL_DURATION = 60000; let bossSleepUntil = 0;
 let gulyaLives = 3, gulyaState = 'idle', gulyaStunUntil = 0, gulyaVodkaSpawnAt = 0, gulyaVodkaPos = null, gulyaVodkaPositions = [], gulyaVodkaRespawns = [], gulyaHuntEndTime = 0, gulyaSpeedBoostUntil = 0, powerVodkaRespawnAt = 0, powerVodkaRespawns = [], saveRoomIndex = -1, saveRoomEnteredAt = 0, saveRoomProtectionUntil = 0, saveRoomAvailableAt = 0, saveRoomProtectionConsumed = false; let saveRoomProtectionUntilByRoom = [0,0,0,0], saveRoomAvailableAtByRoom = [0,0,0,0], saveRoomConsumedByRoom = [false,false,false,false]; const SAVE_ROOM_DURATION = 5000, SAVE_ROOM_RECHARGE = 15000, VODKA_RESPAWN_DELAY = 10000, GULYA_HUNT_DURATION = 8000;
 let gulyaStunStartedAt = 0; let ghoulBattleStartAt=0, ghoulBattleStarted=false; let powerVodkaUnderlay = Object.create(null);
@@ -546,7 +546,8 @@ document.addEventListener('keydown', e => { keysPressed[e.key] = true; const pre
 document.addEventListener('keyup', e => { delete keysPressed[e.key]; });
 function getDir() { if(keysPressed['ArrowUp']||keysPressed['w']||keysPressed['W']||keysPressed['ц']||keysPressed['Ц']) return {x:0,y:-1}; if(keysPressed['ArrowDown']||keysPressed['s']||keysPressed['S']||keysPressed['ы']||keysPressed['Ы']) return {x:0,y:1}; if(keysPressed['ArrowLeft']||keysPressed['a']||keysPressed['A']||keysPressed['ф']||keysPressed['Ф']) return {x:-1,y:0}; if(keysPressed['ArrowRight']||keysPressed['d']||keysPressed['D']||keysPressed['в']||keysPressed['В']) return {x:1,y:0}; return null; }
 function canMove(x,y) { return x>=0&&x<COLS&&y>=0&&y<ROWS&&MAP[y][x]!==1&&MAP[y][x]!==8; }
-function enemyCanMove(x,y) { return canMove(x,y) && !(currentLevelKey==='level2' && MAP[y][x]===3); }
+function isLevel2RugCell(x,y) { return currentLevelKey==='level2' && x>=9 && x<=16 && y>=9 && y<=13; }
+function enemyCanMove(x,y) { return canMove(x,y) && !isLevel2RugCell(x,y) && !(currentLevelKey==='level2' && MAP[y][x]===3); }
 function getPathDistanceMap(startX,startY,avoidSaveRooms=false) {
     const dist=Array.from({length:ROWS},()=>Array(COLS).fill(Infinity));
     if(startX<0||startX>=COLS||startY<0||startY>=ROWS||!canMove(startX,startY)) return dist;
@@ -740,6 +741,7 @@ function updatePlayer(ts) {
                 spawnParticles(player.visualX + TILE / 2, player.visualY + TILE / 2, '#ffdca0', 16);
             }
             collectedItems++;
+            if(currentLevelKey==='level2') allaAwake=true;
             updateObjectives();
             const itemsEl = document.getElementById('items');
             if (itemsEl) itemsEl.textContent = collectedItems;
@@ -781,7 +783,7 @@ function updatePlayer(ts) {
             }
         });
 
-        if (boss && !bossDefeated && !(currentLevelKey === 'level2' && collectedItems===0)) {
+        if (boss && !bossDefeated && !(currentLevelKey === 'level2' && !allaAwake)) {
             let hit = false;
             if (currentLevel.boss.name === 'ГУЛЯ') {
                 const dist=Math.abs(player.x-boss.x)+Math.abs(player.y-boss.y);
@@ -835,7 +837,7 @@ function findBossStep(targetX,targetY, flee=false) {
 function updateBoss(ts) {
     if(!boss||isPaused||bossDefeated) return;
     if(currentLevelKey==='level3'&&bossPhase===2&&ghoulBattleStartAt>0&&!ghoulBattleStarted&&ts>=ghoulBattleStartAt){ghoulBattleStarted=true;audio.startBoss();}
-    if(currentLevelKey==='level2'&&collectedItems===0) return;
+    if(currentLevelKey==='level2'&&!allaAwake) return;
     const isGulya=currentLevelKey==='level3';
     if(currentLevelKey==='level2' && bossPhase===2){
         if(gulyaState==='stunned'){
@@ -1760,7 +1762,7 @@ function drawBoss(ts) {
         const tremble = (stunned || vodkaActive) ? Math.sin(ts/(stunned?38:37))*Math.max(2.2,TILE*.065) : (aggressive ? Math.sin(ts/48)*Math.max(1.2,TILE*.028) : 0);
         const recoil = vodkaActive ? Math.abs(Math.sin(ts/90))*TILE*.035 : 0;
         // The same subtle walk/breath motion is applied to both Alla and Gulya.
-        const bossSleeping=currentLevelKey==='level2' && collectedItems===0;
+        const bossSleeping=currentLevelKey==='level2' && !allaAwake;
         const bossMoving=!bossSleeping && ts<(boss.walkUntil||0);
         const bossWalk=Math.sin(ts/105);
         const bossBreath=Math.sin(ts/620);
@@ -1896,7 +1898,7 @@ function loadLevel(key) { currentLevelKey = key; currentLevel = LEVELS[key]; if(
         const keep=Math.min(coinCells.length,targetDots);
         for(let i=keep;i<coinCells.length;i++){const p=coinCells[i];MAP[p.y][p.x]=2;}
     }
-    dotsLeft=0; MAP.forEach(r=>r.forEach(c=>{ if(c===0) dotsLeft++; })); const sp = currentLevel.spawns; player.x=sp.player.x; player.y=sp.player.y; player.dir={x:0,y:0}; player.nextDir={x:0,y:0}; player.visualX=player.x*TILE; player.visualY=player.y*TILE; preloadLevelImages(); enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0, walkUntil:0, isGrowling:false })); enemiesEatenInHunt=0; boss=null; bossPhase=(currentLevelKey === 'level3' ? 0 : 1); collectedItems=0; bossDefeated=false; bossVictoryTimer=0;  bossCurrentFrame = 0; bossFrameTimer = 0; arousalTimer = 0; gulyaLives=3; gulyaState='wander'; gulyaStunUntil=0; gulyaStunStartedAt=0; ghoulBattleStartAt=0; ghoulBattleStarted=false; gulyaVodkaSpawnAt=0; gulyaVodkaPos=null; gulyaVodkaPositions=[]; gulyaVodkaRespawns=[]; gulyaHuntEndTime=0; gulyaSpeedBoostUntil=0; saveRoomIndex=-1; saveRoomEnteredAt=0; saveRoomProtectionUntil=0; saveRoomAvailableAt=0; saveRoomProtectionConsumed=false; saveRoomProtectionUntilByRoom=[0,0,0,0]; saveRoomAvailableAtByRoom=[0,0,0,0]; saveRoomConsumedByRoom=[false,false,false,false]; bossSleepUntil = 0; if(currentLevel.boss) { boss = { x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1}, img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable, visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0, walkUntil:0 }; } document.getElementById('item-counter').style.display='none'; placeRandomSpecialItems(); audio.setupForLevel(currentLevel);
+    dotsLeft=0; MAP.forEach(r=>r.forEach(c=>{ if(c===0) dotsLeft++; })); const sp = currentLevel.spawns; player.x=sp.player.x; player.y=sp.player.y; player.dir={x:0,y:0}; player.nextDir={x:0,y:0}; player.visualX=player.x*TILE; player.visualY=player.y*TILE; preloadLevelImages(); enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0, walkUntil:0, isGrowling:false })); enemiesEatenInHunt=0; boss=null; bossPhase=(currentLevelKey === 'level3' ? 0 : 1); collectedItems=0; allaAwake=false; bossDefeated=false; bossVictoryTimer=0;  bossCurrentFrame = 0; bossFrameTimer = 0; arousalTimer = 0; gulyaLives=3; gulyaState='wander'; gulyaStunUntil=0; gulyaStunStartedAt=0; ghoulBattleStartAt=0; ghoulBattleStarted=false; gulyaVodkaSpawnAt=0; gulyaVodkaPos=null; gulyaVodkaPositions=[]; gulyaVodkaRespawns=[]; gulyaHuntEndTime=0; gulyaSpeedBoostUntil=0; saveRoomIndex=-1; saveRoomEnteredAt=0; saveRoomProtectionUntil=0; saveRoomAvailableAt=0; saveRoomProtectionConsumed=false; saveRoomProtectionUntilByRoom=[0,0,0,0]; saveRoomAvailableAtByRoom=[0,0,0,0]; saveRoomConsumedByRoom=[false,false,false,false]; bossSleepUntil = 0; if(currentLevel.boss) { boss = { x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1}, img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable, visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0, walkUntil:0 }; } document.getElementById('item-counter').style.display='none'; placeRandomSpecialItems(); audio.setupForLevel(currentLevel);
     powerVodkaRespawnAt=0; powerVodkaRespawns=[]; vodkaSpeedBoostUntil=0; powerVodkaUnderlay=Object.create(null); if(currentLevelKey!=='level3') { for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(MAP[y][x]===4) MAP[y][x]=2; for(let i=0;i<powerVodkaTargetCount();i++) spawnRandomPowerVodka(false); }
     document.getElementById('score').textContent = score; document.getElementById('hunt-ui').style.display='none'; document.getElementById('arousal-ui').style.display='none'; document.getElementById('boss-message').style.display='none'; document.getElementById('status-row').style.display='none'; if(currentLevel.safeStart) { const r = currentLevel.safeStart.radius; safeRect = { x1:player.x-r, y1:player.y-r, x2:player.x+r, y2:player.y+r }; } else safeRect=null; cameraX = player.x*TILE + TILE/2 - window.innerWidth/2; cameraY = player.y*TILE + TILE/2 - window.innerHeight/2; levelStartTime = performance.now(); updateObjectives(); }
 async function startLevel(key){document.getElementById('start-screen').style.display='none';document.getElementById('level-select').style.display='none';document.getElementById('records-screen').style.display='none';const level=LEVELS[key];audio.startBgFromGesture(level);const ui=showLoadingScreen(level,key);ui.retry.onclick=()=>startLevel(key);try{await preloadLevelAssets(level,(loaded,total)=>{const p=Math.round(loaded/total*100);ui.fill.style.width=p+'%';ui.pct.textContent=`ЗАГРУЗКА РЕСУРСОВ ${p}%`;});levelLoaded[key]=true;document.getElementById('loading-screen').style.display='none';actuallyStartLevel(key);}catch(err){ui.title.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ РЕСУРСЫ';ui.pct.textContent=String(err.message).split('\n').slice(0,5).join(' • ');ui.fill.style.width='100%';ui.retry.style.display='inline-flex';}}
