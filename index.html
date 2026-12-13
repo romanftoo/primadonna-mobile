@@ -1661,12 +1661,13 @@ function drawPlayer() {
     const vodkaVisualActive=(huntMode&&now<huntEndTime)||(currentLevelKey==='level3'&&gulyaState==='flee'&&now<gulyaHuntEndTime);
     const cx=player.visualX+TILE/2, cy=player.visualY+TILE/2;
     // Tiny procedural motion keeps the original portrait intact: no face edits or extra assets.
-    const moving=(now-playerMoveTime<175)&&(player.dir.x!==0||player.dir.y!==0);
-    const breath=Math.sin(now/820);
-    const walk=Math.sin(now/72);
-    const bob=moving ? Math.abs(walk)*TILE*.045 : Math.sin(now/690)*TILE*.018;
-    const sway=moving ? walk*.022 : Math.sin(now/1050)*.014;
-    const breathScale=1+breath*.012;
+    const moving=(now-playerMoveTime<230)&&(player.dir.x!==0||player.dir.y!==0);
+    // Clearly readable but restrained animation; shared by desktop and touch layouts.
+    const breath=Math.sin(now/620);
+    const walk=Math.sin(now/78);
+    const bob=moving ? Math.abs(walk)*TILE*.105 : Math.sin(now/720)*TILE*.045;
+    const sway=moving ? walk*.038 : Math.sin(now/980)*.026;
+    const breathScale=1+breath*.028;
     if(!heroImg.complete || heroImg.naturalWidth===0) {
         ctx.save(); ctx.translate(cx,cy-bob); ctx.rotate(sway); ctx.scale(breathScale,breathScale);
         ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(0,0,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
@@ -1676,7 +1677,7 @@ function drawPlayer() {
     ctx.save();
     ctx.translate(cx,cy-bob);
     ctx.rotate(sway);
-    ctx.scale(breathScale,1+breath*.009);
+    ctx.scale(breathScale,1+breath*.022);
     ctx.translate(-cx,-cy);
     drawHeadWithOutline(heroImg, player.visualX-heroOffset, player.visualY-heroOffset, heroSize, '#f4d6a0', 'rgba(0,0,0,.98)', 0);
     ctx.restore();
