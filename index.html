@@ -1480,6 +1480,33 @@ function drawMap(ts = performance.now()) {
     if(currentLevelKey==='level3') drawGhoulDecor(ts);
     drawClubDecor(ts);
 }
+function drawSaveRoomSigns(ts=performance.now()) {
+    if(currentLevelKey!=='level3') return;
+    SAVE_ROOMS.forEach((r,i)=>{
+        const roomX=(r.x1+1)*TILE, roomY=(r.y1+1)*TILE, roomW=5*TILE;
+        const protectedNow=i===saveRoomIndex && isPlayerProtectedInSaveRoom(ts);
+        const cooldownLeft=Math.max(0,saveRoomAvailableAtByRoom[i]-ts);
+        let status='ГОТОВО', statusColor='#b8e0ae';
+        if(protectedNow){status='ЗАЩИТА  '+((saveRoomProtectionUntilByRoom[i]-ts)/1000).toFixed(1)+' С';statusColor='#ffe2a6';}
+        else if(cooldownLeft>0){status='ПЕРЕЗАРЯДКА  '+(cooldownLeft/1000).toFixed(1)+' С';statusColor='#ffaaaa';}
+        const signW=roomW*.92, signH=TILE*1.35;
+        const sx=roomX+(roomW-signW)/2, sy=roomY+TILE*2.05;
+        ctx.save();
+        ctx.globalAlpha=1;
+        ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=TILE*.22;ctx.shadowOffsetY=TILE*.06;
+        ctx.fillStyle='#17120f';ctx.fillRect(sx,sy,signW,signH);
+        ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+        ctx.strokeStyle=protectedNow?'#ffe0a0':cooldownLeft>0?'#d47d7d':'#c3b18e';
+        ctx.lineWidth=Math.max(3,TILE*.085);ctx.strokeRect(sx+1,sy+1,signW-2,signH-2);
+        ctx.strokeStyle='rgba(255,239,210,.5)';ctx.lineWidth=Math.max(1,TILE*.025);ctx.strokeRect(sx+5,sy+5,signW-10,signH-10);
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.font='900 '+Math.max(12,TILE*.38)+'px Arial,sans-serif';ctx.fillStyle='#fff0d2';
+        ctx.fillText('УКРЫТИЕ',sx+signW/2,sy+signH*.36);
+        ctx.font='bold '+Math.max(10,TILE*.26)+'px Arial,sans-serif';ctx.fillStyle=statusColor;
+        ctx.fillText(status,sx+signW/2,sy+signH*.73);
+        ctx.restore();
+    });
+}
 function drawVodka() {
     const drawOne=(x,y)=>{const px=x*TILE,py=y*TILE,size=TILE*1.275,off=(size-TILE)/2;if(vodkaImg.complete&&vodkaImg.naturalWidth>0){ctx.save();ctx.shadowColor='rgba(0,0,0,.98)';ctx.shadowBlur=Math.max(7,TILE*.24);ctx.shadowOffsetY=Math.max(3,TILE*.12);ctx.drawImage(vodkaImg,px-off,py-off,size,size);ctx.restore();}else{ctx.save();ctx.fillStyle='#ffd700';ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,TILE/2,0,Math.PI*2);ctx.fill();ctx.restore();}};
     for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(MAP[y][x]===4) drawOne(x,y);
@@ -1717,7 +1744,7 @@ function drawBoss(ts) {
 }
 function drawParticles() { for(let i=particles.length-1;i>=0;i--){ particles[i].update(); particles[i].draw(ctx); if(particles[i].life<=0) particles.splice(i,1); } }
 function drawBossVictoryAnimation(ts) { if(!bossDefeated) return; ctx.save(); ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(0,0,canvas.width,canvas.height); const elapsed = 3500-(bossVictoryTimer-ts); const scale = Math.min(1, elapsed/500); const alpha = Math.min(1, elapsed/400); ctx.globalAlpha = alpha; ctx.translate(canvas.width/2, canvas.height/2); ctx.scale(scale,scale); ctx.font='bold 32px "Arial Black", Arial, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.shadowColor='#ffd700'; ctx.shadowBlur=40; ctx.fillStyle='#ffd700'; ctx.fillText(`${currentLevel.boss.name.toUpperCase()} ПОВЕРЖЕНА!`,0,0); ctx.restore(); if(Math.random()<0.5) spawnParticles(canvas.width/2+(Math.random()-0.5)*300,canvas.height/2+(Math.random()-0.5)*100,'#d10b2f',2); }
-function gameLoop(ts) { if(!gameRunning && !bossDefeated) return; if(ts - lastFrameTime < 16.6) { requestAnimationFrame(gameLoop); return; } lastFrameTime = ts; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if(gameRunning){ updateSaveRoomState(ts); updatePowerVodka(ts); updatePlayer(ts); updateEnemies(ts); updateBoss(ts); } positionBossMessage(); let tx=0,ty=0; if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; } const halfW = window.innerWidth / 2, halfH = window.innerHeight / 2; let targetX = player.visualX + TILE/2 - halfW, targetY = player.visualY + TILE/2 - halfH; cameraX = lerp(cameraX, targetX, 0.15); cameraY = lerp(cameraY, targetY, 0.15); ctx.save(); const renderCameraX = Math.round(cameraX * DPR) / DPR; const renderCameraY = Math.round(cameraY * DPR) / DPR; ctx.translate(-renderCameraX + tx, -renderCameraY + ty); ctx.clearRect(cameraX-20, cameraY-20, window.innerWidth+40, window.innerHeight+40); drawClubOuterBackdrop(ts); drawMap(ts); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(ts); drawPlayer(); drawParticles(); ctx.restore(); if(bossDefeated) drawBossVictoryAnimation(ts); if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop); }
+function gameLoop(ts) { if(!gameRunning && !bossDefeated) return; if(ts - lastFrameTime < 16.6) { requestAnimationFrame(gameLoop); return; } lastFrameTime = ts; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if(gameRunning){ updateSaveRoomState(ts); updatePowerVodka(ts); updatePlayer(ts); updateEnemies(ts); updateBoss(ts); } positionBossMessage(); let tx=0,ty=0; if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; } const halfW = window.innerWidth / 2, halfH = window.innerHeight / 2; let targetX = player.visualX + TILE/2 - halfW, targetY = player.visualY + TILE/2 - halfH; cameraX = lerp(cameraX, targetX, 0.15); cameraY = lerp(cameraY, targetY, 0.15); ctx.save(); const renderCameraX = Math.round(cameraX * DPR) / DPR; const renderCameraY = Math.round(cameraY * DPR) / DPR; ctx.translate(-renderCameraX + tx, -renderCameraY + ty); ctx.clearRect(cameraX-20, cameraY-20, window.innerWidth+40, window.innerHeight+40); drawClubOuterBackdrop(ts); drawMap(ts); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(ts); drawPlayer(); if(currentLevelKey==='level3') drawSaveRoomSigns(ts); drawParticles(); ctx.restore(); if(bossDefeated) drawBossVictoryAnimation(ts); if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop); }
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function loadImage(src){if(assetImageCache.has(src)){const cached=assetImageCache.get(src);if(cached.complete&&cached.naturalWidth>0)return cached;}let lastError;for(let attempt=0;attempt<3;attempt++){try{const img=new Image();img.decoding='async';await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('timeout')),12000);img.onload=()=>{clearTimeout(timer);if(img.naturalWidth>0)resolve();else reject(new Error('empty image'));};img.onerror=()=>{clearTimeout(timer);reject(new Error('image error'));};img.src=src;});if(img.decode)await img.decode().catch(()=>{});assetImageCache.set(src,img);return img;}catch(e){lastError=e;if(attempt<2)await wait(450*(attempt+1));}}throw new Error(`${src}: ${lastError?.message||'не удалось загрузить'}`);}
 async function loadAudio(src){if(assetAudioCache.has(src)){const cached=assetAudioCache.get(src);if(cached.readyState>=2)return cached;}let lastError;for(let attempt=0;attempt<3;attempt++){try{const a=new Audio();a.preload='auto';a.src=src;await new Promise((resolve,reject)=>{let done=false;const finish=(ok)=>{if(done)return;done=true;clearTimeout(timer);a.removeEventListener('loadeddata',onReady);a.removeEventListener('canplaythrough',onReady);a.removeEventListener('error',onError);ok?resolve():reject(new Error('audio error'));};const onReady=()=>finish(true);const onError=()=>finish(false);const timer=setTimeout(()=>finish(a.readyState>=2),14000);a.addEventListener('loadeddata',onReady);a.addEventListener('canplaythrough',onReady);a.addEventListener('error',onError);a.load();});if(a.readyState<2)throw new Error('audio not ready');assetAudioCache.set(src,a);return a;}catch(e){lastError=e;if(attempt<2)await wait(500*(attempt+1));}}throw new Error(`${src}: ${lastError?.message||'не удалось загрузить'}`);}
