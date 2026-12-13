@@ -2010,18 +2010,42 @@ function placeRandomSpecialItems(){
     }
     for(let i=candidates.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[candidates[i],candidates[j]]=[candidates[j],candidates[i]];}
     const chosen=[]; const distanceMaps=[];
-    // На уровне 3 дистанция между любыми двумя предметами — минимум 8 ходов по коридорам.
-    // Никаких запасных проходов с уменьшением дистанции: близкая расстановка запрещена.
-    const minSpecialItemDistance=currentLevelKey==='level3'?8:8;
-    for(const pos of candidates) {
-        if(distanceMaps.every(d=>pathDistance(d,pos.x,pos.y)>=minSpecialItemDistance)) {
-            chosen.push(pos);
-            distanceMaps.push(getPathDistanceMap(pos.x,pos.y,currentLevelKey==='level3'));
-            if(chosen.length===5) break;
+    if(currentLevelKey==='level3') {
+        // Для Гули: строго не менее 8 ходов по проходимому маршруту между предметами.
+        for(const pos of candidates) {
+            if(distanceMaps.every(d=>pathDistance(d,pos.x,pos.y)>=8)) {
+                chosen.push(pos);
+                distanceMaps.push(getPathDistanceMap(pos.x,pos.y,true));
+                if(chosen.length===5) break;
+            }
         }
-    }
-    if(chosen.length<5 && currentLevelKey==='level3') {
-        console.warn('Не удалось разместить 5 ключевых предметов с минимальной дистанцией 8 клеток; близкая расстановка запрещена.');
+        if(chosen.length<5) console.warn('Не удалось разместить 5 ключевых предметов с дистанцией 8 клеток; близкая расстановка запрещена.');
+    } else {
+        // Для остальных уровней сохраняем прежние ступени размещения без изменения баланса.
+        for(const pos of candidates) {
+            if(distanceMaps.every(d=>pathDistance(d,pos.x,pos.y)>=8)) {
+                chosen.push(pos); distanceMaps.push(getPathDistanceMap(pos.x,pos.y,false));
+                if(chosen.length===5) break;
+            }
+        }
+        if(chosen.length<5) {
+            for(const pos of candidates) {
+                if(chosen.some(v=>v.x===pos.x&&v.y===pos.y)) continue;
+                const maps=chosen.map(v=>getPathDistanceMap(v.x,v.y,false));
+                if(maps.every(d=>pathDistance(d,pos.x,pos.y)>=5)) {
+                    chosen.push(pos); if(chosen.length===5) break;
+                }
+            }
+        }
+        if(chosen.length<5) {
+            for(const pos of candidates) {
+                if(chosen.some(v=>v.x===pos.x&&v.y===pos.y)) continue;
+                const maps=chosen.map(v=>getPathDistanceMap(v.x,v.y,false));
+                if(maps.every(d=>pathDistance(d,pos.x,pos.y)>=3)) {
+                    chosen.push(pos); if(chosen.length===5) break;
+                }
+            }
+        }
     }
     chosen.forEach((pos,idx)=>{MAP[pos.y][pos.x]=7;specialItemPositions.push({...pos,idx});});
 }
