@@ -834,7 +834,7 @@ function findBossStep(targetX,targetY, flee=false) {
 function updateBoss(ts) {
     if(!boss||isPaused||bossDefeated) return;
     if(currentLevelKey==='level3'&&bossPhase===2&&ghoulBattleStartAt>0&&!ghoulBattleStarted&&ts>=ghoulBattleStartAt){ghoulBattleStarted=true;audio.startBoss();}
-    if(currentLevelKey==='level2'&&ts<bossSleepUntil) return;
+    if(currentLevelKey==='level2'&&collectedItems===0) return;
     const isGulya=currentLevelKey==='level3';
     if(currentLevelKey==='level2' && bossPhase===2){
         if(gulyaState==='stunned'){
@@ -1759,7 +1759,7 @@ function drawBoss(ts) {
         const tremble = (stunned || vodkaActive) ? Math.sin(ts/(stunned?38:37))*Math.max(2.2,TILE*.065) : (aggressive ? Math.sin(ts/48)*Math.max(1.2,TILE*.028) : 0);
         const recoil = vodkaActive ? Math.abs(Math.sin(ts/90))*TILE*.035 : 0;
         // The same subtle walk/breath motion is applied to both Alla and Gulya.
-        const bossSleeping=currentLevelKey==='level2' && ts<bossSleepUntil;
+        const bossSleeping=currentLevelKey==='level2' && collectedItems===0;
         const bossMoving=!bossSleeping && ts<(boss.walkUntil||0);
         const bossWalk=Math.sin(ts/105);
         const bossBreath=Math.sin(ts/620);
