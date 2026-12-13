@@ -320,6 +320,26 @@ button { -webkit-appearance: none; appearance: none; }
   white-space:nowrap; text-align:center; font-size:clamp(.88rem,3.2vw,1.05rem);
 }
 #pause-screen { gap:0; }
+#cheats-open-btn {
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  width:min(280px,78vw);min-width:0;height:42px;margin:0 auto 10px;
+  border:1px solid rgba(215,182,106,.65);border-radius:5px;
+  color:#e7d4a9;background:linear-gradient(180deg,#493044,#241725);
+  font:700 .88rem Georgia,'Times New Roman',serif;letter-spacing:.1em;
+}
+#cheat-panel {
+  width:min(280px,78vw);box-sizing:border-box;margin:0 auto 12px;padding:12px;
+  border:1px solid rgba(215,182,106,.42);border-radius:6px;
+  background:rgba(10,7,13,.78);
+}
+#cheat-panel-title { color:#e7d4a9;font:700 .76rem Georgia,'Times New Roman',serif;letter-spacing:.12em;margin-bottom:9px; }
+#godmode-toggle-btn {
+  width:100%;min-height:42px;padding:8px;border:1px solid rgba(215,182,106,.55);
+  border-radius:4px;color:#f1dfba;background:#3a2633;font-weight:700;letter-spacing:.06em;
+}
+#godmode-toggle-btn.active { color:#fff;background:linear-gradient(180deg,#246b48,#123c2a);border-color:#76d6a0; }
+#godmode-description { margin-top:8px;color:#cbbba9;font-size:.76rem;line-height:1.35; }
+
 #pause-screen::before { width:min(390px,calc(100vw - 30px)); height:min(440px,calc(100vh - 28px)); }
 #help-screen, #level-rules-screen { overflow-y:auto; overscroll-behavior:contain; }
 #help-screen::before, #level-rules-screen::before { width:min(500px,calc(100vw - 24px)); height:min(620px,calc(100vh - 20px)); }
@@ -395,7 +415,13 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="joystick-zone"><div id="joystick-base"><div id="joystick-stick"></div></div></div>
 <div id="death-flash"></div>
 <div id="loading-screen"><div id="loading-title">ЗАГРУЗКА</div><div id="loading-level-name">УРОВЕНЬ 1</div><div id="loading-bar-bg"><div id="loading-bar-fill"></div></div><div id="loading-percent">0%</div></div>
-<div id="pause-screen"><div id="pause-text">ПАУЗА</div><div id="pause-hint">Нажми «Продолжить» или ESC</div><button id="pause-resume-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> ПРОДОЛЖИТЬ</button><button id="pause-restart-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.5 10a8 8 0 0 1 13.7-3L20 12M4 17v-5h5m10.5 2a8 8 0 0 1-13.7 3L4 12"/></svg> ЗАНОВО</button><button id="pause-menu-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg> ГЛАВНОЕ МЕНЮ</button></div>
+<div id="pause-screen"><div id="pause-text">ПАУЗА</div><div id="pause-hint">Нажми «Продолжить» или ESC</div><button id="pause-resume-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> ПРОДОЛЖИТЬ</button><button id="pause-restart-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4.5 10a8 8 0 0 1 13.7-3L20 12M4 17v-5h5m10.5 2a8 8 0 0 1-13.7 3L4 12"/></svg> ЗАНОВО</button><button id="pause-menu-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7M5 10v10h14V10M9 20v-6h6v6"/></svg> ГЛАВНОЕ МЕНЮ</button>
+<button id="cheats-open-btn" type="button">ЧИТ-МЕНЮ ▾</button>
+<div id="cheat-panel" style="display:none">
+  <div id="cheat-panel-title">ТЕСТОВЫЕ ВОЗМОЖНОСТИ</div>
+  <button id="godmode-toggle-btn" type="button" aria-pressed="false">РЕЖИМ БОГА: ВЫКЛ</button>
+  <div id="godmode-description">Бессмертие: враги и боссы не смогут убить героя.</div>
+</div></div>
 <div id="help-screen"><div id="help-title">ПРАВИЛА</div><div id="help-level-name">УРОВЕНЬ 1</div><div id="help-text"></div><button id="help-close-btn">ПОНЯТНО</button></div>
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
@@ -511,6 +537,22 @@ document.getElementById('btn-mute-music').addEventListener('click', () => { SETT
 document.getElementById('btn-mute-sfx').addEventListener('click', () => { SETTINGS.sfxMuted = !SETTINGS.sfxMuted; saveSettings(); audio.applyMute(); });
 document.getElementById('btn-pause').addEventListener('click', () => { if(gameRunning) togglePause(); });
 document.getElementById('pause-resume-btn').addEventListener('click', () => { if(gameRunning && isPaused) togglePause(); });
+document.getElementById('cheats-open-btn').addEventListener('click', () => {
+    const panel=document.getElementById('cheat-panel');
+    const opening=panel.style.display==='none';
+    panel.style.display=opening?'block':'none';
+    document.getElementById('cheats-open-btn').textContent=opening?'ЧИТ-МЕНЮ ▴':'ЧИТ-МЕНЮ ▾';
+});
+document.getElementById('godmode-toggle-btn').addEventListener('click', () => {
+    godModeEnabled=!godModeEnabled;
+    const btn=document.getElementById('godmode-toggle-btn');
+    btn.textContent=godModeEnabled?'РЕЖИМ БОГА: ВКЛ':'РЕЖИМ БОГА: ВЫКЛ';
+    btn.classList.toggle('active',godModeEnabled);
+    btn.setAttribute('aria-pressed',String(godModeEnabled));
+    document.getElementById('godmode-description').textContent=godModeEnabled
+      ?'Бессмертие включено. Герой не погибнет от обычных врагов и боссов.'
+      :'Бессмертие выключено. Герой снова может погибнуть.';
+});
 document.getElementById('btn-help').addEventListener('click', () => { if(!gameRunning) return; if(!isPaused) togglePause(); const help = document.getElementById('help-screen'); document.getElementById('help-level-name').textContent = `УРОВЕНЬ ${currentLevelKey.replace('level','')}: ${currentLevel.name}`; document.getElementById('help-text').textContent = currentLevel.help || 'Правила не заданы'; help.style.display = 'flex'; });
 document.getElementById('help-close-btn').addEventListener('click', () => { document.getElementById('help-screen').style.display = 'none'; if(gameRunning && isPaused) togglePause(); });
 document.getElementById('how-to-play-btn').addEventListener('click', () => { renderLevelButtons(true); document.getElementById('level-select-title').textContent = 'ПРАВИЛА УРОВНЕЙ'; document.getElementById('level-select').style.display = 'flex'; });
@@ -583,7 +625,7 @@ const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 let TILE = IS_TOUCH ? 30 : 50; let DPR = Math.min(window.devicePixelRatio || 1, 2);
 const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
 let cameraX = 0, cameraY = 0; let COLS, ROWS; let HEAD_SIZE = Math.round(TILE * 1.5); let HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
-let score=0, gameRunning=false, dotsLeft=0; let playerMoveTime=0, huntMode=false, huntEndTime=0, vodkaSpeedBoostUntil=0, shakeTimer=0; let isPaused=false, enemiesEatenInHunt=0;
+let score=0, gameRunning=false, dotsLeft=0; let playerMoveTime=0, huntMode=false, huntEndTime=0, vodkaSpeedBoostUntil=0, shakeTimer=0; let isPaused=false, godModeEnabled=false, enemiesEatenInHunt=0;
 let MAP=[], levelStartTime=0, safeRect=null; let boss=null, bossPhase=1, collectedItems=0, allaAwake=false, bossDefeated=false, bossVictoryTimer=0; let lastFrameTime = 0; let dogGrowlActive = false;
 let arousalTimer = 0; const AROUSAL_DURATION = 60000; let bossSleepUntil = 0;
 let gulyaLives = 3, gulyaFightRound = 1, gulyaState = 'idle', gulyaStunUntil = 0, gulyaVodkaSpawnAt = 0, gulyaVodkaPos = null, gulyaVodkaPositions = [], gulyaVodkaRespawns = [], gulyaHuntEndTime = 0, gulyaSpeedBoostUntil = 0, powerVodkaRespawnAt = 0, powerVodkaRespawns = [], saveRoomIndex = -1, saveRoomEnteredAt = 0, saveRoomProtectionUntil = 0, saveRoomAvailableAt = 0, saveRoomProtectionConsumed = false; let saveRoomProtectionUntilByRoom = [0,0,0,0], saveRoomAvailableAtByRoom = [0,0,0,0], saveRoomConsumedByRoom = [false,false,false,false]; const SAVE_ROOM_DURATION = 5000, SAVE_ROOM_RECHARGE = 15000, VODKA_RESPAWN_DELAY = 10000, GULYA_HUNT_DURATION = 8000;
@@ -2069,7 +2111,7 @@ async function startLevel(key){document.getElementById('start-screen').style.dis
 function actuallyStartLevel(key) { loadLevel(key); document.getElementById('game-over').style.display='none'; document.getElementById('score').textContent = score; audio.startBg(); gameRunning=true; isPaused=false; huntMode=false; bossDefeated=false; enemiesEatenInHunt=0; document.getElementById('hunt-ui').style.display='none'; document.getElementById('arousal-ui').style.display='none'; document.getElementById('btn-pause').style.display='flex'; document.getElementById('btn-pause').innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>';  document.getElementById('btn-help').style.display='flex'; if(IS_TOUCH) document.getElementById('joystick-zone').style.display='block'; playerMoveTime = performance.now(); lastFrameTime = 0; enemies.forEach(e=>e.lastMoveTime=performance.now()); if(boss) boss.lastMoveTime=performance.now(); requestAnimationFrame(gameLoop); }
 function startGame(levelKey) { score=0; audio.init(); audioCtxState.init(); audioCtxState.unlock(); startLevel(levelKey||'level1'); }
 function winLevel() { updateObjectives(); gameRunning=false; isPaused=false; if(currentLevelKey==='level3') audio.stopAll(); audio.playWin(); saveScore(score); renderHighscores(); document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none'; const lk = Object.keys(LEVELS); const idx = lk.indexOf(currentLevelKey); if(idx>=0 && idx<lk.length-1) unlockLevel(lk[idx+1]); renderLevelButtons(false); document.getElementById('level-complete-msg').textContent = currentLevelKey==='level1' ? 'Ты накопил монеток на такси и наказал всех врагов, СТАРТУЕМ!' : '🎉 УРОВЕНЬ ПРОЙДЕН! 🎉'; document.getElementById('level-complete-msg').style.display='block'; document.getElementById('game-over-title').style.display='none'; document.getElementById('next-level-btn').style.display='block'; document.getElementById('restart-btn').style.display='block'; document.getElementById('final-score').textContent = score; document.getElementById('game-over').style.display='block'; }
-function gameOver() { gameRunning=false; isPaused=false; audio.stopAll(); audio.play('death'); document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none'; shakeTimer=20; const flash = document.getElementById('death-flash'); flash.style.display='block'; setTimeout(()=>{flash.style.display='none';},200); document.getElementById('level-complete-msg').style.display='none'; document.getElementById('game-over-title').style.display='block'; document.getElementById('next-level-btn').style.display='none'; document.getElementById('restart-btn').style.display='block'; document.getElementById('final-score').textContent = score; document.getElementById('game-over').style.display='block'; document.getElementById('pause-screen').style.display='none'; document.getElementById('hunt-ui').style.display='none'; document.getElementById('arousal-ui').style.display='none'; document.getElementById('boss-message').style.display='none'; document.getElementById('status-row').style.display='none'; document.getElementById('item-counter').style.display='none'; if(score>0){ saveScore(score); renderHighscores(); } }
+function gameOver() { if(godModeEnabled) return; gameRunning=false; isPaused=false; audio.stopAll(); audio.play('death'); document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none'; shakeTimer=20; const flash = document.getElementById('death-flash'); flash.style.display='block'; setTimeout(()=>{flash.style.display='none';},200); document.getElementById('level-complete-msg').style.display='none'; document.getElementById('game-over-title').style.display='block'; document.getElementById('next-level-btn').style.display='none'; document.getElementById('restart-btn').style.display='block'; document.getElementById('final-score').textContent = score; document.getElementById('game-over').style.display='block'; document.getElementById('pause-screen').style.display='none'; document.getElementById('hunt-ui').style.display='none'; document.getElementById('arousal-ui').style.display='none'; document.getElementById('boss-message').style.display='none'; document.getElementById('status-row').style.display='none'; document.getElementById('item-counter').style.display='none'; if(score>0){ saveScore(score); renderHighscores(); } }
 document.getElementById('next-level-btn').addEventListener('click', () => { const lk = Object.keys(LEVELS); const idx = lk.indexOf(currentLevelKey); startLevel(lk[(idx+1)%lk.length]); });
 document.getElementById('menu-btn').addEventListener('click', goToMainMenu);
 document.getElementById('pause-menu-btn').addEventListener('click', goToMainMenu);
