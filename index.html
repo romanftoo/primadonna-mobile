@@ -550,7 +550,9 @@ function drawShatterFragments(ts) {
 }
 function drawBossExplosion(ts) {
     if(!bossExplosionEffect) return;
-    const e=bossExplosionEffect,elapsed=ts-e.startedAt;
+    const e=bossExplosionEffect;
+    if(!e.img||!e.img.complete||!e.img.naturalWidth){spawnParticles(e.cx,e.cy,'#d10b2f',82);bossExplosionEffect=null;return;}
+    const elapsed=ts-e.startedAt;
     if(elapsed<410) {
         const t=Math.min(1,elapsed/410),pulse=1+Math.pow(t,2)*.72+Math.sin(t*Math.PI*5)*.045;
         ctx.save();ctx.translate(e.cx,e.cy);ctx.rotate(Math.sin(t*Math.PI*7)*.055);
