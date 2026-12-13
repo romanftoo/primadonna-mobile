@@ -524,7 +524,7 @@ const shatterFragments=[];
 let bossExplosionEffect=null;
 function spawnShatterFragments(img,cx,cy,size,isBoss,ts=performance.now()) {
     if(!img||!img.complete||!img.naturalWidth) { spawnParticles(cx,cy,'#d10b2f',isBoss?75:16); return; }
-    const cols=4,rows=isBoss?4:2,sw=img.naturalWidth/cols,sh=img.naturalHeight/rows;
+    const cols=isBoss?3:4,rows=3,sw=img.naturalWidth/cols,sh=img.naturalHeight/rows;
     const pieceW=size/cols,pieceH=size/rows;
     for(let row=0;row<rows;row++) for(let col=0;col<cols;col++) {
         const ox=(col+.5-cols/2)*pieceW,oy=(row+.5-rows/2)*pieceH;
@@ -553,14 +553,16 @@ function drawBossExplosion(ts) {
     const e=bossExplosionEffect;
     if(!e.img||!e.img.complete||!e.img.naturalWidth){spawnParticles(e.cx,e.cy,'#d10b2f',82);bossExplosionEffect=null;return;}
     const elapsed=ts-e.startedAt;
-    if(elapsed<410) {
-        const t=Math.min(1,elapsed/410),pulse=1+Math.pow(t,2)*.72+Math.sin(t*Math.PI*5)*.045;
-        ctx.save();ctx.translate(e.cx,e.cy);ctx.rotate(Math.sin(t*Math.PI*7)*.055);
-        ctx.scale(pulse,1+Math.pow(t,2)*.58);ctx.globalAlpha=1-t*.12;
-        ctx.shadowColor='#d10b2f';ctx.shadowBlur=18+46*t;
+    if(elapsed<560) {
+        // Босс заметно надувается, слегка дрожит, затем разлетается крупными кусками.
+        const t=Math.min(1,elapsed/560);
+        const pulse=1+Math.pow(t,2)*.92+Math.sin(t*Math.PI*6)*.055;
+        ctx.save();ctx.translate(e.cx,e.cy);ctx.rotate(Math.sin(t*Math.PI*8)*.065);
+        ctx.scale(pulse,1+Math.pow(t,2)*.72);ctx.globalAlpha=1-t*.10;
+        ctx.shadowColor='#d10b2f';ctx.shadowBlur=14+38*t;
         ctx.drawImage(e.img,-e.size/2,-e.size/2,e.size,e.size);ctx.restore();
     } else {
-        spawnShatterFragments(e.img,e.cx,e.cy,e.size,true,e.startedAt+410);
+        spawnShatterFragments(e.img,e.cx,e.cy,e.size,true,e.startedAt+560);
         bossExplosionEffect=null;
     }
 }
@@ -886,57 +888,90 @@ function findBossStep(targetX,targetY, flee=false) {
     return best;
 }
 function findGulyaFleeStep(round) {
-    if(isInSaveRoom(boss.x,boss.y)) return findBossStep(player.x,player.y,true);
+    // Гуля должна корректно выходить из укрытия; правила входа/защиты не меняем.
+    if(isInSaveRoom(boss.x,boss.y)) {
+        gulyaFleeTarget=null;
+        return findBossStep(player.x,player.y,true);
+    }
     const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
     const valid=dirs.filter(d=>canMove(boss.x+d.x,boss.y+d.y)&&!isInSaveRoom(boss.x+d.x,boss.y+d.y));
     if(!valid.length) return findBossStep(player.x,player.y,true);
+
+    const now=performance.now();
     const playerDistances=getPathDistanceMap(player.x,player.y,true);
-    const distanceFromPlayer=(x,y)=>pathDistance(playerDistances,x,y);
-    if(round===2) {
-        const now=performance.now();
+    const distanceFromPlayer=(x,y)=>{
+        const d=pathDistance(playerDistances,x,y);
+        return Number.isFinite(d)?d:Math.abs(x-player.x)+Math.abs(y-player.y);
+    };
+    const rememberCell=()=>{
+        const key=boss.x+","+boss.y;
+        if(gulyaRecentCells[gulyaRecentCells.length-1]!==key) gulyaRecentCells.push(key);
+        if(gulyaRecentCells.length>11) gulyaRecentCells.shift();
+    };
+    const chooseWaypoint=(refreshMs,minRoute,minAway,roundThree)=>{
         const reached=gulyaFleeTarget&&boss.x===gulyaFleeTarget.x&&boss.y===gulyaFleeTarget.y;
-        if(!gulyaFleeTarget||reached||now-gulyaFleeTargetAt>2400) {
+        if(!gulyaFleeTarget||reached||now-gulyaFleeTargetAt>refreshMs) {
             const fromBoss=getPathDistanceMap(boss.x,boss.y,true),candidates=[];
             for(let y=1;y<ROWS-1;y++) for(let x=1;x<COLS-1;x++) {
+                if(!canMove(x,y)||isInSaveRoom(x,y)) continue;
                 const route=pathDistance(fromBoss,x,y),away=distanceFromPlayer(x,y);
-                if(!Number.isFinite(route)||route<7||!Number.isFinite(away)||away<8||isInSaveRoom(x,y)) continue;
-                const vx=boss.x-player.x,vy=boss.y-player.y,dot=(x-player.x)*vx+(y-player.y)*vy;
-                candidates.push({x,y,score:away*2.1+dot*.025-route*.12+Math.random()*5});
+                if(!Number.isFinite(route)||route<minRoute||!Number.isFinite(away)||away<minAway) continue;
+                const key=x+","+y,recentIndex=gulyaRecentCells.lastIndexOf(key);
+                const exits=dirs.filter(v=>canMove(x+v.x,y+v.y)&&!isInSaveRoom(x+v.x,y+v.y)).length;
+                const vx=boss.x-player.x,vy=boss.y-player.y;
+                const dot=(x-player.x)*vx+(y-player.y)*vy;
+                let score=away*2.0+dot*.025-route*.10+Math.random()*5;
+                if(roundThree) {
+                    score=away*1.55+exits*2.0+route*.12+dot*.018+Math.random()*9;
+                    if(recentIndex>=0) score-=18+(gulyaRecentCells.length-recentIndex)*2;
+                }
+                candidates.push({x,y,score});
             }
             candidates.sort((a,b)=>b.score-a.score);
-            const pool=candidates.slice(0,Math.min(14,candidates.length));
+            const pool=candidates.slice(0,Math.min(roundThree?20:14,candidates.length));
             gulyaFleeTarget=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
             gulyaFleeTargetAt=now;
         }
-        if(gulyaFleeTarget) {
-            const toTarget=getPathDistanceMap(gulyaFleeTarget.x,gulyaFleeTarget.y,true);
-            let best=null,bestDistance=Infinity;
-            for(const d of valid) {
-                const nextDistance=pathDistance(toTarget,boss.x+d.x,boss.y+d.y);
-                if(nextDistance<bestDistance){bestDistance=nextDistance;best=d;}
-            }
-            if(best&&Number.isFinite(bestDistance)) return best;
-        }
-    }
-    let best=valid[0],bestScore=-Infinity;
-    if(round>=3) {
-        const key=boss.x+","+boss.y;
-        if(gulyaRecentCells[gulyaRecentCells.length-1]!==key) gulyaRecentCells.push(key);
-        if(gulyaRecentCells.length>9) gulyaRecentCells.shift();
-    }
-    for(const d of valid) {
-        const nx=boss.x+d.x,ny=boss.y+d.y,path=distanceFromPlayer(nx,ny);
-        const distance=Number.isFinite(path)?path:Math.abs(nx-player.x)+Math.abs(ny-player.y);
-        const changed=!(d.x===boss.dir.x&&d.y===boss.dir.y);
-        let value=distance+(changed?0.25:0);
-        if(round>=3) {
-            const nextKey=nx+","+ny,recentIndex=gulyaRecentCells.lastIndexOf(nextKey);
+        if(!gulyaFleeTarget) return null;
+        const toTarget=getPathDistanceMap(gulyaFleeTarget.x,gulyaFleeTarget.y,true);
+        let best=null,bestScore=-Infinity;
+        for(const d of valid) {
+            const nx=boss.x+d.x,ny=boss.y+d.y;
+            const route=pathDistance(toTarget,nx,ny);
+            if(!Number.isFinite(route)) continue;
+            const key=nx+","+ny,recentIndex=gulyaRecentCells.lastIndexOf(key);
             const exits=dirs.filter(v=>canMove(nx+v.x,ny+v.y)&&!isInSaveRoom(nx+v.x,ny+v.y)).length;
-            value=distance*2.15+exits*1.25+Math.random()*3.8+(changed?1.15:0);
-            if(recentIndex>=0) value-=13+(gulyaRecentCells.length-recentIndex)*1.8;
-            if(d.x===-boss.dir.x&&d.y===-boss.dir.y) value-=1.5;
+            const changed=!(d.x===boss.dir.x&&d.y===boss.dir.y);
+            let score=-route*10+(changed?0.25:0)+Math.random()*.15;
+            if(roundThree) {
+                score=-route*10+exits*1.15+(changed?1.8:0)+Math.random()*2.2;
+                if(recentIndex>=0) score-=10+(gulyaRecentCells.length-recentIndex)*1.5;
+                if(d.x===-boss.dir.x&&d.y===-boss.dir.y) score-=2.5;
+            }
+            if(score>bestScore){bestScore=score;best=d;}
         }
-        if(value>bestScore){bestScore=value;best=d;}
+        return best;
+    };
+
+    if(round===2) {
+        const waypointStep=chooseWaypoint(2200,7,8,false);
+        if(waypointStep) return waypointStep;
+    }
+
+    if(round>=3) {
+        rememberCell();
+        const waypointStep=chooseWaypoint(1150,5,8,true);
+        if(waypointStep) return waypointStep;
+    }
+
+    // Первый раунд — понятное прямолинейное бегство от игрока.
+    let best=valid[0],bestScore=-Infinity;
+    for(const d of valid) {
+        const nx=boss.x+d.x,ny=boss.y+d.y;
+        const distance=distanceFromPlayer(nx,ny);
+        const changed=!(d.x===boss.dir.x&&d.y===boss.dir.y);
+        const score=distance+(changed?-.12:0)+Math.random()*.08;
+        if(score>bestScore){bestScore=score;best=d;}
     }
     return best;
 }
@@ -1959,6 +1994,8 @@ function placeRandomSpecialItems(){
     for(let y=1;y<ROWS-1;y++) for(let x=1;x<COLS-1;x++){
         if(![0,2,3].includes(MAP[y][x])) continue;
         if(isInSaveRoom(x,y)) continue;
+        // Центральная танцплощадка уровня 3 — ровно 11x11 клеток (15..25 по обеим осям).
+        if(currentLevelKey==='level3' && x>=15 && x<=25 && y>=15 && y<=25) continue;
         if(currentLevelKey==='level2' && isInLevel2StartZone(x,y)) continue;
         if(pathDistance(playerDist,x,y)<5) continue;
         if(bossDist&&pathDistance(bossDist,x,y)<5) continue;
@@ -1993,7 +2030,7 @@ function placeRandomSpecialItems(){
     }
     chosen.forEach((pos,idx)=>{MAP[pos.y][pos.x]=7;specialItemPositions.push({...pos,idx});});
 }
-function loadLevel(key) { currentLevelKey = key; currentLevel = LEVELS[key]; if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; } document.getElementById('help-screen').style.display='none'; document.getElementById('level-rules-screen').style.display='none'; COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length; HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2; resizeCanvas(); document.getElementById('level-name').textContent = `УР.${key.replace('level','')}: ${currentLevel.name}`; MAP = JSON.parse(JSON.stringify(currentLevel.map));
+function loadLevel(key) { shatterFragments.length=0; bossExplosionEffect=null; currentLevelKey = key; currentLevel = LEVELS[key]; if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; } document.getElementById('help-screen').style.display='none'; document.getElementById('level-rules-screen').style.display='none'; COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length; HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2; resizeCanvas(); document.getElementById('level-name').textContent = `УР.${key.replace('level','')}: ${currentLevel.name}`; MAP = JSON.parse(JSON.stringify(currentLevel.map));
     if(currentLevelKey==='level3'){
         // Keep exactly about 60% of the original coin dots, shuffled across the whole maze on each run.
         const originalDotCount=MAP.reduce((n,row)=>n+row.filter(c=>c===0).length,0);
