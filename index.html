@@ -662,6 +662,12 @@ function stunGulya(ts) {
 }
 function eatEnemy(en, ts) { en.respawnTimer = ts + currentLevel.respawnTime; score += 200 * Math.pow(2, enemiesEatenInHunt); enemiesEatenInHunt++; document.getElementById('score').textContent = score; updateObjectives(); checkLevel1Victory(); if (en.img && en.img.src.includes('enemy2_1') && audio.sfx.dogWhine) { audio.sfx.dogWhine.currentTime = 0; audio.sfx.dogWhine.play().catch(()=>{}); } else { playRandomBossHit(); } spawnParticles(en.visualX+TILE/2,en.visualY+TILE/2,'#d10b2f',34); shakeTimer=Math.max(shakeTimer,5); }
 function eatBoss(ts) { if(bossDefeated) return; bossDefeated = true; updateObjectives(); score += currentLevel.boss.eatScore; document.getElementById('score').textContent = score; bossVictoryTimer = ts + 3500; gameRunning = false; document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none'; audio.stopAll(); if(currentLevel.boss.eatSound) audio.playFile(currentLevel.boss.eatSound); spawnParticles(boss.visualX+TILE/2,boss.visualY+TILE/2,'#d10b2f',100); shakeTimer=Math.max(shakeTimer,14); setTimeout(()=>{ winLevel(); }, 3500); requestAnimationFrame(gameLoop); }
+function isBossBlockingPlayerCell(x,y) {
+    if(!boss || bossDefeated) return false;
+    if(currentLevelKey==='level2' && !allaAwake) return boss.x===x && boss.y===y;
+    if(currentLevelKey==='level3' && collectedItems===0 && gulyaState==='wander') return boss.x===x && boss.y===y;
+    return false;
+}
 function updatePlayer(ts) {
     if (isPaused || bossDefeated) return;
     const baseDelay = 110;
@@ -676,7 +682,7 @@ function updatePlayer(ts) {
     nx = player.x + player.dir.x;
     ny = player.y + player.dir.y;
 
-    if (canMove(nx, ny)) {
+    if (canMove(nx, ny) && !isBossBlockingPlayerCell(nx, ny)) {
         player.x = nx;
         player.y = ny;
         updateSaveRoomState(ts);
@@ -904,7 +910,7 @@ function updateBoss(ts) {
         let step=null;
         if(wandering && !isInSaveRoom(boss.x,boss.y)) {
             const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
-            const valid=dirs.filter(d=>canMove(boss.x+d.x,boss.y+d.y)&&!isInSaveRoom(boss.x+d.x,boss.y+d.y));
+            const valid=dirs.filter(d=>canMove(boss.x+d.x,boss.y+d.y)&&!isInSaveRoom(boss.x+d.x,boss.y+d.y)&&!(boss.x+d.x===player.x&&boss.y+d.y===player.y));
             if(valid.length) step=valid[Math.floor(Math.random()*valid.length)];
         } else step=findBossStep(player.x,player.y,fleeing);
         if(step) { boss.dir=step; boss.x+=step.x; boss.y+=step.y; boss.walkUntil=ts+moveDelay; }
