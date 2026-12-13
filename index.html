@@ -520,6 +520,48 @@ document.getElementById('records-open').addEventListener('click',()=>{renderHigh
 document.getElementById('records-close').addEventListener('click',()=>{document.getElementById('records-screen').style.display='none';});
 document.getElementById('rules-ok-btn').addEventListener('click', () => { document.getElementById('level-rules-screen').style.display = 'none'; document.getElementById('level-select').style.display = 'flex'; });
 const particles = [];
+const shatterFragments=[];
+let bossExplosionEffect=null;
+function spawnShatterFragments(img,cx,cy,size,isBoss,ts=performance.now()) {
+    if(!img||!img.complete||!img.naturalWidth) { spawnParticles(cx,cy,'#d10b2f',isBoss?75:16); return; }
+    const cols=4,rows=isBoss?4:2,sw=img.naturalWidth/cols,sh=img.naturalHeight/rows;
+    const pieceW=size/cols,pieceH=size/rows;
+    for(let row=0;row<rows;row++) for(let col=0;col<cols;col++) {
+        const ox=(col+.5-cols/2)*pieceW,oy=(row+.5-rows/2)*pieceH;
+        const angle=Math.atan2(oy,ox)+(Math.random()-.5)*.55;
+        const speed=(isBoss?190:155)+Math.random()*(isBoss?250:210);
+        shatterFragments.push({img,sx:col*sw,sy:row*sh,sw,sh,w:pieceW,h:pieceH,x:cx+ox,y:cy+oy,
+            vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed-(isBoss?100:75),gravity:isBoss?560:470,
+            rotation:Math.random()*Math.PI*2,spin:(Math.random()-.5)*(isBoss?10:13),
+            startedAt:ts,duration:isBoss?1050:760});
+    }
+    spawnParticles(cx,cy,'#d10b2f',isBoss?82:18);
+}
+function drawShatterFragments(ts) {
+    for(let i=shatterFragments.length-1;i>=0;i--) {
+        const p=shatterFragments[i],elapsed=ts-p.startedAt;
+        if(elapsed>=p.duration){shatterFragments.splice(i,1);continue;}
+        const t=Math.max(0,elapsed/1000),fade=1-elapsed/p.duration;
+        const x=p.x+p.vx*t,y=p.y+p.vy*t+.5*p.gravity*t*t;
+        ctx.save();ctx.globalAlpha=fade;ctx.translate(x,y);ctx.rotate(p.rotation+p.spin*t);
+        ctx.drawImage(p.img,p.sx,p.sy,p.sw,p.sh,-p.w/2,-p.h/2,p.w,p.h);
+        ctx.restore();
+    }
+}
+function drawBossExplosion(ts) {
+    if(!bossExplosionEffect) return;
+    const e=bossExplosionEffect,elapsed=ts-e.startedAt;
+    if(elapsed<410) {
+        const t=Math.min(1,elapsed/410),pulse=1+Math.pow(t,2)*.72+Math.sin(t*Math.PI*5)*.045;
+        ctx.save();ctx.translate(e.cx,e.cy);ctx.rotate(Math.sin(t*Math.PI*7)*.055);
+        ctx.scale(pulse,1+Math.pow(t,2)*.58);ctx.globalAlpha=1-t*.12;
+        ctx.shadowColor='#d10b2f';ctx.shadowBlur=18+46*t;
+        ctx.drawImage(e.img,-e.size/2,-e.size/2,e.size,e.size);ctx.restore();
+    } else {
+        spawnShatterFragments(e.img,e.cx,e.cy,e.size,true,e.startedAt+410);
+        bossExplosionEffect=null;
+    }
+}
 class Particle { constructor(x,y,color) { this.x=x; this.y=y; const a=Math.random()*Math.PI*2, speed=2.2+Math.random()*6.2; this.vx=Math.cos(a)*speed; this.vy=Math.sin(a)*speed-1.1; this.life=1; this.decay=.018+Math.random()*.025; this.color=color || '#d10b2f'; this.size=1.8+Math.random()*4.6; this.streak=Math.random()<.42; } update(){this.x+=this.vx;this.y+=this.vy;this.vx*=.985;this.vy=this.vy*.985+.055;this.life-=this.decay;this.size*=.987;} draw(ctx){ctx.save();ctx.globalAlpha=Math.max(0,this.life);ctx.fillStyle=this.color;ctx.shadowColor='rgba(90,0,12,.55)';ctx.shadowBlur=2;ctx.beginPath();if(this.streak){ctx.ellipse(this.x,this.y,this.size*.62,this.size*1.55,Math.atan2(this.vy,this.vx),0,Math.PI*2);}else ctx.arc(this.x,this.y,this.size,0,Math.PI*2);ctx.fill();ctx.restore();} }
 function spawnParticles(x,y,color,count=12){const n=Math.min(110,Math.max(0,count));for(let i=0;i<n;i++)particles.push(new Particle(x,y,color||'#d10b2f'));}
 function spawnCoinEffect(x,y){if(!IS_TOUCH){spawnParticles(x,y,'#ffd700',4);return;}const count=7;for(let i=0;i<count;i++){const angle=(Math.PI*2*i/count)-Math.PI/2;const p=new Particle(x+Math.cos(angle)*TILE*.34,y+Math.sin(angle)*TILE*.34,'#ffd34d');const speed=1.35+Math.random()*.55;p.vx=Math.cos(angle)*speed;p.vy=Math.sin(angle)*speed-.12;p.life=1;p.decay=.052+Math.random()*.012;p.size=2.5+Math.random()*.8;p.streak=false;particles.push(p);}}
@@ -652,7 +694,7 @@ function stunGulya(ts) {
     playRandomBossHit();
     gulyaLives=Math.max(0,gulyaLives-1);
     if(gulyaLives<=0){ eatBoss(ts); return; }
-    gulyaFightRound=Math.min(3,4-gulyaLives);
+    gulyaFightRound=Math.min(3,4-gulyaLives); gulyaFleeTarget=null; gulyaFleeTargetAt=0; gulyaRecentCells=[];
     gulyaState='stunned'; gulyaStunStartedAt=ts; gulyaStunUntil=ts+3000; if(currentLevelKey==='level3'){gulyaHuntEndTime=0;gulyaSpeedBoostUntil=0;} else {huntMode=false;huntEndTime=0;} document.getElementById('hunt-ui').style.display='none';
     boss.lastMoveTime=ts; boss.dir={x:0,y:0};
     spawnParticles(boss.visualX+TILE/2,boss.visualY+TILE/2,'#d10b2f',22);
@@ -661,8 +703,8 @@ function stunGulya(ts) {
     document.getElementById('boss-message').textContent=`${currentLevel.boss.name} ОГЛУШЕНА!`;
     document.getElementById('boss-message').style.display='block'; requestAnimationFrame(positionBossMessage);
 }
-function eatEnemy(en, ts) { en.respawnTimer = ts + currentLevel.respawnTime; score += 200 * Math.pow(2, enemiesEatenInHunt); enemiesEatenInHunt++; document.getElementById('score').textContent = score; updateObjectives(); checkLevel1Victory(); if (en.img && en.img.src.includes('enemy2_1') && audio.sfx.dogWhine) { audio.sfx.dogWhine.currentTime = 0; audio.sfx.dogWhine.play().catch(()=>{}); } else { playRandomBossHit(); } spawnParticles(en.visualX+TILE/2,en.visualY+TILE/2,'#d10b2f',34); shakeTimer=Math.max(shakeTimer,5); }
-function eatBoss(ts) { if(bossDefeated) return; bossDefeated = true; updateObjectives(); score += currentLevel.boss.eatScore; document.getElementById('score').textContent = score; bossVictoryTimer = ts + 3500; gameRunning = false; document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none'; audio.stopAll(); if(currentLevel.boss.eatSound) audio.playFile(currentLevel.boss.eatSound); spawnParticles(boss.visualX+TILE/2,boss.visualY+TILE/2,'#d10b2f',100); shakeTimer=Math.max(shakeTimer,14); setTimeout(()=>{ winLevel(); }, 3500); requestAnimationFrame(gameLoop); }
+function eatEnemy(en, ts) { spawnShatterFragments(en.img,en.visualX+TILE/2,en.visualY+TILE/2,HEAD_SIZE,false,ts); en.respawnTimer = ts + currentLevel.respawnTime; score += 200 * Math.pow(2, enemiesEatenInHunt); enemiesEatenInHunt++; document.getElementById('score').textContent = score; updateObjectives(); checkLevel1Victory(); if (en.img && en.img.src.includes('enemy2_1') && audio.sfx.dogWhine) { audio.sfx.dogWhine.currentTime = 0; audio.sfx.dogWhine.play().catch(()=>{}); } else { playRandomBossHit(); } shakeTimer=Math.max(shakeTimer,5); }
+function eatBoss(ts) { if(bossDefeated) return; const bossImg=(boss.imgVulnerableImg&&boss.imgVulnerableImg.complete&&boss.imgVulnerableImg.naturalWidth)?boss.imgVulnerableImg:boss.img; bossExplosionEffect={img:bossImg,cx:boss.visualX+TILE/2,cy:boss.visualY+TILE/2,size:currentLevel.boss.name==='ГУЛЯ'?HEAD_SIZE*2.5:HEAD_SIZE*1.36,startedAt:ts}; bossDefeated = true; updateObjectives(); score += currentLevel.boss.eatScore; document.getElementById('score').textContent = score; bossVictoryTimer = ts + 3500; gameRunning = false; document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none'; audio.stopAll(); if(currentLevel.boss.eatSound) audio.playFile(currentLevel.boss.eatSound); shakeTimer=Math.max(shakeTimer,14); setTimeout(()=>{ winLevel(); }, 3500); requestAnimationFrame(gameLoop); }
 function isBossBlockingPlayerCell(x,y) {
     if(!boss || bossDefeated) return false;
     if(currentLevelKey==='level2' && !allaAwake) return boss.x===x && boss.y===y;
@@ -842,22 +884,56 @@ function findBossStep(targetX,targetY, flee=false) {
     return best;
 }
 function findGulyaFleeStep(round) {
-    // In a save room, keep the existing safe-room exit logic intact.
     if(isInSaveRoom(boss.x,boss.y)) return findBossStep(player.x,player.y,true);
     const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
     const valid=dirs.filter(d=>canMove(boss.x+d.x,boss.y+d.y)&&!isInSaveRoom(boss.x+d.x,boss.y+d.y));
     if(!valid.length) return findBossStep(player.x,player.y,true);
-    const distances=getPathDistanceMap(player.x,player.y,true);
+    const playerDistances=getPathDistanceMap(player.x,player.y,true);
+    const distanceFromPlayer=(x,y)=>pathDistance(playerDistances,x,y);
+    if(round===2) {
+        const now=performance.now();
+        const reached=gulyaFleeTarget&&boss.x===gulyaFleeTarget.x&&boss.y===gulyaFleeTarget.y;
+        if(!gulyaFleeTarget||reached||now-gulyaFleeTargetAt>2400) {
+            const fromBoss=getPathDistanceMap(boss.x,boss.y,true),candidates=[];
+            for(let y=1;y<ROWS-1;y++) for(let x=1;x<COLS-1;x++) {
+                const route=pathDistance(fromBoss,x,y),away=distanceFromPlayer(x,y);
+                if(!Number.isFinite(route)||route<7||!Number.isFinite(away)||away<8||isInSaveRoom(x,y)) continue;
+                const vx=boss.x-player.x,vy=boss.y-player.y,dot=(x-player.x)*vx+(y-player.y)*vy;
+                candidates.push({x,y,score:away*2.1+dot*.025-route*.12+Math.random()*5});
+            }
+            candidates.sort((a,b)=>b.score-a.score);
+            const pool=candidates.slice(0,Math.min(14,candidates.length));
+            gulyaFleeTarget=pool.length?pool[Math.floor(Math.random()*pool.length)]:null;
+            gulyaFleeTargetAt=now;
+        }
+        if(gulyaFleeTarget) {
+            const toTarget=getPathDistanceMap(gulyaFleeTarget.x,gulyaFleeTarget.y,true);
+            let best=null,bestDistance=Infinity;
+            for(const d of valid) {
+                const nextDistance=pathDistance(toTarget,boss.x+d.x,boss.y+d.y);
+                if(nextDistance<bestDistance){bestDistance=nextDistance;best=d;}
+            }
+            if(best&&Number.isFinite(bestDistance)) return best;
+        }
+    }
     let best=valid[0],bestScore=-Infinity;
-    for(const d of valid){
-        const nx=boss.x+d.x,ny=boss.y+d.y;
-        const path=pathDistance(distances,nx,ny);
+    if(round>=3) {
+        const key=boss.x+","+boss.y;
+        if(gulyaRecentCells[gulyaRecentCells.length-1]!==key) gulyaRecentCells.push(key);
+        if(gulyaRecentCells.length>9) gulyaRecentCells.shift();
+    }
+    for(const d of valid) {
+        const nx=boss.x+d.x,ny=boss.y+d.y,path=distanceFromPlayer(nx,ny);
         const distance=Number.isFinite(path)?path:Math.abs(nx-player.x)+Math.abs(ny-player.y);
-        const changedDirection=!(d.x===boss.dir.x&&d.y===boss.dir.y);
-        let value=distance;
-        if(round>=2) value+=changedDirection?1.35:0;
-        if(round>=3) value=distance*1.25+(changedDirection?1.6:0)+Math.random()*1.25;
-        else if(round===2) value+=Math.random()*0.65;
+        const changed=!(d.x===boss.dir.x&&d.y===boss.dir.y);
+        let value=distance+(changed?0.25:0);
+        if(round>=3) {
+            const nextKey=nx+","+ny,recentIndex=gulyaRecentCells.lastIndexOf(nextKey);
+            const exits=dirs.filter(v=>canMove(nx+v.x,ny+v.y)&&!isInSaveRoom(nx+v.x,ny+v.y)).length;
+            value=distance*2.15+exits*1.25+Math.random()*3.8+(changed?1.15:0);
+            if(recentIndex>=0) value-=13+(gulyaRecentCells.length-recentIndex)*1.8;
+            if(d.x===-boss.dir.x&&d.y===-boss.dir.y) value-=1.5;
+        }
         if(value>bestScore){bestScore=value;best=d;}
     }
     return best;
@@ -926,7 +1002,7 @@ function updateBoss(ts) {
         const protectedInRoom=isPlayerProtectedInSaveRoom(ts);
         const fleeing=gulyaState==='flee' || protectedInRoom;
         const wandering=gulyaState==='wander';
-        const fleeDelay=gulyaFightRound>=3?170:(gulyaFightRound===2?190:205);
+        const fleeDelay=gulyaFightRound>=3?145:(gulyaFightRound===2?175:210);
         const baseMoveDelay=wandering?330:(fleeing?fleeDelay:(gulyaState==='chase'?Math.round(300/(1+0.1*collectedItems)):165));
         const moveDelay=mobileAdjustedDelay(wandering?baseMoveDelay:Math.max(1,Math.round(baseMoveDelay/1.2)),0.85); // мобильный баланс применяется ко всем состояниям Гули
         if(ts-boss.lastMoveTime<moveDelay) return;
@@ -1759,7 +1835,8 @@ function drawEnemies() {
     });
 }
 function drawBoss(ts) {
-    if (!boss || bossDefeated) return;
+    if (!boss) return;
+    if(bossDefeated){drawBossExplosion(ts);return;}
     let currentImg = null;
     const isAnimated = bossFrames.length > 0;
     const isStatic = !isAnimated && boss.img;
@@ -1827,7 +1904,7 @@ function drawBoss(ts) {
 }
 function drawParticles() { for(let i=particles.length-1;i>=0;i--){ particles[i].update(); particles[i].draw(ctx); if(particles[i].life<=0) particles.splice(i,1); } }
 function drawBossVictoryAnimation(ts) { if(!bossDefeated) return; ctx.save(); ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(0,0,canvas.width,canvas.height); const elapsed = 3500-(bossVictoryTimer-ts); const scale = Math.min(1, elapsed/500); const alpha = Math.min(1, elapsed/400); ctx.globalAlpha = alpha; ctx.translate(canvas.width/2, canvas.height/2); ctx.scale(scale,scale); ctx.font='bold 32px "Arial Black", Arial, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.shadowColor='#ffd700'; ctx.shadowBlur=40; ctx.fillStyle='#ffd700'; ctx.fillText(`${currentLevel.boss.name.toUpperCase()} ПОВЕРЖЕНА!`,0,0); ctx.restore(); if(Math.random()<0.5) spawnParticles(canvas.width/2+(Math.random()-0.5)*300,canvas.height/2+(Math.random()-0.5)*100,'#d10b2f',2); }
-function gameLoop(ts) { if(!gameRunning && !bossDefeated) return; if(ts - lastFrameTime < 16.6) { requestAnimationFrame(gameLoop); return; } lastFrameTime = ts; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if(gameRunning){ updateSaveRoomState(ts); updatePowerVodka(ts); updatePlayer(ts); updateEnemies(ts); updateBoss(ts); } positionBossMessage(); let tx=0,ty=0; if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; } const halfW = window.innerWidth / 2, halfH = window.innerHeight / 2; let targetX = player.visualX + TILE/2 - halfW, targetY = player.visualY + TILE/2 - halfH; cameraX = lerp(cameraX, targetX, 0.15); cameraY = lerp(cameraY, targetY, 0.15); ctx.save(); const renderCameraX = Math.round(cameraX * DPR) / DPR; const renderCameraY = Math.round(cameraY * DPR) / DPR; ctx.translate(-renderCameraX + tx, -renderCameraY + ty); ctx.clearRect(cameraX-20, cameraY-20, window.innerWidth+40, window.innerHeight+40); drawClubOuterBackdrop(ts); drawMap(ts); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(ts); drawPlayer(); if(currentLevelKey==='level3') drawSaveRoomSigns(ts); drawParticles(); ctx.restore(); if(bossDefeated) drawBossVictoryAnimation(ts); if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop); }
+function gameLoop(ts) { if(!gameRunning && !bossDefeated) return; if(ts - lastFrameTime < 16.6) { requestAnimationFrame(gameLoop); return; } lastFrameTime = ts; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); if(gameRunning){ updateSaveRoomState(ts); updatePowerVodka(ts); updatePlayer(ts); updateEnemies(ts); updateBoss(ts); } positionBossMessage(); let tx=0,ty=0; if(shakeTimer>0){ tx=(Math.random()-0.5)*12; ty=(Math.random()-0.5)*12; shakeTimer--; } const halfW = window.innerWidth / 2, halfH = window.innerHeight / 2; let targetX = player.visualX + TILE/2 - halfW, targetY = player.visualY + TILE/2 - halfH; cameraX = lerp(cameraX, targetX, 0.15); cameraY = lerp(cameraY, targetY, 0.15); ctx.save(); const renderCameraX = Math.round(cameraX * DPR) / DPR; const renderCameraY = Math.round(cameraY * DPR) / DPR; ctx.translate(-renderCameraX + tx, -renderCameraY + ty); ctx.clearRect(cameraX-20, cameraY-20, window.innerWidth+40, window.innerHeight+40); drawClubOuterBackdrop(ts); drawMap(ts); drawVodka(); drawSpecialItems(); drawEnemies(); drawBoss(ts); drawShatterFragments(ts); drawPlayer(); if(currentLevelKey==='level3') drawSaveRoomSigns(ts); drawParticles(); ctx.restore(); if(bossDefeated) drawBossVictoryAnimation(ts); if(gameRunning || bossDefeated) requestAnimationFrame(gameLoop); }
 function wait(ms){return new Promise(resolve=>setTimeout(resolve,ms));}
 async function loadImage(src){if(assetImageCache.has(src)){const cached=assetImageCache.get(src);if(cached.complete&&cached.naturalWidth>0)return cached;}let lastError;for(let attempt=0;attempt<3;attempt++){try{const img=new Image();img.decoding='async';await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('timeout')),12000);img.onload=()=>{clearTimeout(timer);if(img.naturalWidth>0)resolve();else reject(new Error('empty image'));};img.onerror=()=>{clearTimeout(timer);reject(new Error('image error'));};img.src=src;});if(img.decode)await img.decode().catch(()=>{});assetImageCache.set(src,img);return img;}catch(e){lastError=e;if(attempt<2)await wait(450*(attempt+1));}}throw new Error(`${src}: ${lastError?.message||'не удалось загрузить'}`);}
 async function loadAudio(src){if(assetAudioCache.has(src)){const cached=assetAudioCache.get(src);if(cached.readyState>=2)return cached;}let lastError;for(let attempt=0;attempt<3;attempt++){try{const a=new Audio();a.preload='auto';a.src=src;await new Promise((resolve,reject)=>{let done=false;const finish=(ok)=>{if(done)return;done=true;clearTimeout(timer);a.removeEventListener('loadeddata',onReady);a.removeEventListener('canplaythrough',onReady);a.removeEventListener('error',onError);ok?resolve():reject(new Error('audio error'));};const onReady=()=>finish(true);const onError=()=>finish(false);const timer=setTimeout(()=>finish(a.readyState>=2),14000);a.addEventListener('loadeddata',onReady);a.addEventListener('canplaythrough',onReady);a.addEventListener('error',onError);a.load();});if(a.readyState<2)throw new Error('audio not ready');assetAudioCache.set(src,a);return a;}catch(e){lastError=e;if(attempt<2)await wait(500*(attempt+1));}}throw new Error(`${src}: ${lastError?.message||'не удалось загрузить'}`);}
@@ -1927,7 +2004,7 @@ function loadLevel(key) { currentLevelKey = key; currentLevel = LEVELS[key]; if(
         const keep=Math.min(coinCells.length,targetDots);
         for(let i=keep;i<coinCells.length;i++){const p=coinCells[i];MAP[p.y][p.x]=2;}
     }
-    dotsLeft=0; MAP.forEach(r=>r.forEach(c=>{ if(c===0) dotsLeft++; })); const sp = currentLevel.spawns; player.x=sp.player.x; player.y=sp.player.y; player.dir={x:0,y:0}; player.nextDir={x:0,y:0}; player.visualX=player.x*TILE; player.visualY=player.y*TILE; preloadLevelImages(); enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0, walkUntil:0, isGrowling:false })); enemiesEatenInHunt=0; boss=null; bossPhase=(currentLevelKey === 'level3' ? 0 : 1); collectedItems=0; allaAwake=false; bossDefeated=false; bossVictoryTimer=0;  bossCurrentFrame = 0; bossFrameTimer = 0; arousalTimer = 0; gulyaLives=3; gulyaFightRound=1; gulyaState='wander'; gulyaStunUntil=0; gulyaStunStartedAt=0; ghoulBattleStartAt=0; ghoulBattleStarted=false; gulyaVodkaSpawnAt=0; gulyaVodkaPos=null; gulyaVodkaPositions=[]; gulyaVodkaRespawns=[]; gulyaHuntEndTime=0; gulyaSpeedBoostUntil=0; saveRoomIndex=-1; saveRoomEnteredAt=0; saveRoomProtectionUntil=0; saveRoomAvailableAt=0; saveRoomProtectionConsumed=false; saveRoomProtectionUntilByRoom=[0,0,0,0]; saveRoomAvailableAtByRoom=[0,0,0,0]; saveRoomConsumedByRoom=[false,false,false,false]; bossSleepUntil = 0; if(currentLevel.boss) { boss = { x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1}, img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable, visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0, walkUntil:0 }; } document.getElementById('item-counter').style.display='none'; placeRandomSpecialItems(); audio.setupForLevel(currentLevel);
+    dotsLeft=0; MAP.forEach(r=>r.forEach(c=>{ if(c===0) dotsLeft++; })); const sp = currentLevel.spawns; player.x=sp.player.x; player.y=sp.player.y; player.dir={x:0,y:0}; player.nextDir={x:0,y:0}; player.visualX=player.x*TILE; player.visualY=player.y*TILE; preloadLevelImages(); enemies = sp.enemies.map((s,i)=>({ x:s.x, y:s.y, dir:{x:1,y:0}, img:enemyImages[i], respawnTimer:0, visualX:s.x*TILE, visualY:s.y*TILE, lastMoveTime:0, walkUntil:0, isGrowling:false })); enemiesEatenInHunt=0; boss=null; bossPhase=(currentLevelKey === 'level3' ? 0 : 1); collectedItems=0; allaAwake=false; bossDefeated=false; bossVictoryTimer=0;  bossCurrentFrame = 0; bossFrameTimer = 0; arousalTimer = 0; gulyaLives=3; gulyaFightRound=1; gulyaFleeTarget=null; gulyaFleeTargetAt=0; gulyaRecentCells=[]; gulyaState='wander'; gulyaStunUntil=0; gulyaStunStartedAt=0; ghoulBattleStartAt=0; ghoulBattleStarted=false; gulyaVodkaSpawnAt=0; gulyaVodkaPos=null; gulyaVodkaPositions=[]; gulyaVodkaRespawns=[]; gulyaHuntEndTime=0; gulyaSpeedBoostUntil=0; saveRoomIndex=-1; saveRoomEnteredAt=0; saveRoomProtectionUntil=0; saveRoomAvailableAt=0; saveRoomProtectionConsumed=false; saveRoomProtectionUntilByRoom=[0,0,0,0]; saveRoomAvailableAtByRoom=[0,0,0,0]; saveRoomConsumedByRoom=[false,false,false,false]; bossSleepUntil = 0; if(currentLevel.boss) { boss = { x: currentLevel.boss.spawn.x, y: currentLevel.boss.spawn.y, dir:{x:0,y:1}, img: bossImages.normal, imgVulnerableImg: bossImages.vulnerable, visualX: currentLevel.boss.spawn.x*TILE, visualY: currentLevel.boss.spawn.y*TILE, lastMoveTime:0, walkUntil:0 }; } document.getElementById('item-counter').style.display='none'; placeRandomSpecialItems(); audio.setupForLevel(currentLevel);
     powerVodkaRespawnAt=0; powerVodkaRespawns=[]; vodkaSpeedBoostUntil=0; powerVodkaUnderlay=Object.create(null); if(currentLevelKey!=='level3') { for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) if(MAP[y][x]===4) MAP[y][x]=2; for(let i=0;i<powerVodkaTargetCount();i++) spawnRandomPowerVodka(false); }
     document.getElementById('score').textContent = score; document.getElementById('hunt-ui').style.display='none'; document.getElementById('arousal-ui').style.display='none'; document.getElementById('boss-message').style.display='none'; document.getElementById('status-row').style.display='none'; if(currentLevel.safeStart) { const r = currentLevel.safeStart.radius; safeRect = { x1:player.x-r, y1:player.y-r, x2:player.x+r, y2:player.y+r }; } else safeRect=null; cameraX = player.x*TILE + TILE/2 - window.innerWidth/2; cameraY = player.y*TILE + TILE/2 - window.innerHeight/2; levelStartTime = performance.now(); updateObjectives(); }
 async function startLevel(key){document.getElementById('start-screen').style.display='none';document.getElementById('level-select').style.display='none';document.getElementById('records-screen').style.display='none';const level=LEVELS[key];audio.startBgFromGesture(level);const ui=showLoadingScreen(level,key);ui.retry.onclick=()=>startLevel(key);try{await preloadLevelAssets(level,(loaded,total)=>{const p=Math.round(loaded/total*100);ui.fill.style.width=p+'%';ui.pct.textContent=`ЗАГРУЗКА РЕСУРСОВ ${p}%`;});levelLoaded[key]=true;document.getElementById('loading-screen').style.display='none';actuallyStartLevel(key);}catch(err){ui.title.textContent='НЕ УДАЛОСЬ ЗАГРУЗИТЬ РЕСУРСЫ';ui.pct.textContent=String(err.message).split('\n').slice(0,5).join(' • ');ui.fill.style.width='100%';ui.retry.style.display='inline-flex';}}
