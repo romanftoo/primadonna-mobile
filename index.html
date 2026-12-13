@@ -1477,8 +1477,32 @@ function drawMap(ts = performance.now()) {
             ctx.restore();
         });
     }
-    if(currentLevelKey==='level3') drawGhoulDecor(ts);
+    if(currentLevelKey==='level3') { drawGhoulDecor(ts); drawSaveRoomSigns(ts); }
     drawClubDecor(ts);
+}
+function drawSaveRoomSigns(ts=performance.now()) {
+    if(currentLevelKey!=='level3') return;
+    SAVE_ROOMS.forEach((r,i)=>{
+        const x=(r.x1+1)*TILE, y=(r.y1+1)*TILE, w=5*TILE;
+        const protectedNow=i===saveRoomIndex && isPlayerProtectedInSaveRoom(ts);
+        const cooldownLeft=Math.max(0,saveRoomAvailableAtByRoom[i]-ts);
+        let status='ГОТОВО', statusColor='#b8e0ae';
+        if(protectedNow){status='ЗАЩИТА: '+((saveRoomProtectionUntilByRoom[i]-ts)/1000).toFixed(1)+' С';statusColor='#ffe2a6';}
+        else if(cooldownLeft>0){status='ПЕРЕЗАРЯДКА: '+(cooldownLeft/1000).toFixed(1)+' С';statusColor='#f0a2a2';}
+        const signW=Math.min(w-TILE*.24,TILE*4.76), signH=TILE*1.12;
+        const sx=x+(w-signW)/2, sy=y+TILE*.12;
+        ctx.save();
+        ctx.fillStyle='rgba(15,13,12,.97)';ctx.fillRect(sx,sy,signW,signH);
+        ctx.strokeStyle=protectedNow?'#e7c98e':cooldownLeft>0?'#b97878':'#a99a80';
+        ctx.lineWidth=Math.max(2,TILE*.065);ctx.strokeRect(sx+1,sy+1,signW-2,signH-2);
+        ctx.strokeStyle='rgba(240,225,199,.28)';ctx.lineWidth=1;ctx.strokeRect(sx+4,sy+4,signW-8,signH-8);
+        ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.font='bold '+Math.max(10,TILE*.31)+'px Georgia,serif';ctx.fillStyle='#f4dfbb';
+        ctx.fillText('УКРЫТИЕ',x+w/2,sy+signH*.36);
+        ctx.font='bold '+Math.max(8,TILE*.235)+'px Arial,sans-serif';ctx.fillStyle=statusColor;
+        ctx.fillText(status,x+w/2,sy+signH*.73);
+        ctx.restore();
+    });
 }
 function drawVodka() {
     const drawOne=(x,y)=>{const px=x*TILE,py=y*TILE,size=TILE*1.275,off=(size-TILE)/2;if(vodkaImg.complete&&vodkaImg.naturalWidth>0){ctx.save();ctx.shadowColor='rgba(0,0,0,.98)';ctx.shadowBlur=Math.max(7,TILE*.24);ctx.shadowOffsetY=Math.max(3,TILE*.12);ctx.drawImage(vodkaImg,px-off,py-off,size,size);ctx.restore();}else{ctx.save();ctx.fillStyle='#ffd700';ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=7;ctx.beginPath();ctx.arc(px+TILE/2,py+TILE/2,TILE/2,0,Math.PI*2);ctx.fill();ctx.restore();}};
