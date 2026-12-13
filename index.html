@@ -1659,19 +1659,33 @@ function drawPlayer() {
     player.visualY=lerp(player.visualY,player.y*TILE,0.45);
     const now=performance.now();
     const vodkaVisualActive=(huntMode&&now<huntEndTime)||(currentLevelKey==='level3'&&gulyaState==='flee'&&now<gulyaHuntEndTime);
-    const cx=player.visualX+TILE/2;
+    const cx=player.visualX+TILE/2, cy=player.visualY+TILE/2;
+    // Tiny procedural motion keeps the original portrait intact: no face edits or extra assets.
+    const moving=(now-playerMoveTime<175)&&(player.dir.x!==0||player.dir.y!==0);
+    const breath=Math.sin(now/820);
+    const walk=Math.sin(now/72);
+    const bob=moving ? Math.abs(walk)*TILE*.045 : Math.sin(now/690)*TILE*.018;
+    const sway=moving ? walk*.022 : Math.sin(now/1050)*.014;
+    const breathScale=1+breath*.012;
     if(!heroImg.complete || heroImg.naturalWidth===0) {
-        ctx.save(); ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(cx,player.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
+        ctx.save(); ctx.translate(cx,cy-bob); ctx.rotate(sway); ctx.scale(breathScale,breathScale);
+        ctx.fillStyle='#00d2ff'; ctx.beginPath(); ctx.arc(0,0,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return;
     }
     const heroSize = Math.round(HEAD_SIZE * 1.15 * 1.15), heroOffset = (heroSize - TILE) / 2;
-    // Keep the hero's portrait treatment identical in every state: no gold outline or aura.
+    // Transform around the portrait centre so the breathing and sway never shift its game position.
+    ctx.save();
+    ctx.translate(cx,cy-bob);
+    ctx.rotate(sway);
+    ctx.scale(breathScale,1+breath*.009);
+    ctx.translate(-cx,-cy);
     drawHeadWithOutline(heroImg, player.visualX-heroOffset, player.visualY-heroOffset, heroSize, '#f4d6a0', 'rgba(0,0,0,.98)', 0);
+    ctx.restore();
     if (vodkaVisualActive) {
         // Subtle cool bubbles signal intoxication without changing the portrait silhouette.
         for(let i=0;i<4;i++) {
             const phase=(now/1050+i*.25)%1;
             const bx=cx+Math.sin(now/720+i*2.0)*HEAD_SIZE*.55+(i-1.5)*2;
-            const by=player.visualY+TILE*.5+HEAD_SIZE*.62-phase*HEAD_SIZE*1.45;
+            const by=cy+HEAD_SIZE*.62-phase*HEAD_SIZE*1.45-bob;
             const r=1.5+(i%2)*.7;
             ctx.save(); ctx.globalAlpha=.32+.48*(1-phase);
             ctx.strokeStyle='rgba(220,235,245,.9)'; ctx.lineWidth=1.15;
