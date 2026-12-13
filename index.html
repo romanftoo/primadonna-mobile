@@ -1763,16 +1763,16 @@ function drawBoss(ts) {
         const bossMoving=!bossSleeping && ts<(boss.walkUntil||0);
         const bossWalk=Math.sin(ts/105);
         const bossBreath=Math.sin(ts/620);
-        const sleepBreath=Math.sin(ts/620);
-        const bossBob=bossMoving ? Math.abs(bossWalk)*TILE*.14 : (bossSleeping ? sleepBreath*TILE*.035 : Math.sin(ts/720)*TILE*.045);
+        const sleepBreath=Math.sin(ts/420);
+        const bossBob=bossMoving ? Math.abs(bossWalk)*TILE*.14 : (bossSleeping ? sleepBreath*TILE*.11 : Math.sin(ts/720)*TILE*.045);
         const bossSway=bossMoving ? bossWalk*.055 : Math.sin(ts/980)*.026;
-        const bossScale=1+(bossSleeping?sleepBreath*.04:bossBreath*.028);
+        const bossScale=1+(bossSleeping?sleepBreath*.085:bossBreath*.028);
         const portraitCx=boss.visualX+TILE/2+tremble-recoil;
         const portraitCy=boss.visualY-bossOffset+bossSize/2;
         ctx.save();
         ctx.translate(portraitCx,portraitCy-bossBob);
         ctx.rotate(bossSway);
-        ctx.scale(bossScale,1+(bossSleeping?sleepBreath*.055:bossBreath*.022));
+        ctx.scale(bossScale,1+(bossSleeping?sleepBreath*.11:bossBreath*.022));
         ctx.translate(-portraitCx,-portraitCy);
         drawHeadWithOutline(currentImg,boss.visualX-bossOffset+tremble-recoil,bossTop,bossSize,outlineColor,'rgba(0,0,0,.98)',0);
         ctx.restore();
@@ -1791,7 +1791,7 @@ function drawBoss(ts) {
         drawBossHearts(bossCx,boss.visualY-bossSize*.55,gulyaLives,bossSize);
         if(stunned) { ctx.save(); ctx.font=`bold ${Math.max(13,TILE*.48)}px Arial`; ctx.textAlign='center'; ctx.fillStyle='#f4eaff'; ctx.strokeStyle='rgba(39,24,64,.95)'; ctx.lineWidth=2; ctx.strokeText('ОГЛУШЕНА',bossCx,boss.visualY-bossSize*.85-27); ctx.fillText('ОГЛУШЕНА',bossCx,boss.visualY-bossSize*.85-27); ctx.restore(); }
     }
-    if (currentLevelKey === 'level2' && ts < bossSleepUntil) { const bob = Math.sin(ts / 180) * 4; ctx.save(); ctx.font = `bold ${Math.max(18, TILE * .62)}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d8f4ff'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 3; ctx.fillText('Zzz', boss.visualX + TILE * .75, boss.visualY - bossSize * .62 + bob); ctx.restore(); }
+    if (currentLevelKey === 'level2' && ts < bossSleepUntil) { const bob = Math.sin(ts / 240) * 5; ctx.save(); ctx.font = `bold ${Math.max(18, TILE * .62)}px Arial`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#d8f4ff'; ctx.shadowColor = 'rgba(0,0,0,.9)'; ctx.shadowBlur = 3; ctx.fillText('Zzz', boss.visualX + TILE * .75, boss.visualY - bossSize * .62 + bob); ctx.restore(); }
 }
 function drawParticles() { for(let i=particles.length-1;i>=0;i--){ particles[i].update(); particles[i].draw(ctx); if(particles[i].life<=0) particles.splice(i,1); } }
 function drawBossVictoryAnimation(ts) { if(!bossDefeated) return; ctx.save(); ctx.fillStyle='rgba(0,0,0,0.45)'; ctx.fillRect(0,0,canvas.width,canvas.height); const elapsed = 3500-(bossVictoryTimer-ts); const scale = Math.min(1, elapsed/500); const alpha = Math.min(1, elapsed/400); ctx.globalAlpha = alpha; ctx.translate(canvas.width/2, canvas.height/2); ctx.scale(scale,scale); ctx.font='bold 32px "Arial Black", Arial, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.shadowColor='#ffd700'; ctx.shadowBlur=40; ctx.fillStyle='#ffd700'; ctx.fillText(`${currentLevel.boss.name.toUpperCase()} ПОВЕРЖЕНА!`,0,0); ctx.restore(); if(Math.random()<0.5) spawnParticles(canvas.width/2+(Math.random()-0.5)*300,canvas.height/2+(Math.random()-0.5)*100,'#d10b2f',2); }
