@@ -254,7 +254,7 @@ function saveScore(value) { let s=[]; try{s=JSON.parse(localStorage.getItem('pri
 function renderHighscores() { let s=[]; try{s=JSON.parse(localStorage.getItem('primadonna_scores')||'[]');}catch(e){} s=s.map(v=>({score:scoreValue(v)})).sort((a,b)=>b.score-a.score); const html=s.map(v=>`<li><span>${v.score} очков</span></li>`).join('')||'<li style="text-align:center;color:#aaa;">Пока пусто...</li>'; ['highscores-list','records-list'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html;}); }
 function renderLevelButtons(showHelpMode = false) { const c = document.getElementById('level-buttons'); c.innerHTML = ''; Object.keys(LEVELS).forEach((key,i) => { const unlocked = isLevelUnlocked(key); const btn = document.createElement('button'); btn.className = 'level-btn' + (unlocked?'':' locked'); if (showHelpMode) { btn.innerHTML = `Уровень ${i+1}: ${LEVELS[key].name}`; btn.addEventListener('click', () => { document.getElementById('level-select').style.display = 'none'; document.getElementById('rules-level-name').textContent = `УРОВЕНЬ ${i+1}: ${LEVELS[key].name}`; document.getElementById('rules-text').textContent = LEVELS[key].help || 'Правила не заданы'; document.getElementById('level-rules-screen').style.display = 'flex'; }); } else { if(unlocked) { btn.innerHTML = `Уровень ${i+1}: ${LEVELS[key].name}`; btn.addEventListener('click', () => startGame(key)); } else { btn.innerHTML = `Уровень ${i+1}: ???<span class="level-sub">Пройди предыдущий</span>`; } } c.appendChild(btn); }); }
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
-let TILE = IS_TOUCH ? 30 : 50; let DPR = Math.min(window.devicePixelRatio || 1, 2);
+let TILE = IS_TOUCH ? 40 : 50; let DPR = Math.min(window.devicePixelRatio || 1, 2);
 const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
 let cameraX = 0, cameraY = 0; let COLS, ROWS; let HEAD_SIZE = Math.round(TILE * 1.5); let HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
 let score=0, gameRunning=false, dotsLeft=0; let playerMoveTime=0, huntMode=false, huntEndTime=0, shakeTimer=0; let isPaused=false, enemiesEatenInHunt=0;
@@ -298,7 +298,8 @@ function updateSaveRoomState(ts) {
 }
 function isPlayerProtectedInSaveRoom(ts) { return currentLevelKey==='level3' && saveRoomIndex>=0 && saveRoomConsumedByRoom[saveRoomIndex] && ts<saveRoomProtectionUntilByRoom[saveRoomIndex]; }
 const joyZone = document.getElementById('joystick-zone'); const joyBase = document.getElementById('joystick-base'); const joyStick = document.getElementById('joystick-stick');
-let joyActive = false, joyStartX = 0, joyStartY = 0; let joyCurrentDir = { x: 0, y: 0 }; const JOY_DEADZONE = 24, JOY_MAX_RADIUS = 60;
+let joyActive = false, joyStartX = 0, joyStartY = 0; let joyCurrentDir = { x: 0, y: 0 }; const JOY_DEADZONE = 18, JOY_MAX_RADIUS = 60;
+function mobileAdjustedDelay(delay, speedFactor) { return IS_TOUCH ? delay / speedFactor : delay; }
 function setMobileDir(dx, dy) { if(!gameRunning || isPaused) return; if(player.nextDir.x === dx && player.nextDir.y === dy) return; player.nextDir = { x: dx, y: dy }; }
 function joyStart(e) { if(!gameRunning || isPaused) return; e.preventDefault(); const t = e.touches ? e.touches[0] : e; joyActive = true; joyStartX = t.clientX; joyStartY = t.clientY; joyCurrentDir = { x: 0, y: 0 }; joyBase.style.left = t.clientX + 'px'; joyBase.style.top = t.clientY + 'px'; joyBase.classList.add('active'); joyStick.style.transform = 'translate(0,0)'; }
 function joyMove(e) { if(!joyActive) return; e.preventDefault(); const t = e.touches ? e.touches[0] : e; let dx = t.clientX - joyStartX, dy = t.clientY - joyStartY; const dist = Math.sqrt(dx*dx + dy*dy); let vx = dx, vy = dy; if(dist > JOY_MAX_RADIUS) { const k = JOY_MAX_RADIUS/dist; vx = dx*k; vy = dy*k; } joyStick.style.transform = `translate(${vx}px, ${vy}px)`; if(dist < JOY_DEADZONE) return; let dirX = 0, dirY = 0; if(Math.abs(dx) > Math.abs(dy)) dirX = dx > 0 ? 1 : -1; else dirY = dy > 0 ? 1 : -1; if(dirX !== joyCurrentDir.x || dirY !== joyCurrentDir.y) { joyCurrentDir = { x: dirX, y: dirY }; setMobileDir(dirX, dirY); } }
@@ -523,7 +524,7 @@ function updatePlayer(ts) {
         if (currentLevelKey==='level1') checkLevel1Victory(); else if (dotsLeft <= 0 && !currentLevel.boss) winLevel();
     }
 }
-function updateEnemies(ts) { if(isPaused || bossDefeated) return; const safeActive = (ts - levelStartTime) < (currentLevel.safeStart ? currentLevel.safeStart.duration : 0); if(huntMode) { const rem = Math.max(0, huntEndTime-ts); document.getElementById('hunt-progress-fill').style.width = `${(rem/currentLevel.huntDuration)*100}%`; if(ts>huntEndTime) { huntMode=false;  document.getElementById('hunt-ui').style.display='none'; if(currentLevel.music.hunt) audio.switchToBg(); if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='stunned'){ document.getElementById('boss-message').textContent='АЛЛА СНОВА АТАКУЕТ! ИЩИ ВОДКУ'; document.getElementById('boss-message').style.display='block'; } } } enemies.forEach((en, idx) => { const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay; if(ts-en.lastMoveTime < myDelay) return; if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; } if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) { const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y); if (distToPlayer <= 3) { if (!en.isGrowling) { en.isGrowling = true; if (audio.sfx.dogGrowl) { audio.sfx.dogGrowl.currentTime = 0; audio.sfx.dogGrowl.play().catch(()=>{}); } } } else { en.isGrowling = false; } } const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]; const valid=dirs.filter(d=>{ const nx=en.x+d.x, ny=en.y+d.y; if(!canMove(nx,ny)) return false; if(safeActive && inSafeRect(nx,ny)) return false; if(enemies.some(o=>o!==en&&o.respawnTimer===0&&nx===o.x&&ny===o.y)) return false; if(boss && !bossDefeated && nx===boss.x && ny===boss.y) return false; const isBack=(d.x===-en.dir.x&&d.y===-en.dir.y); if(isBack&&dirs.some(dd=>dd!==d&&canMove(en.x+dd.x,en.y+dd.y)&&!enemies.some(o=>o!==en&&o.respawnTimer===0&&en.x+dd.x===o.x&&en.y+dd.y===o.y))) return false; return true; }); if(valid.length>0) { let chosen; if(huntMode) { let b=valid[0], m=-Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b; } else { if(Math.random()<0.6) { let b=valid[0], m=Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b; } else chosen=valid[Math.floor(Math.random()*valid.length)]; } en.dir=chosen; const nx=en.x+en.dir.x, ny=en.y+en.dir.y; if(nx===player.x&&ny===player.y) { if(huntMode&&ts<huntEndTime){eatEnemy(en,ts);return;} else{gameOver();return;} } en.x=nx; en.y=ny; } else { const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&canMove(en.x+d.x,en.y+d.y)); if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; } } en.lastMoveTime=ts; }); }
+function updateEnemies(ts) { if(isPaused || bossDefeated) return; const safeActive = (ts - levelStartTime) < (currentLevel.safeStart ? currentLevel.safeStart.duration : 0); if(huntMode) { const rem = Math.max(0, huntEndTime-ts); document.getElementById('hunt-progress-fill').style.width = `${(rem/currentLevel.huntDuration)*100}%`; if(ts>huntEndTime) { huntMode=false;  document.getElementById('hunt-ui').style.display='none'; if(currentLevel.music.hunt) audio.switchToBg(); if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='stunned'){ document.getElementById('boss-message').textContent='АЛЛА СНОВА АТАКУЕТ! ИЩИ ВОДКУ'; document.getElementById('boss-message').style.display='block'; } } } enemies.forEach((en, idx) => { const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay; if(ts-en.lastMoveTime < mobileAdjustedDelay(myDelay, 0.8)) return; if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; } if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) { const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y); if (distToPlayer <= 3) { if (!en.isGrowling) { en.isGrowling = true; if (audio.sfx.dogGrowl) { audio.sfx.dogGrowl.currentTime = 0; audio.sfx.dogGrowl.play().catch(()=>{}); } } } else { en.isGrowling = false; } } const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]; const valid=dirs.filter(d=>{ const nx=en.x+d.x, ny=en.y+d.y; if(!canMove(nx,ny)) return false; if(safeActive && inSafeRect(nx,ny)) return false; if(enemies.some(o=>o!==en&&o.respawnTimer===0&&nx===o.x&&ny===o.y)) return false; if(boss && !bossDefeated && nx===boss.x && ny===boss.y) return false; const isBack=(d.x===-en.dir.x&&d.y===-en.dir.y); if(isBack&&dirs.some(dd=>dd!==d&&canMove(en.x+dd.x,en.y+dd.y)&&!enemies.some(o=>o!==en&&o.respawnTimer===0&&en.x+dd.x===o.x&&en.y+dd.y===o.y))) return false; return true; }); if(valid.length>0) { let chosen; if(huntMode) { let b=valid[0], m=-Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b; } else { if(Math.random()<0.6) { let b=valid[0], m=Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist<m){m=dist;b=d;}}); chosen=b; } else chosen=valid[Math.floor(Math.random()*valid.length)]; } en.dir=chosen; const nx=en.x+en.dir.x, ny=en.y+en.dir.y; if(nx===player.x&&ny===player.y) { if(huntMode&&ts<huntEndTime){eatEnemy(en,ts);return;} else{gameOver();return;} } en.x=nx; en.y=ny; } else { const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&canMove(en.x+d.x,en.y+d.y)); if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; } } en.lastMoveTime=ts; }); }
 function findBossStep(targetX,targetY, flee=false) {
     const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
     const bossInside=getSaveRoomIndex(boss.x,boss.y);
@@ -563,7 +564,7 @@ function updateBoss(ts) {
             document.getElementById('boss-message').style.display='block';
         }
         const fleeing=huntMode && ts<huntEndTime;
-        const moveDelay=fleeing?140:140;
+        const moveDelay=mobileAdjustedDelay(140,0.85);
         if(ts-boss.lastMoveTime<moveDelay) return;
         if(fleeing) gulyaState='flee'; else if(gulyaState!=='stunned') gulyaState='hunt';
         const step=findBossStep(player.x,player.y,fleeing);
@@ -576,7 +577,7 @@ function updateBoss(ts) {
     }
     if(currentLevelKey==='level2'){
         const chasing=collectedItems>0;
-        const moveDelay=chasing?Math.max(125,205-collectedItems*13):230;
+        const moveDelay=mobileAdjustedDelay(chasing?Math.max(125,205-collectedItems*13):230,0.85);
         if(ts-boss.lastMoveTime<moveDelay) return;
         let step=null;
         if(chasing) step=findBossStep(player.x,player.y,false);
@@ -615,7 +616,7 @@ function updateBoss(ts) {
         const fleeing=gulyaState==='flee' || protectedInRoom;
         const wandering=gulyaState==='wander';
         const baseMoveDelay=wandering?330:(fleeing?205:(gulyaState==='chase'?Math.round(300/(1+0.1*collectedItems)):165));
-        const moveDelay=wandering?baseMoveDelay:Math.max(1,Math.round(baseMoveDelay/1.2)); // +20% скорости во всех активных состояниях
+        const moveDelay=mobileAdjustedDelay(wandering?baseMoveDelay:Math.max(1,Math.round(baseMoveDelay/1.2)),0.85); // мобильный баланс применяется ко всем состояниям Гули
         if(ts-boss.lastMoveTime<moveDelay) return;
         let step=null;
         if(wandering && !isInSaveRoom(boss.x,boss.y)) {
@@ -631,7 +632,7 @@ function updateBoss(ts) {
         return;
     }
     const preparing=currentLevelKey==='level2' && collectedItems<5;
-    const moveDelay=preparing?240:(bossPhase===2?currentLevel.boss.moveDelayPhase2:currentLevel.boss.moveDelayPhase1);
+    const moveDelay=mobileAdjustedDelay(preparing?240:(bossPhase===2?currentLevel.boss.moveDelayPhase2:currentLevel.boss.moveDelayPhase1),0.85);
     if(ts-boss.lastMoveTime<moveDelay) return;
     const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
     const valid=dirs.filter(d=>canMove(boss.x+d.x,boss.y+d.y));
