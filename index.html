@@ -2243,7 +2243,7 @@ function drawSurvivalStatusHUD(ts){
     badges.forEach(type=>{
         const ix=x+is/2,remaining=type==='vodka'?huntEndTime-now:type==='double'?survivalMultiplierUntil-now:type==='speed'?survivalSpeedBoostUntil-now:Infinity;
         const progress=type==='vodka'&&vodkaEffectDuration?1-remaining/vodkaEffectDuration:0;
-        const rate=progress<.5?0:5+Math.pow((progress-.5)*2,1.35)*13,blink=rate?(.58+.42*Math.sin(now/1000*rate*Math.PI*2)):1;
+        const ramp=Math.max(0,Math.min(1,(progress-.5)*2)),rate=progress<.5?0:2.5+Math.pow(ramp,1.25)*9.5,blink=rate?(.12+.88*(.5+.5*Math.sin(now/1000*rate*Math.PI*2))):1;
         ctx.save();ctx.globalAlpha=blink;ctx.lineWidth=1.35;ctx.strokeStyle='#09060a';ctx.fillStyle=type==='shield'?'#a9e4ff':type==='double'?'#ffd66e':type==='speed'?'#e7f4ff':type==='life'?'#ffd34d':'#eaf8ff';
         if(type==='vodka'&&vodkaImg.complete&&vodkaImg.naturalWidth){const w=is*.38,h=is*.88,sil=getOutlineSilhouette(vodkaImg,'#050307');if(sil)ctx.drawImage(sil,ix-w/2-1,y-h/2-1,w+2,h+2);ctx.drawImage(vodkaImg,ix-w/2,y-h/2,w,h);}
         else if(type==='shield'){ctx.beginPath();ctx.moveTo(ix,y-is*.48);ctx.lineTo(ix+is*.38,y-is*.27);ctx.lineTo(ix+is*.30,y+is*.18);ctx.lineTo(ix,y+is*.48);ctx.lineTo(ix-is*.30,y+is*.18);ctx.lineTo(ix-is*.38,y-is*.27);ctx.closePath();ctx.fill();ctx.stroke();}
