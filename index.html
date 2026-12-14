@@ -712,10 +712,10 @@ function survivalSpawnBooster(type=null){
 }
 function survivalCollectItems(){
  for(let i=survivalItems.length-1;i>=0;i--){const it=survivalItems[i];if(it.x!==player.x||it.y!==player.y||(it.dropStartedAt&&performance.now()-it.dropStartedAt<620))continue;
-  if(it.type==='shield'&&survivalShield){it.rejectedUntil=performance.now()+650;continue;}
+  if((it.type==='shield'&&survivalShield)||(it.type==='red'&&survivalLives>=6)){it.rejectedUntil=performance.now()+650;continue;}
   survivalItems.splice(i,1);
   if(it.type==='coin'){score+=100;survivalBossCoinsCollected++;}
-  else if(it.type==='red'){if(survivalLives<6)survivalLives=Math.min(6,survivalLives+3);survivalLifePulseUntil=performance.now()+700;survivalPlayBoosterSound('red');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#ef3156',26);}
+  else if(it.type==='red'){survivalLives=Math.min(6,survivalLives+3);survivalLifePulseUntil=performance.now()+700;survivalPlayBoosterSound('red');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#ef3156',26);}
   else if(it.type==='black'){survivalBlackHearts=Math.min(2,survivalBlackHearts+1);if(survivalBlackHearts===1&&!survivalBlackHeartRespawnPending)survivalBlackHeartRespawnAt=performance.now()+24000;survivalPlayBoosterSound('black');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#17121f',32);}
   else if(it.type==='shield'){survivalShield=true;survivalPlayBoosterSound('shield');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#b9e8ff',28);}
   else if(it.type==='double'){survivalMultiplierUntil=performance.now()+12000;survivalPlayBoosterSound('double');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#ffe58a',26);}
@@ -2152,9 +2152,9 @@ function drawPlayer() {
             ctx.beginPath();ctx.moveTo(hx,hy+heartSize*.42);ctx.bezierCurveTo(hx-heartSize*.9,hy-heartSize*.05,hx-heartSize*.35,hy-heartSize*.95,hx,hy-heartSize*.48);ctx.bezierCurveTo(hx+heartSize*.35,hy-heartSize*.95,hx+heartSize*.9,hy-heartSize*.05,hx,hy+heartSize*.42);ctx.fill();ctx.stroke();ctx.restore();
         }
         const crackAge=now-survivalHeartBreakAt;if(survivalHeartBreakAt&&crackAge>=0&&crackAge<420){const t=crackAge/420,hx=startX+survivalHeartBreakIndex*heartGap,hy=heartY;ctx.save();ctx.globalAlpha=1-t;ctx.strokeStyle='#fff0f3';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(hx,hy-heartSize*.25);ctx.lineTo(hx-heartSize*.12,hy);ctx.lineTo(hx+heartSize*.04,hy+heartSize*.08);ctx.lineTo(hx-heartSize*.08,hy+heartSize*.26);ctx.stroke();ctx.restore();}
-        // Booster icons occupy a separate centered row above all hearts.
+        // Status icons sit to the right of the actual heart group. No space is reserved when none are active.
         const badges=[];if(survivalShield)badges.push('shield');if(now<survivalMultiplierUntil)badges.push('double');if(now<survivalSpeedBoostUntil)badges.push('speed');if(huntMode&&now<huntEndTime)badges.push('vodka');
-        if(survivalExtraLifeHeld)badges.push('life');const iconSize=TILE*.60,iconGap=TILE*.72,iconStart=cx-((badges.length-1)*iconGap)/2,iconY=player.visualY-HEAD_SIZE*1.38;
+        if(survivalExtraLifeHeld)badges.push('life');const iconSize=TILE*.60,iconGap=TILE*.72,heartBlockRight=startX+(Math.max(0,totalSlots-1)*heartGap)+heartSize*.62,iconStart=heartBlockRight+iconGap*.55,iconY=heartY;
         badges.forEach((v,i)=>{
             const x=iconStart+i*iconGap,y=iconY,remaining=v==='vodka'?huntEndTime-now:v==='double'?survivalMultiplierUntil-now:v==='speed'?survivalSpeedBoostUntil-now:Infinity;
             const blink=remaining<3000&&Math.floor(now/130)%2===0;if(blink)return;
