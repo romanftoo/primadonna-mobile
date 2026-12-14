@@ -585,7 +585,7 @@ function survivalNextWave(ts){
  powerVodkaRespawns=[];powerVodkaRespawnAt=0;powerVodkaUnderlay=Object.create(null);vodkaSpeedBoostUntil=0;huntMode=false;huntEndTime=0;
  for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++)if(MAP[y][x]===4)MAP[y][x]=2;for(let i=0;i<2;i++)spawnRandomPowerVodka(false);
  if(survivalWave%5===0&&survivalLives<5)survivalLives++;survivalShield=false;survivalMultiplierUntil=0;
- survivalWaveBreakUntil=ts+2300;survivalInvulnerableUntil=survivalWaveBreakUntil;if(survivalWave>=2)survivalPlaceBonus();
+ survivalWaveBreakUntil=ts+2300;survivalInvulnerableUntil=survivalWaveBreakUntil;if(survivalWave%3===0)survivalPlaceBonus();
  document.getElementById('score').textContent=score;document.getElementById('hunt-ui').style.display='none';updateSurvivalHUD();
 }
 
@@ -2189,11 +2189,12 @@ function gameOver() { if(godModeEnabled) return;
         const elapsed=Math.max(0,Math.floor((performance.now()-survivalStartAt)/1000));
         const rec={wave:survivalWave,score:score,kills:survivalKills,seconds:elapsed,seed:survivalSeed};
         let best=null;try{best=JSON.parse(localStorage.getItem('primadonna_survival_record')||'null');}catch(e){}
-        const isBest=!best||rec.wave>best.wave||(rec.wave===best.wave&&rec.score>best.score);
-        if(isBest){best=rec;localStorage.setItem('primadonna_survival_record',JSON.stringify(rec));}
+        const isBest=!best||rec.wave>best.wave||rec.score>best.score||rec.kills>best.kills||rec.seconds>best.seconds;
+        best={wave:Math.max(rec.wave,best?.wave||0),score:Math.max(rec.score,best?.score||0),kills:Math.max(rec.kills,best?.kills||0),seconds:Math.max(rec.seconds,best?.seconds||0),seed:rec.seed};
+        localStorage.setItem('primadonna_survival_record',JSON.stringify(best));
         const fmt=t=>Math.floor(t/60)+' мин '+(t%60)+' сек';
         const stats=document.getElementById('survival-final-stats');stats.style.display='block';
-        stats.innerHTML='ВОЛНА: '+rec.wave+'<br>ВРЕМЯ: '+fmt(rec.seconds)+'<br>УНИЧТОЖЕНО ВРАГОВ: '+rec.kills+'<br>РЕКОРД: '+(best?('волна '+best.wave+' · '+best.score+' очков'):'—')+(isBest?'<br><span style="color:#ffe08b">НОВЫЙ РЕКОРД!</span>':'');
+        stats.innerHTML='ВОЛНА: '+rec.wave+'<br>ВРЕМЯ ЗАБЕГА: '+fmt(rec.seconds)+'<br>УНИЧТОЖЕНО ВРАГОВ: '+rec.kills+'<br>РЕКОРД ВОЛНЫ: '+best.wave+'<br>ЛУЧШЕЕ ВРЕМЯ: '+fmt(best.seconds)+'<br>МАКСИМУМ УБИЙСТВ: '+best.kills+'<br>ЛУЧШИЙ СЧЁТ: '+best.score+(isBest?'<br><span style="color:#ffe08b">НОВЫЙ РЕКОРД!</span>':'');
         document.getElementById('game-over-title').textContent='ВЫЖИВАНИЕ ОКОНЧЕНО';
     } else {document.getElementById('survival-final-stats').style.display='none';document.getElementById('game-over-title').textContent='GAME OVER';}
     gameRunning=false; isPaused=false; audio.stopAll(); audio.play('death'); document.getElementById('btn-pause').style.display='none'; document.getElementById('btn-help').style.display='none'; document.getElementById('joystick-zone').style.display='none'; shakeTimer=20; const flash = document.getElementById('death-flash'); flash.style.display='block'; setTimeout(()=>{flash.style.display='none';},200); document.getElementById('level-complete-msg').style.display='none'; document.getElementById('game-over-title').style.display='block'; document.getElementById('next-level-btn').style.display='none'; document.getElementById('restart-btn').style.display='block'; document.getElementById('final-score').textContent = score; document.getElementById('game-over').style.display='block'; document.getElementById('pause-screen').style.display='none'; document.getElementById('hunt-ui').style.display='none'; document.getElementById('arousal-ui').style.display='none'; document.getElementById('boss-message').style.display='none'; document.getElementById('status-row').style.display='none'; document.getElementById('item-counter').style.display='none'; if(score>0 && currentLevelKey!=='survival'){ saveScore(score); renderHighscores(); } }
