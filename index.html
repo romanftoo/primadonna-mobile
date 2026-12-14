@@ -570,7 +570,7 @@ function survivalPlaceBonus(){
 function survivalLoseLife(ts){
  if(currentLevelKey!=='survival'||ts<survivalInvulnerableUntil)return;
  if(survivalShield){survivalShield=false;survivalInvulnerableUntil=ts+1800;spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#f3d58c',18);updateSurvivalHUD();return;}
- survivalLives--;audio.play('death');if(survivalLives<=0){gameOver();return;}
+ survivalLives--;if(survivalLives<=0){gameOver();return;}audio.play('death');
  const sp=SURVIVAL_LEVEL.spawns.player;player.x=sp.x;player.y=sp.y;player.dir={x:0,y:0};player.nextDir={x:0,y:0};player.visualX=sp.x*TILE;player.visualY=sp.y*TILE;playerMoveTime=ts+250;survivalInvulnerableUntil=ts+2600;huntMode=false;huntEndTime=0;
  document.getElementById('hunt-ui').style.display='none';audio.switchToBg();
  enemies.forEach((en,i)=>{const p=SURVIVAL_LEVEL.spawns.enemies[i]||survivalSpawnPool[i%survivalSpawnPool.length];en.x=p.x;en.y=p.y;en.visualX=p.x*TILE;en.visualY=p.y*TILE;en.respawnTimer=0;en.lastMoveTime=ts+500;});
@@ -832,7 +832,7 @@ function isBossBlockingPlayerCell(x,y) {
 }
 function updatePlayer(ts) {
     if (isPaused || bossDefeated) return;
-    if(currentLevelKey==='survival' && ts<survivalWaveBreakUntil){updateSurvivalHUD();return;}
+    if(currentLevelKey==='survival' && ts<survivalWaveBreakUntil)return;
     const baseDelay = 110;
     const delay = ts < vodkaSpeedBoostUntil ? baseDelay / 1.10 : baseDelay; // ускорение от водки: +10% на 3 секунды
     if (ts - playerMoveTime < delay) return;
