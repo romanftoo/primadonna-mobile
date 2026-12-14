@@ -602,7 +602,7 @@ function survivalLoseLife(ts){
  if(survivalBlackHearts>0){
   survivalBlackHearts--;survivalPlayDamageSound();survivalBlackHeartRespawnAt=ts+42000;survivalBlackHeartRespawnPending=true;
   const radius=5;let killed=0;
-  enemies.forEach(en=>{if(en.defeated||en.respawnTimer>0)return;const d=Math.abs(en.x-player.x)+Math.abs(en.y-player.y);if(d<=radius){en.defeated=true;en.respawnTimer=Infinity;killed++;spawnShatterFragments(en.img,en.visualX+TILE/2,en.visualY+TILE/2,HEAD_SIZE,false,ts);}});
+  enemies.forEach(en=>{if(en.defeated||en.respawnTimer>0)return;const d=Math.abs(en.x-player.x)+Math.abs(en.y-player.y);if(d<=radius){en.defeated=true;en.respawnTimer=Infinity;killed++;spawnEnemyGore(en.visualX+TILE/2,en.visualY+TILE/2,ts);spawnShatterFragments(en.img,en.visualX+TILE/2,en.visualY+TILE/2,HEAD_SIZE,false,ts);}});
   survivalKills+=killed;const hitBurst=Math.min(6,Math.max(2,Math.ceil(killed/2)));for(let i=0;i<hitBurst;i++)setTimeout(()=>{if(currentLevelKey==='survival')playRandomBossHit();},i*78);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#17121f',38);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#b8a9c8',24);updateSurvivalHUD();return;
  }
  // Lives are stored in half-heart units. A normal hit removes one heart;
@@ -651,7 +651,7 @@ function survivalBossBreachAt(cx,cy){
 }
 function survivalBossCrushEnemies(ts){
  if(!survivalBoss)return;const b=survivalBoss;let hitIndex=0;
- enemies.forEach(en=>{if(en.defeated||en.respawnTimer>0)return;const d=Math.max(Math.abs(en.x-b.x),Math.abs(en.y-b.y));if(d<=1){en.defeated=true;en.respawnTimer=Infinity;survivalKills++;spawnShatterFragments(en.img,en.visualX+TILE/2,en.visualY+TILE/2,HEAD_SIZE,false,ts);const delay=hitIndex++*72;setTimeout(()=>{if(currentLevelKey==='survival')playRandomBossHit();},delay);}});updateSurvivalHUD();
+ enemies.forEach(en=>{if(en.defeated||en.respawnTimer>0)return;const d=Math.max(Math.abs(en.x-b.x),Math.abs(en.y-b.y));if(d<=1){en.defeated=true;en.respawnTimer=Infinity;survivalKills++;spawnEnemyGore(en.visualX+TILE/2,en.visualY+TILE/2,ts);spawnShatterFragments(en.img,en.visualX+TILE/2,en.visualY+TILE/2,HEAD_SIZE,false,ts);const delay=hitIndex++*72;setTimeout(()=>{if(currentLevelKey==='survival')playRandomBossHit();},delay);}});updateSurvivalHUD();
 }
 function survivalUpdateBoss(ts){
  if(!survivalBossActive||!survivalBoss)return;
