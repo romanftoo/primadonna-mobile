@@ -878,7 +878,7 @@ function drawEnemyGoreEffects(ts){
   });
  }
 }
-function spawnCoinEffect(x,y){if(!IS_TOUCH){spawnParticles(x,y,'#ffd700',4);return;}const count=7;for(let i=0;i<count;i++){const angle=(Math.PI*2*i/count)-Math.PI/2;const p=new Particle(x+Math.cos(angle)*TILE*.34,y+Math.sin(angle)*TILE*.34,'#ffd34d');const speed=1.35+Math.random()*.55;p.vx=Math.cos(angle)*speed;p.vy=Math.sin(angle)*speed-.12;p.life=1;p.decay=.052+Math.random()*.012;p.size=2.5+Math.random()*.8;p.streak=false;particles.push(p);}}
+function spawnCoinEffect(x,y){/* Монеты и их подбор остаются статичными: без разлёта и анимации частиц. */}
 function scoreValue(v) { const raw=(v&&typeof v==='object')?v.score:v; if(typeof raw==='number') return Number.isFinite(raw)?raw:0; const parts=String(raw??'').match(/\d[\d\s]*/g); if(!parts||!parts.length) return 0; return Number(parts[parts.length-1].replace(/\s/g,''))||0; }
 function saveScore(value) { let s=[]; try{s=JSON.parse(localStorage.getItem('primadonna_scores')||'[]');}catch(e){} s=s.map(v=>({score:scoreValue(v)})); s.push({score:Number(value)||0}); s.sort((a,b)=>b.score-a.score); localStorage.setItem('primadonna_scores',JSON.stringify(s.slice(0,5))); }
 function renderHighscores() { let s=[]; try{s=JSON.parse(localStorage.getItem('primadonna_scores')||'[]');}catch(e){} s=s.map(v=>({score:scoreValue(v)})).sort((a,b)=>b.score-a.score); const html=s.slice(0,5).map(v=>`<li><span>${v.score} очков</span></li>`).join('')||'<li style="text-align:center;color:#aaa;">Пока пусто...</li>'; ['highscores-list','records-list'].forEach(id=>{const el=document.getElementById(id);if(el)el.innerHTML=html;}); }
