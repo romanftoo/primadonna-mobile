@@ -2235,13 +2235,13 @@ function drawSurvivalStatusHUD(ts){
     const redCount=Math.ceil(units/2),blackCount=Math.min(2,survivalBlackHearts),badges=[];
     if(survivalShield)badges.push('shield');if(now<survivalMultiplierUntil)badges.push('double');if(now<survivalSpeedBoostUntil)badges.push('speed');if(huntMode&&now<huntEndTime)badges.push('vodka');if(survivalExtraLifeHeld)badges.push('life');
     const hs=TILE*.50,hg=TILE*.035,is=TILE*.72,ig=TILE*.035;
-    const rw=redCount?redCount*(hs+hg)-hg:0,bw=blackCount?blackCount*(hs+hg):0,sw=badges.length?badges.length*(is+ig)-ig:0;
-    const total=rw+(bw?TILE*.055+bw:0)+(sw?TILE*.055+sw:0),y=player.visualY-HEAD_OFFSET-TILE*.20-hs*.55;
+    const rw=redCount?redCount*(hs+hg)-hg:0,bw=blackCount?blackCount*(hs+hg)-hg:0,sw=badges.length?badges.length*(is+ig)-ig:0;
+    const total=rw+(bw?hg+bw:0)+(sw?hg+sw:0),y=player.visualY-HEAD_OFFSET-TILE*.20-hs*.55;
     let x=cx-total/2;
     const heart=(hx,fill,edge)=>{ctx.save();ctx.lineWidth=1.25;ctx.strokeStyle='#09060a';ctx.fillStyle=fill;ctx.beginPath();ctx.moveTo(hx,y+hs*.42);ctx.bezierCurveTo(hx-hs*.9,y-hs*.05,hx-hs*.35,y-hs*.95,hx,y-hs*.48);ctx.bezierCurveTo(hx+hs*.35,y-hs*.95,hx+hs*.9,y-hs*.05,hx,y+hs*.42);ctx.closePath();ctx.fill();ctx.stroke();if(edge){ctx.strokeStyle=edge;ctx.lineWidth=.8;ctx.stroke();}ctx.restore();};
     for(let i=0;i<redCount;i++){const fill=Math.max(0,Math.min(2,units-i*2));heart(x+hs/2,fill===1?'#7b102b':'#df214b',null);x+=hs+hg;}
-    if(blackCount){x+=TILE*.09;for(let i=0;i<blackCount;i++){heart(x+hs/2,'#17131f','#cfc0df');x+=hs+hg;}}
-    if(badges.length)x+=TILE*.055;
+    if(blackCount){for(let i=0;i<blackCount;i++){heart(x+hs/2,'#17131f','#cfc0df');x+=hs+hg;}}
+    /* Интервал между группами уже задан шагом иконок. */
     badges.forEach(type=>{
         const ix=x+is/2,remaining=type==='vodka'?huntEndTime-now:type==='double'?survivalMultiplierUntil-now:type==='speed'?survivalSpeedBoostUntil-now:Infinity;
         const progress=type==='vodka'&&vodkaEffectDuration?1-remaining/vodkaEffectDuration:0;
