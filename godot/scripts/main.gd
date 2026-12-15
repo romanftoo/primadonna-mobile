@@ -111,6 +111,10 @@ func _process(delta: float) -> void:
 		queue_redraw()
 		return
 	elapsed += delta
+	if hunt_until > 0.0 and elapsed >= hunt_until:
+		hunt_until = 0.0
+		hunt_music_active = false
+		_play_music("bgMusic.mp3")
 	player_clock += delta
 	for i in range(3):
 		enemy_clocks[i] += delta
@@ -192,6 +196,9 @@ func _move_player() -> void:
 		hunt_until = elapsed + HUNT_DURATION
 		speed_until = elapsed + SPEED_DURATION
 		kills_this_hunt = 0
+		if not hunt_music_active:
+			_play_music("huntMusic.mp3")
+			hunt_music_active = true
 		vodka_respawn_at.append(elapsed + 12.0)
 		_play_sfx("booster_vodka.mp3")
 	elif tile == 2:
