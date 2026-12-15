@@ -425,7 +425,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.04</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.05</div></div>
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> НАЧАТЬ ШОУ</button>
         <button id="survival-start-btn" class="secondary-btn" style="width:100%;min-height:50px;border-color:#c49b58;background:linear-gradient(180deg,rgba(75,35,48,.96),rgba(25,10,20,.98));color:#f5dfad;">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
@@ -2252,7 +2252,7 @@ function drawPlayer() {
     const heroSize = Math.round(HEAD_SIZE * 1.15 * 1.15), heroOffset = (heroSize - TILE) / 2;
     // Transform around the portrait centre so the breathing and sway never shift its game position.
     ctx.save();
-        if(speedTrail){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#cfeaff';ctx.shadowBlur=TILE*.28;const dx=player.dir.x,dy=player.dir.y,phase=now/62;for(let i=0;i<9;i++){const lane=i-4,lateral=lane*TILE*.105,wobble=Math.sin(phase+i*1.35)*TILE*.055,length=TILE*(.82+(i%3)*.24),sx=cx-dx*TILE*(.48+(i%2)*.12)+dy*(lateral+wobble),sy=cy-dy*TILE*(.48+(i%2)*.12)-dx*(lateral+wobble),ex=sx-dx*length,ey=sy-dy*length;ctx.globalAlpha=.24+(i%3)*.09;ctx.strokeStyle=i%2?'#f7fbff':'#bfe5ff';ctx.lineWidth=Math.max(1.8,TILE*(.045+(i%2)*.018));ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo((sx+ex)/2+dy*TILE*.08,(sy+ey)/2-dx*TILE*.08,ex,ey);ctx.stroke();}ctx.shadowBlur=0;for(let i=0;i<4;i++){const back=.72+i*.24,side=(i-1.5)*.24;ctx.globalAlpha=.38-i*.055;ctx.fillStyle='#e8f6ff';ctx.beginPath();ctx.arc(cx-dx*TILE*back+dy*TILE*side,cy-dy*TILE*back-dx*TILE*side,Math.max(1.2,TILE*.045),0,Math.PI*2);ctx.fill();}ctx.restore();}
+        if(currentLevelKey==='survival'&&now<survivalSpeedBoostUntil&&moving){ctx.save();ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#cfeaff';ctx.shadowBlur=TILE*.28;const dx=player.dir.x,dy=player.dir.y,phase=now/62;for(let i=0;i<9;i++){const lane=i-4,lateral=lane*TILE*.105,wobble=Math.sin(phase+i*1.35)*TILE*.055,length=TILE*(.82+(i%3)*.24),sx=cx-dx*TILE*(.48+(i%2)*.12)+dy*(lateral+wobble),sy=cy-dy*TILE*(.48+(i%2)*.12)-dx*(lateral+wobble),ex=sx-dx*length,ey=sy-dy*length;ctx.globalAlpha=.24+(i%3)*.09;ctx.strokeStyle=i%2?'#f7fbff':'#bfe5ff';ctx.lineWidth=Math.max(1.8,TILE*(.045+(i%2)*.018));ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo((sx+ex)/2+dy*TILE*.08,(sy+ey)/2-dx*TILE*.08,ex,ey);ctx.stroke();}ctx.shadowBlur=0;for(let i=0;i<4;i++){const back=.72+i*.24,side=(i-1.5)*.24;ctx.globalAlpha=.38-i*.055;ctx.fillStyle='#e8f6ff';ctx.beginPath();ctx.arc(cx-dx*TILE*back+dy*TILE*side,cy-dy*TILE*back-dx*TILE*side,Math.max(1.2,TILE*.045),0,Math.PI*2);ctx.fill();}ctx.restore();}
         
     ctx.translate(cx,cy-bob);
     ctx.rotate(sway);
