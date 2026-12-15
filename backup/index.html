@@ -423,7 +423,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.16</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.17</div></div>
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> НАЧАТЬ ШОУ</button>
         <button id="survival-start-btn" class="secondary-btn" style="width:100%;min-height:50px;border-color:#c49b58;background:linear-gradient(180deg,rgba(75,35,48,.96),rgba(25,10,20,.98));color:#f5dfad;">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
@@ -1515,101 +1515,77 @@ function drawSurvivalClubWallTile(px, py, x, y, ts = gameNow()) {
     ctx.restore();
 }
 function drawClubFloorTile(px, py, x, y, ts = 0) {
-    // Rich illustrated burgundy floor; deterministic texture is baked into the static map cache.
+    // Lightweight static club floor: avoid per-tile gradients and animated radial lights.
     const seed = (x * 73856093 ^ y * 19349663) >>> 0;
-    ctx.save();
-    const base = ctx.createLinearGradient(px, py, px + TILE, py + TILE);
-    base.addColorStop(0, seed % 4 === 0 ? '#482039' : '#35172f');
-    base.addColorStop(.52, seed % 3 === 0 ? '#291329' : '#2d142b');
-    base.addColorStop(1, '#1b1024');
-    ctx.fillStyle = base;
+    ctx.fillStyle = (seed % 4 === 0) ? '#2b1428' : (seed % 3 === 0 ? '#241020' : '#1d0e1e');
     ctx.fillRect(px, py, TILE, TILE);
-
-    // Velvet-like central sheen and a subtle inset border.
-    const sheen = ctx.createRadialGradient(px + TILE*.34, py + TILE*.28, 1, px + TILE*.5, py + TILE*.5, TILE*.78);
-    sheen.addColorStop(0, 'rgba(190,72,105,.17)');
-    sheen.addColorStop(.55, 'rgba(105,37,77,.08)');
-    sheen.addColorStop(1, 'rgba(5,3,14,.22)');
-    ctx.fillStyle = sheen;
-    ctx.fillRect(px, py, TILE, TILE);
-
-    // Fine diagonal woven texture and occasional worn threads.
-    ctx.save();
-    ctx.beginPath(); ctx.rect(px+2, py+2, TILE-4, TILE-4); ctx.clip();
-    ctx.strokeStyle = 'rgba(236,160,169,.075)';
-    ctx.lineWidth = Math.max(.55, TILE*.012);
-    for(let k=0;k<4;k++){
-        const yy=py+TILE*(.18+k*.19);
-        ctx.beginPath(); ctx.moveTo(px+TILE*.08,yy); ctx.lineTo(px+TILE*.92,yy-TILE*.10); ctx.stroke();
+    ctx.strokeStyle = 'rgba(230,155,190,0.10)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + .5, py + .5, TILE - 1, TILE - 1);
+    // Subtle fixed floor reflections return some club atmosphere without animated lights.
+    if ((seed % 17) === 0) {
+        const cx = px + TILE*.5, cy = py + TILE*.5;
+        const glow = ctx.createRadialGradient(cx, cy, 1, cx, cy, TILE*.72);
+        glow.addColorStop(0, (seed % 2) ? 'rgba(255,45,165,.16)' : 'rgba(0,195,255,.14)');
+        glow.addColorStop(.55, (seed % 2) ? 'rgba(170,55,145,.07)' : 'rgba(35,115,175,.06)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow; ctx.fillRect(px, py, TILE, TILE);
     }
-    if(seed%3===0){
-        ctx.strokeStyle='rgba(8,3,15,.20)';
-        ctx.beginPath();ctx.moveTo(px+TILE*.18,py+TILE*.12);ctx.lineTo(px+TILE*.78,py+TILE*.88);ctx.stroke();
+    if ((seed % 7) === 0) {
+        ctx.strokeStyle = 'rgba(210,135,190,0.17)';
+        ctx.beginPath();
+        ctx.moveTo(px + TILE*.18, py + TILE*.28);
+        ctx.lineTo(px + TILE*.72, py + TILE*.66);
+        ctx.stroke();
     }
-    if(seed%7===0){
-        ctx.fillStyle='rgba(222,164,101,.15)';
-        ctx.fillRect(px+TILE*(.18+(seed%4)*.08),py+TILE*.72,TILE*.22,Math.max(1,TILE*.025));
-    }
-    ctx.restore();
-
-    ctx.strokeStyle='rgba(9,4,16,.42)';
-    ctx.lineWidth=Math.max(.8,TILE*.018);
-    ctx.strokeRect(px+.5,py+.5,TILE-1,TILE-1);
-    ctx.strokeStyle='rgba(220,157,116,.075)';
-    ctx.lineWidth=1;
-    ctx.beginPath();ctx.moveTo(px+2,py+2);ctx.lineTo(px+TILE-3,py+2);ctx.moveTo(px+2,py+2);ctx.lineTo(px+2,py+TILE-3);ctx.stroke();
-    ctx.restore();
 }
 function drawClubWallTile(px, py, x, y, ts = gameNow()) {
-    // Dimensional dark-plum wall blocks with velvet-red faces, brass trim and restrained neon.
-    const side = Math.max(4, TILE * .16);
-    const seed = (x * 92821 + y * 68917) >>> 0;
+    // Compact beveled wall block with neon club trim; all details stay inside the wall tile.
+    const side = Math.max(4, TILE * .13);
     ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.fillRect(px + 2, py + side, TILE, TILE - side + 1);
+    ctx.fillStyle = '#3b1b40';
+    ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - side - 1);
+    ctx.fillStyle = '#100a1b';
+    ctx.beginPath(); ctx.moveTo(px+1,py+TILE-side); ctx.lineTo(px+TILE-1,py+TILE-side); ctx.lineTo(px+TILE-1,py+TILE-2); ctx.lineTo(px+side,py+TILE-2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#24112d'; ctx.beginPath(); ctx.moveTo(px+TILE-side,py+2); ctx.lineTo(px+TILE-2,py+side); ctx.lineTo(px+TILE-2,py+TILE-2); ctx.lineTo(px+TILE-side,py+TILE-side); ctx.closePath(); ctx.fill();
+    // Cool neon edge instead of the previous gold palace-like trim.
+    ctx.strokeStyle = (((x+y)&1) ? 'rgba(0,210,255,.78)' : 'rgba(255,45,165,.82)');
+    ctx.lineWidth = Math.max(1.2, TILE*.035);
+    ctx.shadowBlur = IS_TOUCH ? 3 : 5;
+    ctx.beginPath(); ctx.moveTo(px+3,py+3); ctx.lineTo(px+TILE-4,py+3); ctx.lineTo(px+TILE-4,py+TILE-side-2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,65,180,0.42)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px+4,py+TILE-side-3); ctx.lineTo(px+TILE-side-2,py+TILE-side-3); ctx.stroke();
 
-    ctx.fillStyle='rgba(0,0,0,.52)';
-    ctx.fillRect(px+2,py+side,TILE,TILE-side+1);
-
-    const face=ctx.createLinearGradient(px,py,px+TILE,py+TILE);
-    face.addColorStop(0,'#67304b');
-    face.addColorStop(.34,'#48203d');
-    face.addColorStop(1,'#211327');
-    ctx.fillStyle=face;
-    ctx.fillRect(px+1,py+1,TILE-2,TILE-side-1);
-
-    // Recessed lower plinth and right-hand bevel create visible height.
-    ctx.fillStyle='#160d20';
-    ctx.beginPath();ctx.moveTo(px+1,py+TILE-side);ctx.lineTo(px+TILE-1,py+TILE-side);ctx.lineTo(px+TILE-1,py+TILE-2);ctx.lineTo(px+side,py+TILE-2);ctx.closePath();ctx.fill();
-    const bevel=ctx.createLinearGradient(px+TILE-side,py,px+TILE,py+TILE);
-    bevel.addColorStop(0,'#3b1b38');bevel.addColorStop(1,'#100b1b');
-    ctx.fillStyle=bevel;
-    ctx.beginPath();ctx.moveTo(px+TILE-side,py+2);ctx.lineTo(px+TILE-2,py+side);ctx.lineTo(px+TILE-2,py+TILE-2);ctx.lineTo(px+TILE-side,py+TILE-side);ctx.closePath();ctx.fill();
-
-    // Brass cap and fine warm highlights.
-    ctx.fillStyle='rgba(226,181,104,.82)';
-    ctx.fillRect(px+2,py+2,TILE-4,Math.max(1.4,TILE*.045));
-    ctx.fillStyle='rgba(255,224,164,.48)';
-    ctx.fillRect(px+3,py+3,TILE-6,Math.max(1,TILE*.018));
-    ctx.strokeStyle='rgba(215,166,91,.62)';
-    ctx.lineWidth=Math.max(1,TILE*.026);
-    ctx.beginPath();ctx.moveTo(px+3,py+TILE-side-2);ctx.lineTo(px+TILE-side-2,py+TILE-side-2);ctx.stroke();
-
-    // Narrow magenta neon inset; alternate with brass to avoid a noisy checkerboard.
-    if(seed%3!==0){
-        ctx.strokeStyle='rgba(255,62,139,.78)';
-        ctx.lineWidth=Math.max(1,TILE*.025);
-        ctx.shadowColor='#ff347f';ctx.shadowBlur=IS_TOUCH?2:4;
-        ctx.beginPath();ctx.moveTo(px+4,py+TILE*.18);ctx.lineTo(px+4,py+TILE-side-5);ctx.stroke();
-        ctx.shadowBlur=0;
-    }
-    ctx.strokeStyle='rgba(255,220,165,.20)';
-    ctx.lineWidth=1;
-    ctx.strokeRect(px+2.5,py+5,TILE-5,TILE-side-7);
-
-    // Occasional small brass wall studs.
-    if(seed%5===0){
-        const cx=px+TILE*.76,cy=py+TILE*.34,r=Math.max(1.2,TILE*.035);
-        ctx.fillStyle='#e3bd78';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
-        ctx.fillStyle='rgba(255,242,202,.72)';ctx.beginPath();ctx.arc(cx-r*.25,cy-r*.25,r*.28,0,Math.PI*2);ctx.fill();
+    const ornamentSeed = (x * 92821 + y * 68917) >>> 0;
+    const touchesWalkway = (MAP[y-1] && MAP[y-1][x] !== 1 && MAP[y-1][x] !== 8) ||
+        (MAP[y+1] && MAP[y+1][x] !== 1 && MAP[y+1][x] !== 8) ||
+        (MAP[y] && MAP[y][x-1] !== 1 && MAP[y][x-1] !== 8) ||
+        (MAP[y] && MAP[y][x+1] !== 1 && MAP[y][x+1] !== 8);
+    if (touchesWalkway && ornamentSeed % 17 === 0) {
+        // Slim neon wall panel, embedded in the wall and never in the corridor.
+        const cx = px + TILE*.5, cy = py + TILE*.48;
+        const hue = ornamentSeed % 2 ? '#ff36a8' : '#20d9ff';
+        ctx.globalAlpha = .82;
+        ctx.shadowColor = hue; ctx.shadowBlur = IS_TOUCH ? 3 : 6;
+        ctx.fillStyle = 'rgba(12,7,24,.92)';
+        ctx.fillRect(cx-TILE*.19, cy-TILE*.25, TILE*.38, TILE*.5);
+        ctx.strokeStyle = hue; ctx.lineWidth = Math.max(1.2,TILE*.04);
+        ctx.strokeRect(cx-TILE*.19, cy-TILE*.25, TILE*.38, TILE*.5);
+        ctx.fillStyle = hue;
+        ctx.fillRect(cx-TILE*.105, cy-TILE*.16, TILE*.21, TILE*.32);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    } else if (touchesWalkway && ornamentSeed % 11 === 0) {
+        // Small iridescent club-light disc embedded in the wall.
+        const cx = px + TILE*.5, cy = py + TILE*.48;
+        const hue = ornamentSeed % 2 ? '#ff42b5' : '#27dfff';
+        ctx.globalAlpha = .78; ctx.shadowColor = hue; ctx.shadowBlur = IS_TOUCH ? 3 : 5;
+        ctx.fillStyle = '#160d25'; ctx.beginPath(); ctx.arc(cx,cy,TILE*.14,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle = hue; ctx.lineWidth = Math.max(1.2,TILE*.035);
+        ctx.beginPath(); ctx.arc(cx,cy,TILE*.14,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle = '#d7c8ff'; ctx.beginPath(); ctx.arc(cx,cy,TILE*.035,0,Math.PI*2); ctx.fill();
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
     }
     ctx.restore();
 }
