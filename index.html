@@ -1642,6 +1642,7 @@ function drawClubOuterBackdrop(ts = performance.now()) {
     ctx.strokeStyle='rgba(255,45,175,.78)'; ctx.shadowColor='#ff2da8'; ctx.strokeRect(-TILE*.24,-TILE*.24,mapW+TILE*.48,mapH+TILE*.48);
     ctx.strokeStyle='rgba(0,205,255,.55)'; ctx.shadowColor='#00cfff'; ctx.lineWidth=1.5; ctx.strokeRect(-TILE*.38,-TILE*.38,mapW+TILE*.76,mapH+TILE*.76);
     ctx.restore();
+    ctx.restore(); // Restore the outer-backdrop clip before drawing the map and actors.
 }
 
 function drawCoin(px, py) {const cx=px+TILE/2,cy=py+TILE/2,r=Math.max(IS_TOUCH?2.9:2.6,TILE*(IS_TOUCH?.122:.105));ctx.fillStyle='#87500b';ctx.beginPath();ctx.ellipse(cx+1,cy+1,r*1.04,r*.84,-.18,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d49a32';ctx.beginPath();ctx.ellipse(cx,cy,r,r*.82,-.18,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(255,230,165,.95)';ctx.lineWidth=Math.max(1,TILE*.029);ctx.stroke();ctx.strokeStyle='rgba(255,250,220,.85)';ctx.lineWidth=Math.max(.8,TILE*.019);ctx.beginPath();ctx.moveTo(cx,cy-r*.48);ctx.lineTo(cx,cy+r*.48);ctx.stroke();}
