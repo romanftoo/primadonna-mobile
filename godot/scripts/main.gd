@@ -42,6 +42,7 @@ var enemy_clocks := [0.0, 0.0, 0.0]
 var elapsed := 0.0
 var hunt_until := 0.0
 var speed_until := 0.0
+var vodka_respawn_at: Array[float] = []
 var safe_until := 0.0
 var enemy_respawn_at := [-1.0, -1.0, -1.0]
 var game_state := "intro"
@@ -95,6 +96,7 @@ func _reset_level() -> void:
 	enemy_clocks = [0.0, 0.0, 0.0]
 	hunt_until = 0.0
 	speed_until = 0.0
+	vodka_respawn_at.clear()
 	safe_until = SAFE_START_DURATION
 	enemy_respawn_at = [-1.0, -1.0, -1.0]
 	game_state = "playing"
@@ -113,6 +115,11 @@ func _process(delta: float) -> void:
 	if player_clock >= PLAYER_STEP * (0.90 if elapsed < speed_until else 1.0):
 		player_clock = 0.0
 		_move_player()
+	for i in range(vodka_respawn_at.size() - 1, -1, -1):
+		if elapsed >= vodka_respawn_at[i]:
+			var spawn_cell: Vector2i = [Vector2i(1, 3), Vector2i(17, 3), Vector2i(1, 13), Vector2i(17, 13)][i % 4]
+			map_data[spawn_cell.y][spawn_cell.x] = 4
+			vodka_respawn_at.remove_at(i)
 	for i in range(3):
 		var delay: float = ENEMY_STEPS[i]
 		if enemy_clocks[i] >= delay:
@@ -177,6 +184,13 @@ func _move_player() -> void:
 		coins_left -= 1
 		score += 10
 		_play_sfx("eat.mp3")
+	elif tile == 4:
+		map_data[target.y][target.x] = 2
+		score += 50
+		hunt_until = elapsed + HUNT_DURATION
+		speed_until = elapsed + SPEED_DURATION
+		vodka_respawn_at.append(elapsed + 12.0)
+		_play_sfx("booster_vodka.mp3")
 	elif tile == 2:
 		# The special central floor remains walkable and has no coin.
 		pass
@@ -210,10 +224,7 @@ func _move_enemy(index: int) -> void:
 		if occupied:
 			continue
 		var distance := abs(candidate.x - player_cell.x) + abs(candidate.y - player_cell.y)
-		if hunt_until > elapsed and distance < 999999:
-			# During the vodka hunt, enemies try to keep away.
-			distance = -distance
-		if distance < best_distance:
+				if distance < best_distance:
 			best_distance = distance
 			best = candidate
 	enemies[index]["cell"] = best
@@ -269,7 +280,10 @@ func _draw() -> void:
 			elif value == 2:
 				draw_rect(rect, Color("#302237"))
 			if value == 4:
-				draw_circle(rect.get_center(), tile_size * 0.12, Color("#a45d7e"))
+				if textures.has("vodka.png"):
+					draw_texture_rect(textures["vodka.png"], rect.grow(-tile_size * 0.12), false)
+				else:
+					draw_circle(rect.get_center(), tile_size * 0.18, Color("#a45d7e"))
 	for i in range(enemies.size()):
 		if enemies[i]["active"]:
 			_draw_actor(origin, tile_size, enemies[i]["cell"], ["enemy1.png", "enemy2.png", "enemy3.png"][i], Color("#d34d61"))
