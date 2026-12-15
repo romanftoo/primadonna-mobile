@@ -423,7 +423,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.15</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.16</div></div>
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> НАЧАТЬ ШОУ</button>
         <button id="survival-start-btn" class="secondary-btn" style="width:100%;min-height:50px;border-color:#c49b58;background:linear-gradient(180deg,rgba(75,35,48,.96),rgba(25,10,20,.98));color:#f5dfad;">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
@@ -955,7 +955,7 @@ function isPlayerProtectedInSaveRoom(ts) { if(currentLevelKey==='survival')retur
 function isSurvivalSafeRoomCell(x,y){return currentLevelKey==='survival'&&((x>=2&&x<=6&&y>=2&&y<=6)||(x===4&&y===7));}
 const joyZone = document.getElementById('joystick-zone'); const joyBase = document.getElementById('joystick-base'); const joyStick = document.getElementById('joystick-stick');
 let joyActive = false, joyStartX = 0, joyStartY = 0; let joyCurrentDir = { x: 0, y: 0 }; const JOY_DEADZONE = 18, JOY_MAX_RADIUS = 60;
-function mobileAdjustedDelay(delay, speedFactor) { return IS_TOUCH ? delay / speedFactor : delay; }
+function mobileAdjustedDelay(delay, speedFactor) { return IS_TOUCH ? (delay / speedFactor) / 0.95 : delay; } // общий мобильный темп на 5% медленнее для врагов и боссов
 function setMobileDir(dx, dy) { if(!gameRunning || isPaused) return; if(player.nextDir.x === dx && player.nextDir.y === dy) return; player.nextDir = { x: dx, y: dy }; }
 function joyStart(e) { if(!gameRunning || isPaused) return; e.preventDefault(); const t = e.touches ? e.touches[0] : e; joyActive = true; joyStartX = t.clientX; joyStartY = t.clientY; joyCurrentDir = { x: 0, y: 0 }; joyBase.style.left = t.clientX + 'px'; joyBase.style.top = t.clientY + 'px'; joyBase.classList.add('active'); joyStick.style.transform = 'translate(0,0)'; }
 function joyMove(e) { if(!joyActive) return; e.preventDefault(); const t = e.touches ? e.touches[0] : e; let dx = t.clientX - joyStartX, dy = t.clientY - joyStartY; const dist = Math.sqrt(dx*dx + dy*dy); let vx = dx, vy = dy; if(dist > JOY_MAX_RADIUS) { const k = JOY_MAX_RADIUS/dist; vx = dx*k; vy = dy*k; } joyStick.style.transform = `translate(${vx}px, ${vy}px)`; if(dist < JOY_DEADZONE) return; let dirX = 0, dirY = 0; if(Math.abs(dx) > Math.abs(dy)) dirX = dx > 0 ? 1 : -1; else dirY = dy > 0 ? 1 : -1; if(dirX !== joyCurrentDir.x || dirY !== joyCurrentDir.y) { joyCurrentDir = { x: dirX, y: dirY }; setMobileDir(dirX, dirY); } }
@@ -1072,7 +1072,8 @@ function updatePlayer(ts) {
     if (isPaused || bossDefeated) return;
     if(currentLevelKey==='survival' && ts<survivalWaveBreakUntil)return;
     const baseDelay = 110/0.85;
-    const speedPassActive=currentLevelKey==='survival'&&ts<survivalSpeedBoostUntil; const delay = speedPassActive ? baseDelay/1.20 : (ts < vodkaSpeedBoostUntil ? baseDelay / 1.10 : baseDelay); // отдельный бустер скорости: +20% на 5 секунд
+    const speedPassActive=currentLevelKey==='survival'&&ts<survivalSpeedBoostUntil; const baseBoostedDelay = speedPassActive ? baseDelay/1.20 : (ts < vodkaSpeedBoostUntil ? baseDelay / 1.10 : baseDelay); // отдельный бустер скорости: +20% на 5 секунд
+    const delay = IS_TOUCH ? baseBoostedDelay/(0.95*0.95) : baseBoostedDelay; // мобильный темп: все на 5% медленнее, герой дополнительно на 5%
     if (ts - playerMoveTime < delay) return;
 
     const kd = getDir();
@@ -1223,7 +1224,7 @@ function updatePlayer(ts) {
         if (currentLevelKey==='level1') checkLevel1Victory(); else if (currentLevelKey!=='survival' && dotsLeft <= 0 && !currentLevel.boss) winLevel();
     }
 }
-function updateEnemies(ts) { if(isPaused || bossDefeated || (currentLevelKey==='survival' && gameNow()<survivalWaveBreakUntil)) return; const safeActive = (ts - levelStartTime) < (currentLevel.safeStart ? currentLevel.safeStart.duration : 0); const introShelterActive=currentLevelKey==='survival'&&survivalIntroSafe&&player.x>=2&&player.x<=6&&player.y>=2&&player.y<=6; if(huntMode) { const rem = Math.max(0, huntEndTime-ts);  if(ts>huntEndTime) { huntMode=false;   if(currentLevelKey!=='survival'&&currentLevel.music.hunt) audio.switchToBg(); if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='stunned'){ document.getElementById('boss-message').textContent='АЛЛА СНОВА НАСТУПАЕТ — ИЩИ ВОДКУ'; document.getElementById('boss-message').style.display='block'; requestAnimationFrame(positionBossMessage); } } } enemies.forEach((en, idx) => { if(en.defeated)return; const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay; if(ts-en.lastMoveTime < mobileAdjustedDelay(currentLevelKey==='survival'?Math.max(205,myDelay):myDelay, 0.8)/0.85) return; if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; } if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) { const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y); if (distToPlayer <= 3) { if (!en.isGrowling) { en.isGrowling = true; if (audio.sfx.dogGrowl) { audio.sfx.dogGrowl.currentTime = 0; audio.sfx.dogGrowl.play().catch(()=>{}); } } } else { en.isGrowling = false; } } const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]; const valid=dirs.filter(d=>{ const nx=en.x+d.x, ny=en.y+d.y; if(!enemyCanMove(nx,ny)) return false; if(introShelterActive&&nx>=2&&nx<=6&&ny>=2&&ny<=6)return false; if(introShelterActive&&nx===4&&ny===7)return false; if(isSurvivalSafeRoomCell(nx,ny)&&isPlayerProtectedInSaveRoom(gameNow()))return false; if(safeActive && inSafeRect(nx,ny)) return false; if(enemies.some(o=>o!==en&&o.respawnTimer===0&&nx===o.x&&ny===o.y)) return false; if(boss && !bossDefeated && nx===boss.x && ny===boss.y) return false; const isBack=(d.x===-en.dir.x&&d.y===-en.dir.y); if(isBack&&dirs.some(dd=>dd!==d&&enemyCanMove(en.x+dd.x,en.y+dd.y)&&!enemies.some(o=>o!==en&&o.respawnTimer===0&&en.x+dd.x===o.x&&en.y+dd.y===o.y))) return false; return true; }); if(valid.length>0) { let chosen; const retreatDistance=getProtectedRoomDistance(en.x,en.y); if(!(currentLevelKey==='survival'&&introShelterActive)&&retreatDistance<=5){let best=-Infinity;valid.forEach(d=>{const distance=getProtectedRoomDistance(en.x+d.x,en.y+d.y);if(distance>best){best=distance;chosen=d;}});} else if(huntMode) { let b=valid[0], m=-Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b; } else { if(currentLevelKey==='survival'){const chasing=!introShelterActive&&Math.random()<0.32,chase=chasing?getPathDistanceMap(player.x,player.y):null;let bestScore=-Infinity;valid.forEach(d=>{const nx=en.x+d.x,ny=en.y+d.y,nearest=enemies.reduce((m,o)=>o!==en&&!o.defeated&&o.respawnTimer===0?Math.min(m,Math.abs(o.x-nx)+Math.abs(o.y-ny)):m,Infinity),crowd=enemies.reduce((n,o)=>n+(o!==en&&!o.defeated&&o.respawnTimer===0&&Math.abs(o.x-nx)+Math.abs(o.y-ny)<=2?1:0),0),pursuit=chasing?-pathDistance(chase,nx,ny)*1.1:0,score=pursuit+Math.min(nearest,8)*1.2-crowd*3.5+Math.random()*2.5;if(score>bestScore){bestScore=score;chosen=d;}});}else if(Math.random()<0.6){let b=valid[0],m=Infinity;valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y);if(dist<m){m=dist;b=d;}});chosen=b;}else chosen=valid[Math.floor(Math.random()*valid.length)];} en.dir=chosen; const nx=en.x+en.dir.x, ny=en.y+en.dir.y; if(nx===player.x&&ny===player.y) { if(huntMode&&ts<huntEndTime){eatEnemy(en,ts);return;} if(currentLevelKey==='survival'&&(ts<survivalInvulnerableUntil||ts<survivalSpeedBoostUntil)){en.lastMoveTime=ts;return;} else{if(currentLevelKey==='survival')survivalLoseLife(ts);else gameOver();return;} } en.x=nx; en.y=ny; en.walkUntil=ts+myDelay; } else { const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&enemyCanMove(en.x+d.x,en.y+d.y)); if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; en.walkUntil=ts+myDelay; } } en.lastMoveTime=ts; }); }
+function updateEnemies(ts) { if(isPaused || bossDefeated || (currentLevelKey==='survival' && gameNow()<survivalWaveBreakUntil)) return; const safeActive = (ts - levelStartTime) < (currentLevel.safeStart ? currentLevel.safeStart.duration : 0); const introShelterActive=currentLevelKey==='survival'&&survivalIntroSafe&&player.x>=2&&player.x<=6&&player.y>=2&&player.y<=6; if(huntMode) { const rem = Math.max(0, huntEndTime-ts);  if(ts>huntEndTime) { huntMode=false;   if(currentLevelKey!=='survival'&&currentLevel.music.hunt) audio.switchToBg(); if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='stunned'){ document.getElementById('boss-message').textContent='АЛЛА СНОВА НАСТУПАЕТ — ИЩИ ВОДКУ'; document.getElementById('boss-message').style.display='block'; requestAnimationFrame(positionBossMessage); } } } enemies.forEach((en, idx) => { if(en.defeated)return; const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay; if(ts-en.lastMoveTime < mobileAdjustedDelay(currentLevelKey==='survival'?Math.max(205,myDelay):myDelay, 0.8)/0.85) return; if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; } if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) { const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y); if (distToPlayer <= 3) { if (!en.isGrowling) { en.isGrowling = true; if (audio.sfx.dogGrowl) { audio.sfx.dogGrowl.currentTime = 0; audio.sfx.dogGrowl.play().catch(()=>{}); } } } else { en.isGrowling = false; } } const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]; const valid=dirs.filter(d=>{ const nx=en.x+d.x, ny=en.y+d.y; if(!enemyCanMove(nx,ny)) return false; if(introShelterActive&&nx>=2&&nx<=6&&ny>=2&&ny<=6)return false; if(introShelterActive&&nx===4&&ny===7)return false; if(isSurvivalSafeRoomCell(nx,ny)&&isPlayerProtectedInSaveRoom(gameNow()))return false; if(safeActive && inSafeRect(nx,ny)) return false; if(enemies.some(o=>o!==en&&o.respawnTimer===0&&nx===o.x&&ny===o.y)) return false; if(boss && !bossDefeated && nx===boss.x && ny===boss.y) return false; const isBack=(d.x===-en.dir.x&&d.y===-en.dir.y); if(isBack&&dirs.some(dd=>dd!==d&&enemyCanMove(en.x+dd.x,en.y+dd.y)&&!enemies.some(o=>o!==en&&o.respawnTimer===0&&en.x+dd.x===o.x&&en.y+dd.y===o.y))) return false; return true; }); if(valid.length>0) { let chosen; const retreatDistance=getProtectedRoomDistance(en.x,en.y); if(!(currentLevelKey==='survival'&&introShelterActive)&&retreatDistance<=5){let best=-Infinity;valid.forEach(d=>{const distance=getProtectedRoomDistance(en.x+d.x,en.y+d.y);if(distance>best){best=distance;chosen=d;}});} else if(huntMode) { let b=valid[0], m=-Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b; } else { if(currentLevelKey==='survival'){const firstWave=survivalWave===1,chasing=!introShelterActive&&(firstWave?Math.random()<0.88:Math.random()<0.32),chase=chasing?getPathDistanceMap(player.x,player.y):null;let bestScore=-Infinity;valid.forEach(d=>{const nx=en.x+d.x,ny=en.y+d.y,nearest=enemies.reduce((m,o)=>o!==en&&!o.defeated&&o.respawnTimer===0?Math.min(m,Math.abs(o.x-nx)+Math.abs(o.y-ny)):m,Infinity),crowd=enemies.reduce((n,o)=>n+(o!==en&&!o.defeated&&o.respawnTimer===0&&Math.abs(o.x-nx)+Math.abs(o.y-ny)<=2?1:0),0),pursuit=chasing?-pathDistance(chase,nx,ny)*(firstWave?3.0:1.1):0,score=pursuit+Math.min(nearest,8)*(firstWave?0.65:1.2)-crowd*(firstWave?2.5:3.5)+Math.random()*(firstWave?1.2:2.5);if(score>bestScore){bestScore=score;chosen=d;}});}else if(Math.random()<0.6){let b=valid[0],m=Infinity;valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y);if(dist<m){m=dist;b=d;}});chosen=b;}else chosen=valid[Math.floor(Math.random()*valid.length)];} en.dir=chosen; const nx=en.x+en.dir.x, ny=en.y+en.dir.y; if(nx===player.x&&ny===player.y) { if(huntMode&&ts<huntEndTime){eatEnemy(en,ts);return;} if(currentLevelKey==='survival'&&(ts<survivalInvulnerableUntil||ts<survivalSpeedBoostUntil)){en.lastMoveTime=ts;return;} else{if(currentLevelKey==='survival')survivalLoseLife(ts);else gameOver();return;} } en.x=nx; en.y=ny; en.walkUntil=ts+myDelay; } else { const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&enemyCanMove(en.x+d.x,en.y+d.y)); if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; en.walkUntil=ts+myDelay; } } en.lastMoveTime=ts; }); }
 function findBossStep(targetX,targetY, flee=false) {
     const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
     const bossInside=getSaveRoomIndex(boss.x,boss.y);
@@ -1438,7 +1439,7 @@ function updateBoss(ts) {
     }
     boss.lastMoveTime=ts;
 }
-function drawClubFloorTile(px, py, x, y, ts = 0) {
+function drawSurvivalClubFloorTile(px, py, x, y, ts = 0) {
     // Lightweight static club floor: avoid per-tile gradients and animated radial lights.
     const seed = (x * 73856093 ^ y * 19349663) >>> 0;
     ctx.fillStyle = (seed % 4 === 0) ? '#2b1428' : (seed % 3 === 0 ? '#241020' : '#1d0e1e');
@@ -1463,7 +1464,7 @@ function drawClubFloorTile(px, py, x, y, ts = 0) {
         ctx.stroke();
     }
 }
-function drawClubWallTile(px, py, x, y, ts = gameNow()) {
+function drawSurvivalClubWallTile(px, py, x, y, ts = gameNow()) {
     // Compact beveled wall block with neon club trim; all details stay inside the wall tile.
     const side = Math.max(4, TILE * .13);
     ctx.save();
@@ -1513,6 +1514,105 @@ function drawClubWallTile(px, py, x, y, ts = gameNow()) {
     }
     ctx.restore();
 }
+function drawClubFloorTile(px, py, x, y, ts = 0) {
+    // Rich illustrated burgundy floor; deterministic texture is baked into the static map cache.
+    const seed = (x * 73856093 ^ y * 19349663) >>> 0;
+    ctx.save();
+    const base = ctx.createLinearGradient(px, py, px + TILE, py + TILE);
+    base.addColorStop(0, seed % 4 === 0 ? '#482039' : '#35172f');
+    base.addColorStop(.52, seed % 3 === 0 ? '#291329' : '#2d142b');
+    base.addColorStop(1, '#1b1024');
+    ctx.fillStyle = base;
+    ctx.fillRect(px, py, TILE, TILE);
+
+    // Velvet-like central sheen and a subtle inset border.
+    const sheen = ctx.createRadialGradient(px + TILE*.34, py + TILE*.28, 1, px + TILE*.5, py + TILE*.5, TILE*.78);
+    sheen.addColorStop(0, 'rgba(190,72,105,.17)');
+    sheen.addColorStop(.55, 'rgba(105,37,77,.08)');
+    sheen.addColorStop(1, 'rgba(5,3,14,.22)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(px, py, TILE, TILE);
+
+    // Fine diagonal woven texture and occasional worn threads.
+    ctx.save();
+    ctx.beginPath(); ctx.rect(px+2, py+2, TILE-4, TILE-4); ctx.clip();
+    ctx.strokeStyle = 'rgba(236,160,169,.075)';
+    ctx.lineWidth = Math.max(.55, TILE*.012);
+    for(let k=0;k<4;k++){
+        const yy=py+TILE*(.18+k*.19);
+        ctx.beginPath(); ctx.moveTo(px+TILE*.08,yy); ctx.lineTo(px+TILE*.92,yy-TILE*.10); ctx.stroke();
+    }
+    if(seed%3===0){
+        ctx.strokeStyle='rgba(8,3,15,.20)';
+        ctx.beginPath();ctx.moveTo(px+TILE*.18,py+TILE*.12);ctx.lineTo(px+TILE*.78,py+TILE*.88);ctx.stroke();
+    }
+    if(seed%7===0){
+        ctx.fillStyle='rgba(222,164,101,.15)';
+        ctx.fillRect(px+TILE*(.18+(seed%4)*.08),py+TILE*.72,TILE*.22,Math.max(1,TILE*.025));
+    }
+    ctx.restore();
+
+    ctx.strokeStyle='rgba(9,4,16,.42)';
+    ctx.lineWidth=Math.max(.8,TILE*.018);
+    ctx.strokeRect(px+.5,py+.5,TILE-1,TILE-1);
+    ctx.strokeStyle='rgba(220,157,116,.075)';
+    ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(px+2,py+2);ctx.lineTo(px+TILE-3,py+2);ctx.moveTo(px+2,py+2);ctx.lineTo(px+2,py+TILE-3);ctx.stroke();
+    ctx.restore();
+}
+function drawClubWallTile(px, py, x, y, ts = gameNow()) {
+    // Dimensional dark-plum wall blocks with velvet-red faces, brass trim and restrained neon.
+    const side = Math.max(4, TILE * .16);
+    const seed = (x * 92821 + y * 68917) >>> 0;
+    ctx.save();
+
+    ctx.fillStyle='rgba(0,0,0,.52)';
+    ctx.fillRect(px+2,py+side,TILE,TILE-side+1);
+
+    const face=ctx.createLinearGradient(px,py,px+TILE,py+TILE);
+    face.addColorStop(0,'#67304b');
+    face.addColorStop(.34,'#48203d');
+    face.addColorStop(1,'#211327');
+    ctx.fillStyle=face;
+    ctx.fillRect(px+1,py+1,TILE-2,TILE-side-1);
+
+    // Recessed lower plinth and right-hand bevel create visible height.
+    ctx.fillStyle='#160d20';
+    ctx.beginPath();ctx.moveTo(px+1,py+TILE-side);ctx.lineTo(px+TILE-1,py+TILE-side);ctx.lineTo(px+TILE-1,py+TILE-2);ctx.lineTo(px+side,py+TILE-2);ctx.closePath();ctx.fill();
+    const bevel=ctx.createLinearGradient(px+TILE-side,py,px+TILE,py+TILE);
+    bevel.addColorStop(0,'#3b1b38');bevel.addColorStop(1,'#100b1b');
+    ctx.fillStyle=bevel;
+    ctx.beginPath();ctx.moveTo(px+TILE-side,py+2);ctx.lineTo(px+TILE-2,py+side);ctx.lineTo(px+TILE-2,py+TILE-2);ctx.lineTo(px+TILE-side,py+TILE-side);ctx.closePath();ctx.fill();
+
+    // Brass cap and fine warm highlights.
+    ctx.fillStyle='rgba(226,181,104,.82)';
+    ctx.fillRect(px+2,py+2,TILE-4,Math.max(1.4,TILE*.045));
+    ctx.fillStyle='rgba(255,224,164,.48)';
+    ctx.fillRect(px+3,py+3,TILE-6,Math.max(1,TILE*.018));
+    ctx.strokeStyle='rgba(215,166,91,.62)';
+    ctx.lineWidth=Math.max(1,TILE*.026);
+    ctx.beginPath();ctx.moveTo(px+3,py+TILE-side-2);ctx.lineTo(px+TILE-side-2,py+TILE-side-2);ctx.stroke();
+
+    // Narrow magenta neon inset; alternate with brass to avoid a noisy checkerboard.
+    if(seed%3!==0){
+        ctx.strokeStyle='rgba(255,62,139,.78)';
+        ctx.lineWidth=Math.max(1,TILE*.025);
+        ctx.shadowColor='#ff347f';ctx.shadowBlur=IS_TOUCH?2:4;
+        ctx.beginPath();ctx.moveTo(px+4,py+TILE*.18);ctx.lineTo(px+4,py+TILE-side-5);ctx.stroke();
+        ctx.shadowBlur=0;
+    }
+    ctx.strokeStyle='rgba(255,220,165,.20)';
+    ctx.lineWidth=1;
+    ctx.strokeRect(px+2.5,py+5,TILE-5,TILE-side-7);
+
+    // Occasional small brass wall studs.
+    if(seed%5===0){
+        const cx=px+TILE*.76,cy=py+TILE*.34,r=Math.max(1.2,TILE*.035);
+        ctx.fillStyle='#e3bd78';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(255,242,202,.72)';ctx.beginPath();ctx.arc(cx-r*.25,cy-r*.25,r*.28,0,Math.PI*2);ctx.fill();
+    }
+    ctx.restore();
+}
 function drawClubDecor(ts = gameNow()) {
     if (currentLevelKey !== 'level1') return;
     const wallRect = (x, y, w, h) => {
@@ -1542,7 +1642,7 @@ function drawClubDecor(ts = gameNow()) {
         const x=px(1)+TILE*.12,y=py(2)+TILE*.13,w=TILE*1.76,h=TILE*1.72;
         ctx.save(); ctx.shadowColor='#ff168e'; ctx.shadowBlur=TILE*.18;
         ctx.fillStyle='#170b19'; ctx.beginPath(); ctx.roundRect(x-2,y+TILE*.12,w+4,h-TILE*.02,TILE*.22); ctx.fill();
-        const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,'#a52d62'); g.addColorStop(.55,'#641638'); g.addColorStop(1,'#351027');
+        const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,'#c34b60'); g.addColorStop(.55,'#842641'); g.addColorStop(1,'#3b142c');
         ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(x,y,w,h-TILE*.16,TILE*.2); ctx.fill();
         ctx.fillStyle='rgba(255,135,190,.25)'; ctx.fillRect(x+TILE*.12,y+TILE*.18,w-TILE*.24,TILE*.12);
         ctx.strokeStyle='rgba(255,160,210,.65)'; ctx.lineWidth=1.2; ctx.stroke();
@@ -1558,7 +1658,7 @@ function drawClubDecor(ts = gameNow()) {
         const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,'#4c1748'); g.addColorStop(.45,'#21152f'); g.addColorStop(1,'#101323');
         ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(x+TILE*.06,y+TILE*.06,w-TILE*.12,h-TILE*.12,TILE*.13); ctx.fill();
         ctx.strokeStyle='#ff42b6'; ctx.lineWidth=Math.max(1.5,TILE*.05); ctx.stroke();
-        ctx.strokeStyle='#23dfff'; ctx.lineWidth=Math.max(1,TILE*.035); ctx.beginPath(); ctx.moveTo(x+TILE*.14,y+h-TILE*.22); ctx.lineTo(x+w-TILE*.14,y+h-TILE*.22); ctx.stroke();
+        ctx.strokeStyle='#e3b967'; ctx.lineWidth=Math.max(1.2,TILE*.04); ctx.beginPath(); ctx.moveTo(x+TILE*.14,y+h-TILE*.22); ctx.lineTo(x+w-TILE*.14,y+h-TILE*.22); ctx.stroke();
         // Small bottle silhouettes on the back counter.
         for(let i=0;i<5;i++) { const bx=x+TILE*(.32+i*.48), by=y+TILE*.34+(i%2)*2;
             ctx.fillStyle=['#a8e4ff','#e5b34d','#b9efc8','#e88bd2','#8ec8ff'][i];
@@ -1579,9 +1679,16 @@ function drawClubDecor(ts = gameNow()) {
         const x=px(15)+TILE*.12,y=py(2)+TILE*.16,w=TILE*1.76,h=TILE*1.65;
         ctx.save(); ctx.shadowColor='#ff2e9c'; ctx.shadowBlur=TILE*.16;
         ctx.fillStyle='#251020'; ctx.beginPath(); ctx.roundRect(x,y,w,h,TILE*.2); ctx.fill();
-        ctx.fillStyle='#72234d'; ctx.beginPath(); ctx.roundRect(x+TILE*.12,y+TILE*.12,w-TILE*.24,h-TILE*.3,TILE*.16); ctx.fill();
-        ctx.strokeStyle='#ff6fc5'; ctx.lineWidth=1.2; ctx.stroke();
+        ctx.fillStyle='#922b4a'; ctx.beginPath(); ctx.roundRect(x+TILE*.12,y+TILE*.12,w-TILE*.24,h-TILE*.3,TILE*.16); ctx.fill();
+        ctx.strokeStyle='#e5b969'; ctx.lineWidth=1.5; ctx.stroke();
         ctx.fillStyle='#160d20'; ctx.fillRect(x+TILE*.16,y+h-TILE*.26,w-TILE*.32,TILE*.12);
+        // Small round brass cocktail table, fully inside the solid-wall VIP alcove.
+        const tx=x+w*.70,ty=y+h*.63;
+        ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(tx+2,ty+TILE*.10,TILE*.25,TILE*.13,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#c99a55';ctx.lineWidth=Math.max(1.4,TILE*.045);ctx.beginPath();ctx.moveTo(tx,ty-TILE*.02);ctx.lineTo(tx,ty+TILE*.20);ctx.stroke();
+        const tg=ctx.createRadialGradient(tx-TILE*.06,ty-TILE*.05,1,tx,ty,TILE*.27);tg.addColorStop(0,'#f1d18c');tg.addColorStop(.45,'#a96a42');tg.addColorStop(1,'#4a1b32');
+        ctx.fillStyle=tg;ctx.beginPath();ctx.ellipse(tx,ty,TILE*.25,TILE*.14,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#f0ca7a';ctx.lineWidth=Math.max(1,TILE*.03);ctx.stroke();
         ctx.restore();
     }
 
@@ -1919,7 +2026,7 @@ function drawLevel3RoomHighlights(ts){
 
 }
 function drawMap(ts = gameNow(), staticOnly = false) {
-    if(!staticOnly&&(currentLevelKey==='level2'||currentLevelKey==='level3')){
+    if(!staticOnly&&(currentLevelKey==='level1'||currentLevelKey==='level2'||currentLevelKey==='level3')){
         const cacheKey=currentLevelKey+':'+TILE+':'+COLS+':'+ROWS;
         if(!staticMapCache||staticMapCache.key!==cacheKey){
             const layer=document.createElement('canvas');
@@ -1950,7 +2057,7 @@ function drawMap(ts = gameNow(), staticOnly = false) {
     for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) {
         const c=MAP[y][x], px=x*TILE, py=y*TILE;
         if(c!==1 && c!==8) {
-            if (currentLevelKey === 'level1') drawClubFloorTile(px, py, x, y, ts); else if(currentLevelKey==='survival'){if(survivalStyle===0)drawClubFloorTile(px,py,x,y,ts);else{const seed=(x*73856093^y*19349663)>>>0;if(survivalStyle===2)drawGhoulFloorTile(px,py,x,y);else{ctx.fillStyle=(x+y)%2?'#593323':'#48291f';ctx.fillRect(px,py,TILE,TILE);ctx.fillStyle='rgba(230,166,105,.12)';ctx.fillRect(px+TILE*.12,py+TILE*(.2+(seed%4)*.12),TILE*.6,Math.max(1,TILE*.025));}}}
+            if (currentLevelKey === 'level1') drawClubFloorTile(px, py, x, y, ts); else if(currentLevelKey==='survival'){if(survivalStyle===0)drawSurvivalClubFloorTile(px,py,x,y,ts);else{const seed=(x*73856093^y*19349663)>>>0;if(survivalStyle===2)drawGhoulFloorTile(px,py,x,y);else{ctx.fillStyle=(x+y)%2?'#593323':'#48291f';ctx.fillRect(px,py,TILE,TILE);ctx.fillStyle='rgba(230,166,105,.12)';ctx.fillRect(px+TILE*.12,py+TILE*(.2+(seed%4)*.12),TILE*.6,Math.max(1,TILE*.025));}}}
             else {
                 let floor = currentLevelKey==='level2' ? ((x+y)%2===0 ? '#593323' : '#48291f') : '#170914';
                 if(currentLevelKey==='level2') {
@@ -1978,7 +2085,7 @@ function drawMap(ts = gameNow(), staticOnly = false) {
         }
         if(c===1) {
             if (currentLevelKey === 'level1') drawClubWallTile(px, py, x, y, ts); else if(currentLevelKey==='survival'){
-                if(survivalStyle===0)drawClubWallTile(px,py,x,y,ts);
+                if(survivalStyle===0)drawSurvivalClubWallTile(px,py,x,y,ts);
                 else if(survivalStyle===2)drawGhoulWallTile(px,py,x,y,'ghoul');
                 else {const side=Math.max(4,TILE*.14),seed=(x*92821+y*68917)>>>0;ctx.save();ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(px+2,py+side,TILE-1,TILE-side);const plaster=ctx.createLinearGradient(px,py,px+TILE,py+TILE);plaster.addColorStop(0,seed%2?'#c5a982':'#b99b76');plaster.addColorStop(.58,'#a98a68');plaster.addColorStop(1,'#8e7057');ctx.fillStyle=plaster;ctx.fillRect(px+1,py+1,TILE-2,TILE-side);ctx.fillStyle='#281914';ctx.fillRect(px+1,py+TILE-side,TILE-2,side-1);ctx.fillStyle='rgba(220,178,128,.72)';ctx.fillRect(px+2,py+TILE-side,TILE-4,Math.max(1,side*.2));ctx.strokeStyle='rgba(244,220,184,.72)';ctx.lineWidth=Math.max(1,TILE*.03);ctx.strokeRect(px+1,py+1,TILE-2,TILE-side-1);ctx.strokeStyle='rgba(54,34,25,.30)';ctx.lineWidth=Math.max(1,TILE*.018);ctx.beginPath();ctx.moveTo(px+TILE*.12,py+TILE*.34);ctx.lineTo(px+TILE*.88,py+TILE*.34);ctx.moveTo(px+TILE*.28,py+TILE*.62);ctx.lineTo(px+TILE*.76,py+TILE*.62);ctx.stroke();if(seed%3===0){ctx.strokeStyle='rgba(245,224,190,.42)';ctx.beginPath();ctx.moveTo(px+TILE*.18,py+TILE*.18);ctx.lineTo(px+TILE*.31,py+TILE*.28);ctx.lineTo(px+TILE*.25,py+TILE*.40);ctx.stroke();}if(seed%2===0){ctx.fillStyle='rgba(255,231,194,.23)';ctx.fillRect(px+TILE*.18,py+TILE*.22,TILE*.48,Math.max(1,TILE*.035));}ctx.restore();}
             }
