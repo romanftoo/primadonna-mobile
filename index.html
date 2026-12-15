@@ -423,7 +423,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.08</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.09</div></div>
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> НАЧАТЬ ШОУ</button>
         <button id="survival-start-btn" class="secondary-btn" style="width:100%;min-height:50px;border-color:#c49b58;background:linear-gradient(180deg,rgba(75,35,48,.96),rgba(25,10,20,.98));color:#f5dfad;">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
@@ -890,7 +890,8 @@ function renderHighscores() { let s=[]; try{s=JSON.parse(localStorage.getItem('p
 function renderLevelButtons(showHelpMode = false) { const c = document.getElementById('level-buttons'); c.innerHTML = ''; Object.keys(LEVELS).forEach((key,i) => { const unlocked = isLevelUnlocked(key); const btn = document.createElement('button'); btn.className = 'level-btn' + (unlocked?'':' locked'); if (showHelpMode) { btn.innerHTML = `Уровень ${i+1}: ${LEVELS[key].name}`; btn.addEventListener('click', () => { document.getElementById('level-select').style.display = 'none'; document.getElementById('rules-level-name').textContent = `УРОВЕНЬ ${i+1}: ${LEVELS[key].name}`; document.getElementById('rules-text').textContent = LEVELS[key].help || 'Правила не заданы'; document.getElementById('level-rules-screen').style.display = 'flex'; }); } else { if(unlocked) { btn.innerHTML = `Уровень ${i+1}: ${LEVELS[key].name}`; btn.addEventListener('click', () => startGame(key)); } else { btn.innerHTML = `Уровень ${i+1}: ???<span class="level-sub">Пройди предыдущий</span>`; } } c.appendChild(btn); }); }
 const IS_TOUCH = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
 let TILE = IS_TOUCH ? 30 : 50; let DPR = Math.min(window.devicePixelRatio || 1, 2);
-const canvas = document.getElementById('gameCanvas'); const ctx = canvas.getContext('2d');
+const canvas = document.getElementById('gameCanvas'); let ctx = canvas.getContext('2d');
+let staticMapCache = null;
 let cameraX = 0, cameraY = 0; let COLS, ROWS; let HEAD_SIZE = Math.round(TILE * 1.5); let HEAD_OFFSET = (HEAD_SIZE-TILE)/2;
 let score=0, gameRunning=false, dotsLeft=0; let comboKillCount=0,comboLastKillAt=0; const COMBO_WINDOW=3500; let survivalBloodMarks=[]; let playerMoveTime=0, huntMode=false, huntEndTime=0, vodkaSpeedBoostUntil=0, shakeTimer=0; let vodkaEffectStartedAt=0, vodkaEffectDuration=0, vodkaWarningPlayed=false; let isPaused=false, pauseStartedAt=0, godModeEnabled=false, enemiesEatenInHunt=0;
 let MAP=[], levelStartTime=0, safeRect=null; let boss=null, bossPhase=1, collectedItems=0, allaAwake=false, bossDefeated=false, bossVictoryTimer=0; let lastFrameTime = 0; let dogGrowlActive = false;
@@ -1883,7 +1884,65 @@ function drawGhoulDecor(ts=performance.now()) {
         ctx.restore();
     });
 }
-function drawMap(ts = performance.now()) {
+function drawLevel3RoomHighlights(ts){
+    if (currentLevelKey === 'level3') {
+        SAVE_ROOMS.forEach((r, i) => {
+            const active = i === saveRoomIndex;
+            const protectedNow = active && isPlayerProtectedInSaveRoom(ts);
+            const x = (r.x1 + 1) * TILE, y = (r.y1 + 1) * TILE, w = 5 * TILE, h = 5 * TILE;
+            ctx.save();
+            ctx.fillStyle = protectedNow ? 'rgba(186,145,112,0.16)' : 'rgba(28,26,24,0.12)';
+            ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = protectedNow ? '#d9bd91' : '#77716a';
+            ctx.lineWidth = Math.max(2, TILE * 0.055);
+            ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = protectedNow ? 7 : 2;
+            ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
+            ctx.shadowBlur = 0;
+            // A battered cellar plaque; the protection timer remains readable.
+            const signW = Math.min(w - TILE*.55, TILE*4.25), signH = TILE*.78;
+            const signX = x + (w-signW)/2, signY = y + TILE*.22;
+            ctx.fillStyle = 'rgba(35,32,28,.96)';
+            ctx.fillRect(signX, signY, signW, signH);
+            ctx.strokeStyle = protectedNow ? '#d9bd91' : '#81796d';
+            ctx.lineWidth = Math.max(1.2,TILE*.035);
+            ctx.strokeRect(signX+1, signY+1, signW-2, signH-2);
+            ctx.strokeStyle = 'rgba(220,207,184,.22)'; ctx.lineWidth = 1;
+            ctx.strokeRect(signX+4, signY+4, signW-8, signH-8);
+            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+            ctx.font = `bold ${Math.max(9, TILE * 0.27)}px Georgia,serif`;
+            ctx.fillStyle = protectedNow ? '#f5dfb9' : '#d2c7b5';
+            const label = active ? `УКРЫТИЕ ${Math.max(0, (saveRoomProtectionUntil-ts)/1000).toFixed(1)} С` : 'УКРЫТИЕ';
+            ctx.fillText(label, x + w/2, signY + signH/2);
+            ctx.restore();
+        });
+    }
+
+}
+function drawMap(ts = performance.now(), staticOnly = false) {
+    if(!staticOnly&&(currentLevelKey==='level2'||currentLevelKey==='level3')){
+        const cacheKey=currentLevelKey+':'+TILE+':'+COLS+':'+ROWS;
+        if(!staticMapCache||staticMapCache.key!==cacheKey){
+            const layer=document.createElement('canvas');
+            layer.width=COLS*TILE;layer.height=ROWS*TILE;
+            const layerCtx=layer.getContext('2d');
+            if(layerCtx){
+                const mainCtx=ctx;
+                try{ctx=layerCtx;ctx.imageSmoothingEnabled=true;drawMap(ts,true);}
+                finally{ctx=mainCtx;}
+                staticMapCache={key:cacheKey,canvas:layer};
+            }
+        }
+        if(staticMapCache&&staticMapCache.key===cacheKey&&staticMapCache.canvas){
+            ctx.drawImage(staticMapCache.canvas,0,0);
+            for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+                const c=MAP[y][x],px=x*TILE,py=y*TILE;
+                if(c===0)drawCoin(px,py);
+                else if(c===6){ctx.save();const cx=px+TILE/2,cy=py+TILE/2;ctx.fillStyle='#f6d77a';ctx.strokeStyle='#fff0bd';ctx.lineWidth=Math.max(1,TILE*.045);ctx.shadowColor='#e8b94f';ctx.shadowBlur=TILE*.22;ctx.beginPath();ctx.arc(cx,cy,TILE*.27,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?TILE*.11:TILE*.22,xx=cx+Math.cos(a)*r,yy=cy+Math.sin(a)*r;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();ctx.fillStyle='#5a351c';ctx.fill();ctx.restore();}
+            }
+            if(currentLevelKey==='level3')drawLevel3RoomHighlights(ts);
+            return;
+        }
+    }
     const p = currentLevel.palette || { wallFill:'#1a1025', wallStroke:'#4a3b69', wallGlow:'#6c5ce7' };
     ctx.fillStyle = p.bg || '#080410'; ctx.fillRect(0,0,COLS*TILE,ROWS*TILE);
     for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) {
@@ -1934,43 +1993,13 @@ function drawMap(ts = performance.now()) {
                 ctx.restore();
             } else if(currentLevelKey==='level3') drawGhoulWallTile(px,py,x,y,false); else { ctx.fillStyle=p.wallFill; ctx.fillRect(px,py,TILE,TILE); ctx.strokeStyle=p.wallStroke; ctx.lineWidth=1; ctx.shadowColor=p.wallGlow; ctx.shadowBlur=8; ctx.strokeRect(px+1,py+1,TILE-2,TILE-2); ctx.shadowBlur=0; }
         }
-        else if(c===0) { drawCoin(px, py); }
-        else if(c===6) { ctx.save();const cx=px+TILE/2,cy=py+TILE/2;ctx.fillStyle='#f6d77a';ctx.strokeStyle='#fff0bd';ctx.lineWidth=Math.max(1,TILE*.045);ctx.shadowColor='#e8b94f';ctx.shadowBlur=TILE*.22;ctx.beginPath();ctx.arc(cx,cy,TILE*.27,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?TILE*.11:TILE*.22,xx=cx+Math.cos(a)*r,yy=cy+Math.sin(a)*r;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();ctx.fillStyle='#5a351c';ctx.fill();ctx.restore();}
+        else if(c===0) { if(!staticOnly)drawCoin(px, py); }
+        else if(c===6) { if(!staticOnly){ctx.save();const cx=px+TILE/2,cy=py+TILE/2;ctx.fillStyle='#f6d77a';ctx.strokeStyle='#fff0bd';ctx.lineWidth=Math.max(1,TILE*.045);ctx.shadowColor='#e8b94f';ctx.shadowBlur=TILE*.22;ctx.beginPath();ctx.arc(cx,cy,TILE*.27,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?TILE*.11:TILE*.22,xx=cx+Math.cos(a)*r,yy=cy+Math.sin(a)*r;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();ctx.fillStyle='#5a351c';ctx.fill();ctx.restore();}}
         else if(c===3) { ctx.fillStyle='rgba(0,210,255,0.07)'; ctx.fillRect(px,py,TILE,TILE); ctx.strokeStyle='rgba(0,210,255,0.18)'; ctx.lineWidth=1; ctx.strokeRect(px+1,py+1,TILE-2,TILE-2); }
         else if(c===8) { if(currentLevelKey==='level3') drawGhoulWallTile(px,py,x,y,true); else { ctx.fillStyle='#4b1745'; ctx.fillRect(px,py,TILE,TILE); ctx.strokeStyle='#d85ac7'; ctx.lineWidth=2; ctx.shadowColor='#ff69d4'; ctx.shadowBlur=12; ctx.strokeRect(px+1,py+1,TILE-2,TILE-2); ctx.shadowBlur=0; } }
     }
     if (currentLevelKey === 'level2') drawAllaRoomDecor();
-    if (currentLevelKey === 'level3') {
-        SAVE_ROOMS.forEach((r, i) => {
-            const active = i === saveRoomIndex;
-            const protectedNow = active && isPlayerProtectedInSaveRoom(ts);
-            const x = (r.x1 + 1) * TILE, y = (r.y1 + 1) * TILE, w = 5 * TILE, h = 5 * TILE;
-            ctx.save();
-            ctx.fillStyle = protectedNow ? 'rgba(186,145,112,0.16)' : 'rgba(28,26,24,0.12)';
-            ctx.fillRect(x, y, w, h);
-            ctx.strokeStyle = protectedNow ? '#d9bd91' : '#77716a';
-            ctx.lineWidth = Math.max(2, TILE * 0.055);
-            ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = protectedNow ? 7 : 2;
-            ctx.strokeRect(x + 2, y + 2, w - 4, h - 4);
-            ctx.shadowBlur = 0;
-            // A battered cellar plaque; the protection timer remains readable.
-            const signW = Math.min(w - TILE*.55, TILE*4.25), signH = TILE*.78;
-            const signX = x + (w-signW)/2, signY = y + TILE*.22;
-            ctx.fillStyle = 'rgba(35,32,28,.96)';
-            ctx.fillRect(signX, signY, signW, signH);
-            ctx.strokeStyle = protectedNow ? '#d9bd91' : '#81796d';
-            ctx.lineWidth = Math.max(1.2,TILE*.035);
-            ctx.strokeRect(signX+1, signY+1, signW-2, signH-2);
-            ctx.strokeStyle = 'rgba(220,207,184,.22)'; ctx.lineWidth = 1;
-            ctx.strokeRect(signX+4, signY+4, signW-8, signH-8);
-            ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.font = `bold ${Math.max(9, TILE * 0.27)}px Georgia,serif`;
-            ctx.fillStyle = protectedNow ? '#f5dfb9' : '#d2c7b5';
-            const label = active ? `УКРЫТИЕ ${Math.max(0, (saveRoomProtectionUntil-ts)/1000).toFixed(1)} С` : 'УКРЫТИЕ';
-            ctx.fillText(label, x + w/2, signY + signH/2);
-            ctx.restore();
-        });
-    }
+    if(!staticOnly)drawLevel3RoomHighlights(ts);
     if(currentLevelKey==='level3') drawGhoulDecor(ts);
     drawClubDecor(ts);
 }
@@ -2534,7 +2563,7 @@ function placeRandomSpecialItems(){
     }
     chosen.forEach((pos,idx)=>{MAP[pos.y][pos.x]=7;specialItemPositions.push({...pos,idx});});
 }
-function loadLevel(key) { document.getElementById('survival-final-stats').style.display='none'; shatterFragments.length=0; bossExplosionEffect=null; currentLevelKey = key; currentLevel = key==='survival'?SURVIVAL_LEVEL:LEVELS[key]; if(key==='survival'){survivalIntroSafe=true;survivalIntroEnemiesSpawned=false;survivalSafeRoomIndex=-1;survivalSafeRoomUsed=false;survivalSafeRoomUntil=0;survivalSafeRoomAvailableAt=0;const scoreDisplay=document.getElementById('score-display');if(scoreDisplay)scoreDisplay.style.display='';const waveInline=document.getElementById('survival-wave-inline');if(waveInline)waveInline.style.display='block';generateSurvivalMap();survivalWave=1;survivalLives=6;survivalKills=0;survivalInvulnerableUntil=0;survivalWaveBreakUntil=0;survivalShield=false;survivalShieldActivatedAt=0;survivalMultiplierUntil=0;survivalStartAt=0;survivalWaveStartedAt=0;survivalNextCoinAt=performance.now()+1200;survivalNextVodkaAt=performance.now()+5000;survivalBonusType=null;survivalBoss=null;survivalBossActive=false;survivalBossTransition=false;survivalBlackHearts=0;survivalExtraLifeHeld=false;survivalBlackHeartRespawnAt=0;survivalBlackHeartMaxSpawned=0;survivalBlackHeartSpawned=false;survivalBlackHeartExtraSpawned=false;survivalBlackHeartRespawnPending=false;survivalHeartBreakIndex=0;survivalSpeedBoostUntil=0;survivalScorePopups=[];survivalBloodMarks=[];survivalShieldShards=[];survivalItems=[];survivalStyle=0;survivalLastMusic='end1.mp3';survivalHeartBreakAt=0;survivalNextBoosterAt=performance.now()+8500;} if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; } document.getElementById('help-screen').style.display='none'; document.getElementById('level-rules-screen').style.display='none'; COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length; HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2; resizeCanvas(); document.getElementById('level-name').textContent = key==='survival'?'ВЫЖИВАНИЕ':`УР.${key.replace('level','')}: ${currentLevel.name}`; MAP = JSON.parse(JSON.stringify(currentLevel.map));
+function loadLevel(key) { staticMapCache=null; document.getElementById('survival-final-stats').style.display='none'; shatterFragments.length=0; bossExplosionEffect=null; currentLevelKey = key; currentLevel = key==='survival'?SURVIVAL_LEVEL:LEVELS[key]; if(key==='survival'){survivalIntroSafe=true;survivalIntroEnemiesSpawned=false;survivalSafeRoomIndex=-1;survivalSafeRoomUsed=false;survivalSafeRoomUntil=0;survivalSafeRoomAvailableAt=0;const scoreDisplay=document.getElementById('score-display');if(scoreDisplay)scoreDisplay.style.display='';const waveInline=document.getElementById('survival-wave-inline');if(waveInline)waveInline.style.display='block';generateSurvivalMap();survivalWave=1;survivalLives=6;survivalKills=0;survivalInvulnerableUntil=0;survivalWaveBreakUntil=0;survivalShield=false;survivalShieldActivatedAt=0;survivalMultiplierUntil=0;survivalStartAt=0;survivalWaveStartedAt=0;survivalNextCoinAt=performance.now()+1200;survivalNextVodkaAt=performance.now()+5000;survivalBonusType=null;survivalBoss=null;survivalBossActive=false;survivalBossTransition=false;survivalBlackHearts=0;survivalExtraLifeHeld=false;survivalBlackHeartRespawnAt=0;survivalBlackHeartMaxSpawned=0;survivalBlackHeartSpawned=false;survivalBlackHeartExtraSpawned=false;survivalBlackHeartRespawnPending=false;survivalHeartBreakIndex=0;survivalSpeedBoostUntil=0;survivalScorePopups=[];survivalBloodMarks=[];survivalShieldShards=[];survivalItems=[];survivalStyle=0;survivalLastMusic='end1.mp3';survivalHeartBreakAt=0;survivalNextBoosterAt=performance.now()+8500;} if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; } document.getElementById('help-screen').style.display='none'; document.getElementById('level-rules-screen').style.display='none'; COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length; HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2; resizeCanvas(); document.getElementById('level-name').textContent = key==='survival'?'ВЫЖИВАНИЕ':`УР.${key.replace('level','')}: ${currentLevel.name}`; MAP = JSON.parse(JSON.stringify(currentLevel.map));
     if(currentLevelKey==='level3'){
         // Keep exactly about 60% of the original coin dots, shuffled across the whole maze on each run.
         const originalDotCount=MAP.reduce((n,row)=>n+row.filter(c=>c===0).length,0);
