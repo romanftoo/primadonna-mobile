@@ -42,6 +42,7 @@ var enemy_clocks := [0.0, 0.0, 0.0]
 var elapsed := 0.0
 var hunt_until := 0.0
 var speed_until := 0.0
+var kills_this_hunt := 0
 var vodka_respawn_at: Array[float] = []
 var safe_until := 0.0
 var enemy_respawn_at := [-1.0, -1.0, -1.0]
@@ -96,6 +97,7 @@ func _reset_level() -> void:
 	enemy_clocks = [0.0, 0.0, 0.0]
 	hunt_until = 0.0
 	speed_until = 0.0
+	kills_this_hunt = 0
 	vodka_respawn_at.clear()
 	safe_until = SAFE_START_DURATION
 	enemy_respawn_at = [-1.0, -1.0, -1.0]
@@ -189,6 +191,7 @@ func _move_player() -> void:
 		score += 50
 		hunt_until = elapsed + HUNT_DURATION
 		speed_until = elapsed + SPEED_DURATION
+		kills_this_hunt = 0
 		vodka_respawn_at.append(elapsed + 12.0)
 		_play_sfx("booster_vodka.mp3")
 	elif tile == 2:
