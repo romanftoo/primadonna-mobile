@@ -1579,13 +1579,21 @@ function drawClubDecor(ts = performance.now()) {
 function drawClubOuterBackdrop(ts = performance.now()) {
     if (currentLevelKey !== 'level1' && currentLevelKey !== 'survival') return;
     const left=cameraX-80, top=cameraY-80, right=cameraX+window.innerWidth+80, bottom=cameraY+window.innerHeight+80;
-    // Continuous club interior visible beyond the maze; the maze is painted over it afterwards.
+    const mapW=COLS*TILE, mapH=ROWS*TILE;
+    // The maze is drawn immediately afterwards, so backdrop work inside its bounds is wasted.
+    // Clip the backdrop to the exterior and skip fully covered pattern tiles.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(left,top,right-left,bottom-top);
+    ctx.rect(0,0,mapW,mapH);
+    ctx.clip('evenodd');
     const bg=ctx.createLinearGradient(left,top,right,bottom);
     bg.addColorStop(0,'#100817'); bg.addColorStop(.45,'#241020'); bg.addColorStop(1,'#0b101d');
     ctx.fillStyle=bg; ctx.fillRect(left,top,right-left,bottom-top);
     const tile=TILE*2;
     const sx=Math.floor(left/tile)*tile, sy=Math.floor(top/tile)*tile;
     for(let y=sy;y<bottom;y+=tile) for(let x=sx;x<right;x+=tile) {
+        if(x>=0 && y>=0 && x+tile<=mapW && y+tile<=mapH) continue;
         const seed=((Math.floor(x/tile)*73856093)^(Math.floor(y/tile)*19349663))>>>0;
         ctx.fillStyle=(seed%2)?'rgba(115,43,91,.12)':'rgba(25,75,105,.10)';
         ctx.fillRect(x+1,y+1,tile-2,tile-2);
