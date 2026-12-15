@@ -1605,7 +1605,7 @@ function drawClubOuterBackdrop(ts = performance.now()) {
     }
     // Architectural trim and furniture live outside the map bounds. The map is drawn later,
     // naturally covering any overlap and keeping every corridor and collision unchanged.
-    const mapW=COLS*TILE, mapH=ROWS*TILE, margin=TILE*.32;
+    const margin=TILE*.32;
     const drawPillar=(x,y,w,h,accent)=>{
         ctx.save(); ctx.shadowBlur=0;
         ctx.fillStyle='#100b1a'; ctx.fillRect(x,y,w,h);
