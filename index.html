@@ -1567,7 +1567,7 @@ function drawClubDecor(ts = gameNow()) {
         const x=px(1)+TILE*.12,y=py(2)+TILE*.13,w=TILE*1.76,h=TILE*1.72;
         ctx.save(); ctx.shadowColor='#ff168e'; ctx.shadowBlur=TILE*.18;
         ctx.fillStyle='#170b19'; ctx.beginPath(); ctx.roundRect(x-2,y+TILE*.12,w+4,h-TILE*.02,TILE*.22); ctx.fill();
-        const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,'#a52d62'); g.addColorStop(.55,'#641638'); g.addColorStop(1,'#351027');
+        const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,'#c34b60'); g.addColorStop(.55,'#842641'); g.addColorStop(1,'#3b142c');
         ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(x,y,w,h-TILE*.16,TILE*.2); ctx.fill();
         ctx.fillStyle='rgba(255,135,190,.25)'; ctx.fillRect(x+TILE*.12,y+TILE*.18,w-TILE*.24,TILE*.12);
         ctx.strokeStyle='rgba(255,160,210,.65)'; ctx.lineWidth=1.2; ctx.stroke();
@@ -1583,7 +1583,7 @@ function drawClubDecor(ts = gameNow()) {
         const g=ctx.createLinearGradient(x,y,x+w,y+h); g.addColorStop(0,'#4c1748'); g.addColorStop(.45,'#21152f'); g.addColorStop(1,'#101323');
         ctx.fillStyle=g; ctx.beginPath(); ctx.roundRect(x+TILE*.06,y+TILE*.06,w-TILE*.12,h-TILE*.12,TILE*.13); ctx.fill();
         ctx.strokeStyle='#ff42b6'; ctx.lineWidth=Math.max(1.5,TILE*.05); ctx.stroke();
-        ctx.strokeStyle='#23dfff'; ctx.lineWidth=Math.max(1,TILE*.035); ctx.beginPath(); ctx.moveTo(x+TILE*.14,y+h-TILE*.22); ctx.lineTo(x+w-TILE*.14,y+h-TILE*.22); ctx.stroke();
+        ctx.strokeStyle='#e3b967'; ctx.lineWidth=Math.max(1.2,TILE*.04); ctx.beginPath(); ctx.moveTo(x+TILE*.14,y+h-TILE*.22); ctx.lineTo(x+w-TILE*.14,y+h-TILE*.22); ctx.stroke();
         // Small bottle silhouettes on the back counter.
         for(let i=0;i<5;i++) { const bx=x+TILE*(.32+i*.48), by=y+TILE*.34+(i%2)*2;
             ctx.fillStyle=['#a8e4ff','#e5b34d','#b9efc8','#e88bd2','#8ec8ff'][i];
@@ -1604,9 +1604,16 @@ function drawClubDecor(ts = gameNow()) {
         const x=px(15)+TILE*.12,y=py(2)+TILE*.16,w=TILE*1.76,h=TILE*1.65;
         ctx.save(); ctx.shadowColor='#ff2e9c'; ctx.shadowBlur=TILE*.16;
         ctx.fillStyle='#251020'; ctx.beginPath(); ctx.roundRect(x,y,w,h,TILE*.2); ctx.fill();
-        ctx.fillStyle='#72234d'; ctx.beginPath(); ctx.roundRect(x+TILE*.12,y+TILE*.12,w-TILE*.24,h-TILE*.3,TILE*.16); ctx.fill();
-        ctx.strokeStyle='#ff6fc5'; ctx.lineWidth=1.2; ctx.stroke();
+        ctx.fillStyle='#922b4a'; ctx.beginPath(); ctx.roundRect(x+TILE*.12,y+TILE*.12,w-TILE*.24,h-TILE*.3,TILE*.16); ctx.fill();
+        ctx.strokeStyle='#e5b969'; ctx.lineWidth=1.5; ctx.stroke();
         ctx.fillStyle='#160d20'; ctx.fillRect(x+TILE*.16,y+h-TILE*.26,w-TILE*.32,TILE*.12);
+        // Small round brass cocktail table, fully inside the solid-wall VIP alcove.
+        const tx=x+w*.70,ty=y+h*.63;
+        ctx.fillStyle='rgba(0,0,0,.42)';ctx.beginPath();ctx.ellipse(tx+2,ty+TILE*.10,TILE*.25,TILE*.13,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#c99a55';ctx.lineWidth=Math.max(1.4,TILE*.045);ctx.beginPath();ctx.moveTo(tx,ty-TILE*.02);ctx.lineTo(tx,ty+TILE*.20);ctx.stroke();
+        const tg=ctx.createRadialGradient(tx-TILE*.06,ty-TILE*.05,1,tx,ty,TILE*.27);tg.addColorStop(0,'#f1d18c');tg.addColorStop(.45,'#a96a42');tg.addColorStop(1,'#4a1b32');
+        ctx.fillStyle=tg;ctx.beginPath();ctx.ellipse(tx,ty,TILE*.25,TILE*.14,0,0,Math.PI*2);ctx.fill();
+        ctx.strokeStyle='#f0ca7a';ctx.lineWidth=Math.max(1,TILE*.03);ctx.stroke();
         ctx.restore();
     }
 
