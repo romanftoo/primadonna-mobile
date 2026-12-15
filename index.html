@@ -1439,6 +1439,81 @@ function updateBoss(ts) {
     }
     boss.lastMoveTime=ts;
 }
+function drawSurvivalClubFloorTile(px, py, x, y, ts = 0) {
+    // Lightweight static club floor: avoid per-tile gradients and animated radial lights.
+    const seed = (x * 73856093 ^ y * 19349663) >>> 0;
+    ctx.fillStyle = (seed % 4 === 0) ? '#2b1428' : (seed % 3 === 0 ? '#241020' : '#1d0e1e');
+    ctx.fillRect(px, py, TILE, TILE);
+    ctx.strokeStyle = 'rgba(230,155,190,0.10)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(px + .5, py + .5, TILE - 1, TILE - 1);
+    // Subtle fixed floor reflections return some club atmosphere without animated lights.
+    if ((seed % 17) === 0) {
+        const cx = px + TILE*.5, cy = py + TILE*.5;
+        const glow = ctx.createRadialGradient(cx, cy, 1, cx, cy, TILE*.72);
+        glow.addColorStop(0, (seed % 2) ? 'rgba(255,45,165,.16)' : 'rgba(0,195,255,.14)');
+        glow.addColorStop(.55, (seed % 2) ? 'rgba(170,55,145,.07)' : 'rgba(35,115,175,.06)');
+        glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow; ctx.fillRect(px, py, TILE, TILE);
+    }
+    if ((seed % 7) === 0) {
+        ctx.strokeStyle = 'rgba(210,135,190,0.17)';
+        ctx.beginPath();
+        ctx.moveTo(px + TILE*.18, py + TILE*.28);
+        ctx.lineTo(px + TILE*.72, py + TILE*.66);
+        ctx.stroke();
+    }
+}
+function drawSurvivalClubWallTile(px, py, x, y, ts = gameNow()) {
+    // Compact beveled wall block with neon club trim; all details stay inside the wall tile.
+    const side = Math.max(4, TILE * .13);
+    ctx.save();
+    ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.fillRect(px + 2, py + side, TILE, TILE - side + 1);
+    ctx.fillStyle = '#3b1b40';
+    ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - side - 1);
+    ctx.fillStyle = '#100a1b';
+    ctx.beginPath(); ctx.moveTo(px+1,py+TILE-side); ctx.lineTo(px+TILE-1,py+TILE-side); ctx.lineTo(px+TILE-1,py+TILE-2); ctx.lineTo(px+side,py+TILE-2); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#24112d'; ctx.beginPath(); ctx.moveTo(px+TILE-side,py+2); ctx.lineTo(px+TILE-2,py+side); ctx.lineTo(px+TILE-2,py+TILE-2); ctx.lineTo(px+TILE-side,py+TILE-side); ctx.closePath(); ctx.fill();
+    // Cool neon edge instead of the previous gold palace-like trim.
+    ctx.strokeStyle = (((x+y)&1) ? 'rgba(0,210,255,.78)' : 'rgba(255,45,165,.82)');
+    ctx.lineWidth = Math.max(1.2, TILE*.035);
+    ctx.shadowBlur = IS_TOUCH ? 3 : 5;
+    ctx.beginPath(); ctx.moveTo(px+3,py+3); ctx.lineTo(px+TILE-4,py+3); ctx.lineTo(px+TILE-4,py+TILE-side-2); ctx.stroke();
+    ctx.shadowBlur = 0;
+    ctx.strokeStyle = 'rgba(255,65,180,0.42)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(px+4,py+TILE-side-3); ctx.lineTo(px+TILE-side-2,py+TILE-side-3); ctx.stroke();
+
+    const ornamentSeed = (x * 92821 + y * 68917) >>> 0;
+    const touchesWalkway = (MAP[y-1] && MAP[y-1][x] !== 1 && MAP[y-1][x] !== 8) ||
+        (MAP[y+1] && MAP[y+1][x] !== 1 && MAP[y+1][x] !== 8) ||
+        (MAP[y] && MAP[y][x-1] !== 1 && MAP[y][x-1] !== 8) ||
+        (MAP[y] && MAP[y][x+1] !== 1 && MAP[y][x+1] !== 8);
+    if (touchesWalkway && ornamentSeed % 17 === 0) {
+        // Slim neon wall panel, embedded in the wall and never in the corridor.
+        const cx = px + TILE*.5, cy = py + TILE*.48;
+        const hue = ornamentSeed % 2 ? '#ff36a8' : '#20d9ff';
+        ctx.globalAlpha = .82;
+        ctx.shadowColor = hue; ctx.shadowBlur = IS_TOUCH ? 3 : 6;
+        ctx.fillStyle = 'rgba(12,7,24,.92)';
+        ctx.fillRect(cx-TILE*.19, cy-TILE*.25, TILE*.38, TILE*.5);
+        ctx.strokeStyle = hue; ctx.lineWidth = Math.max(1.2,TILE*.04);
+        ctx.strokeRect(cx-TILE*.19, cy-TILE*.25, TILE*.38, TILE*.5);
+        ctx.fillStyle = hue;
+        ctx.fillRect(cx-TILE*.105, cy-TILE*.16, TILE*.21, TILE*.32);
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    } else if (touchesWalkway && ornamentSeed % 11 === 0) {
+        // Small iridescent club-light disc embedded in the wall.
+        const cx = px + TILE*.5, cy = py + TILE*.48;
+        const hue = ornamentSeed % 2 ? '#ff42b5' : '#27dfff';
+        ctx.globalAlpha = .78; ctx.shadowColor = hue; ctx.shadowBlur = IS_TOUCH ? 3 : 5;
+        ctx.fillStyle = '#160d25'; ctx.beginPath(); ctx.arc(cx,cy,TILE*.14,0,Math.PI*2); ctx.fill();
+        ctx.strokeStyle = hue; ctx.lineWidth = Math.max(1.2,TILE*.035);
+        ctx.beginPath(); ctx.arc(cx,cy,TILE*.14,0,Math.PI*2); ctx.stroke();
+        ctx.fillStyle = '#d7c8ff'; ctx.beginPath(); ctx.arc(cx,cy,TILE*.035,0,Math.PI*2); ctx.fill();
+        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+}
 function drawClubFloorTile(px, py, x, y, ts = 0) {
     // Rich illustrated burgundy floor; deterministic texture is baked into the static map cache.
     const seed = (x * 73856093 ^ y * 19349663) >>> 0;
@@ -1982,7 +2057,7 @@ function drawMap(ts = gameNow(), staticOnly = false) {
     for(let y=0;y<ROWS;y++) for(let x=0;x<COLS;x++) {
         const c=MAP[y][x], px=x*TILE, py=y*TILE;
         if(c!==1 && c!==8) {
-            if (currentLevelKey === 'level1') drawClubFloorTile(px, py, x, y, ts); else if(currentLevelKey==='survival'){if(survivalStyle===0)drawClubFloorTile(px,py,x,y,ts);else{const seed=(x*73856093^y*19349663)>>>0;if(survivalStyle===2)drawGhoulFloorTile(px,py,x,y);else{ctx.fillStyle=(x+y)%2?'#593323':'#48291f';ctx.fillRect(px,py,TILE,TILE);ctx.fillStyle='rgba(230,166,105,.12)';ctx.fillRect(px+TILE*.12,py+TILE*(.2+(seed%4)*.12),TILE*.6,Math.max(1,TILE*.025));}}}
+            if (currentLevelKey === 'level1') drawClubFloorTile(px, py, x, y, ts); else if(currentLevelKey==='survival'){if(survivalStyle===0)drawSurvivalClubFloorTile(px,py,x,y,ts);else{const seed=(x*73856093^y*19349663)>>>0;if(survivalStyle===2)drawGhoulFloorTile(px,py,x,y);else{ctx.fillStyle=(x+y)%2?'#593323':'#48291f';ctx.fillRect(px,py,TILE,TILE);ctx.fillStyle='rgba(230,166,105,.12)';ctx.fillRect(px+TILE*.12,py+TILE*(.2+(seed%4)*.12),TILE*.6,Math.max(1,TILE*.025));}}}
             else {
                 let floor = currentLevelKey==='level2' ? ((x+y)%2===0 ? '#593323' : '#48291f') : '#170914';
                 if(currentLevelKey==='level2') {
@@ -2010,7 +2085,7 @@ function drawMap(ts = gameNow(), staticOnly = false) {
         }
         if(c===1) {
             if (currentLevelKey === 'level1') drawClubWallTile(px, py, x, y, ts); else if(currentLevelKey==='survival'){
-                if(survivalStyle===0)drawClubWallTile(px,py,x,y,ts);
+                if(survivalStyle===0)drawSurvivalClubWallTile(px,py,x,y,ts);
                 else if(survivalStyle===2)drawGhoulWallTile(px,py,x,y,'ghoul');
                 else {const side=Math.max(4,TILE*.14),seed=(x*92821+y*68917)>>>0;ctx.save();ctx.fillStyle='rgba(0,0,0,.42)';ctx.fillRect(px+2,py+side,TILE-1,TILE-side);const plaster=ctx.createLinearGradient(px,py,px+TILE,py+TILE);plaster.addColorStop(0,seed%2?'#c5a982':'#b99b76');plaster.addColorStop(.58,'#a98a68');plaster.addColorStop(1,'#8e7057');ctx.fillStyle=plaster;ctx.fillRect(px+1,py+1,TILE-2,TILE-side);ctx.fillStyle='#281914';ctx.fillRect(px+1,py+TILE-side,TILE-2,side-1);ctx.fillStyle='rgba(220,178,128,.72)';ctx.fillRect(px+2,py+TILE-side,TILE-4,Math.max(1,side*.2));ctx.strokeStyle='rgba(244,220,184,.72)';ctx.lineWidth=Math.max(1,TILE*.03);ctx.strokeRect(px+1,py+1,TILE-2,TILE-side-1);ctx.strokeStyle='rgba(54,34,25,.30)';ctx.lineWidth=Math.max(1,TILE*.018);ctx.beginPath();ctx.moveTo(px+TILE*.12,py+TILE*.34);ctx.lineTo(px+TILE*.88,py+TILE*.34);ctx.moveTo(px+TILE*.28,py+TILE*.62);ctx.lineTo(px+TILE*.76,py+TILE*.62);ctx.stroke();if(seed%3===0){ctx.strokeStyle='rgba(245,224,190,.42)';ctx.beginPath();ctx.moveTo(px+TILE*.18,py+TILE*.18);ctx.lineTo(px+TILE*.31,py+TILE*.28);ctx.lineTo(px+TILE*.25,py+TILE*.40);ctx.stroke();}if(seed%2===0){ctx.fillStyle='rgba(255,231,194,.23)';ctx.fillRect(px+TILE*.18,py+TILE*.22,TILE*.48,Math.max(1,TILE*.035));}ctx.restore();}
             }
