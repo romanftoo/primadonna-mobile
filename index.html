@@ -2250,7 +2250,7 @@ function drawPlayer() {
     const heroSize = Math.round(HEAD_SIZE * 1.15 * 1.15), heroOffset = (heroSize - TILE) / 2;
     // Transform around the portrait centre so the breathing and sway never shift its game position.
     ctx.save();
-        if(currentLevelKey==='survival'&&now<survivalSpeedBoostUntil&&moving){const dx=player.dir.x,dy=player.dir.y,echo=getOutlineSilhouette(heroImg,'#e34a62');if(echo){ctx.save();for(let i=2;i>=1;i--){const fade=i===1?.13:.075,side=Math.sin(now/105+i)*TILE*.035,ex=cx-dx*TILE*(.22+i*.22)+dy*side-eyebrowFix(),ey=cy-dy*TILE*(.22+i*.22)-dx*side;ctx.globalAlpha=fade;ctx.drawImage(echo,ex-heroSize/2,ey-heroSize/2,heroSize,heroSize);}ctx.restore();}}
+        if(currentLevelKey==='survival'&&now<survivalSpeedBoostUntil&&moving){const dx=player.dir.x,dy=player.dir.y,echo=getOutlineSilhouette(heroImg,'#e34a62');if(echo){ctx.save();for(let i=2;i>=1;i--){const fade=i===1?.13:.075,side=Math.sin(now/105+i)*TILE*.035,ex=cx-dx*TILE*(.22+i*.22)+dy*side,ey=cy-dy*TILE*(.22+i*.22)-dx*side;ctx.globalAlpha=fade;ctx.drawImage(echo,ex-heroSize/2,ey-heroSize/2,heroSize,heroSize);}ctx.restore();}}
         
     ctx.translate(cx,cy-bob);
     ctx.rotate(sway);
