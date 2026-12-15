@@ -423,7 +423,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.15</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.15.16</div></div>
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> НАЧАТЬ ШОУ</button>
         <button id="survival-start-btn" class="secondary-btn" style="width:100%;min-height:50px;border-color:#c49b58;background:linear-gradient(180deg,rgba(75,35,48,.96),rgba(25,10,20,.98));color:#f5dfad;">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
@@ -955,7 +955,7 @@ function isPlayerProtectedInSaveRoom(ts) { if(currentLevelKey==='survival')retur
 function isSurvivalSafeRoomCell(x,y){return currentLevelKey==='survival'&&((x>=2&&x<=6&&y>=2&&y<=6)||(x===4&&y===7));}
 const joyZone = document.getElementById('joystick-zone'); const joyBase = document.getElementById('joystick-base'); const joyStick = document.getElementById('joystick-stick');
 let joyActive = false, joyStartX = 0, joyStartY = 0; let joyCurrentDir = { x: 0, y: 0 }; const JOY_DEADZONE = 18, JOY_MAX_RADIUS = 60;
-function mobileAdjustedDelay(delay, speedFactor) { return IS_TOUCH ? delay / speedFactor : delay; }
+function mobileAdjustedDelay(delay, speedFactor) { return IS_TOUCH ? (delay / speedFactor) / 0.95 : delay; } // общий мобильный темп на 5% медленнее для врагов и боссов
 function setMobileDir(dx, dy) { if(!gameRunning || isPaused) return; if(player.nextDir.x === dx && player.nextDir.y === dy) return; player.nextDir = { x: dx, y: dy }; }
 function joyStart(e) { if(!gameRunning || isPaused) return; e.preventDefault(); const t = e.touches ? e.touches[0] : e; joyActive = true; joyStartX = t.clientX; joyStartY = t.clientY; joyCurrentDir = { x: 0, y: 0 }; joyBase.style.left = t.clientX + 'px'; joyBase.style.top = t.clientY + 'px'; joyBase.classList.add('active'); joyStick.style.transform = 'translate(0,0)'; }
 function joyMove(e) { if(!joyActive) return; e.preventDefault(); const t = e.touches ? e.touches[0] : e; let dx = t.clientX - joyStartX, dy = t.clientY - joyStartY; const dist = Math.sqrt(dx*dx + dy*dy); let vx = dx, vy = dy; if(dist > JOY_MAX_RADIUS) { const k = JOY_MAX_RADIUS/dist; vx = dx*k; vy = dy*k; } joyStick.style.transform = `translate(${vx}px, ${vy}px)`; if(dist < JOY_DEADZONE) return; let dirX = 0, dirY = 0; if(Math.abs(dx) > Math.abs(dy)) dirX = dx > 0 ? 1 : -1; else dirY = dy > 0 ? 1 : -1; if(dirX !== joyCurrentDir.x || dirY !== joyCurrentDir.y) { joyCurrentDir = { x: dirX, y: dirY }; setMobileDir(dirX, dirY); } }
@@ -1072,7 +1072,8 @@ function updatePlayer(ts) {
     if (isPaused || bossDefeated) return;
     if(currentLevelKey==='survival' && ts<survivalWaveBreakUntil)return;
     const baseDelay = 110/0.85;
-    const speedPassActive=currentLevelKey==='survival'&&ts<survivalSpeedBoostUntil; const delay = speedPassActive ? baseDelay/1.20 : (ts < vodkaSpeedBoostUntil ? baseDelay / 1.10 : baseDelay); // отдельный бустер скорости: +20% на 5 секунд
+    const speedPassActive=currentLevelKey==='survival'&&ts<survivalSpeedBoostUntil; const baseBoostedDelay = speedPassActive ? baseDelay/1.20 : (ts < vodkaSpeedBoostUntil ? baseDelay / 1.10 : baseDelay); // отдельный бустер скорости: +20% на 5 секунд
+    const delay = IS_TOUCH ? baseBoostedDelay/(0.95*0.95) : baseBoostedDelay; // мобильный темп: все на 5% медленнее, герой дополнительно на 5%
     if (ts - playerMoveTime < delay) return;
 
     const kd = getDir();
@@ -1223,7 +1224,7 @@ function updatePlayer(ts) {
         if (currentLevelKey==='level1') checkLevel1Victory(); else if (currentLevelKey!=='survival' && dotsLeft <= 0 && !currentLevel.boss) winLevel();
     }
 }
-function updateEnemies(ts) { if(isPaused || bossDefeated || (currentLevelKey==='survival' && gameNow()<survivalWaveBreakUntil)) return; const safeActive = (ts - levelStartTime) < (currentLevel.safeStart ? currentLevel.safeStart.duration : 0); const introShelterActive=currentLevelKey==='survival'&&survivalIntroSafe&&player.x>=2&&player.x<=6&&player.y>=2&&player.y<=6; if(huntMode) { const rem = Math.max(0, huntEndTime-ts);  if(ts>huntEndTime) { huntMode=false;   if(currentLevelKey!=='survival'&&currentLevel.music.hunt) audio.switchToBg(); if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='stunned'){ document.getElementById('boss-message').textContent='АЛЛА СНОВА НАСТУПАЕТ — ИЩИ ВОДКУ'; document.getElementById('boss-message').style.display='block'; requestAnimationFrame(positionBossMessage); } } } enemies.forEach((en, idx) => { if(en.defeated)return; const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay; if(ts-en.lastMoveTime < mobileAdjustedDelay(currentLevelKey==='survival'?Math.max(205,myDelay):myDelay, 0.8)/0.85) return; if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; } if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) { const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y); if (distToPlayer <= 3) { if (!en.isGrowling) { en.isGrowling = true; if (audio.sfx.dogGrowl) { audio.sfx.dogGrowl.currentTime = 0; audio.sfx.dogGrowl.play().catch(()=>{}); } } } else { en.isGrowling = false; } } const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]; const valid=dirs.filter(d=>{ const nx=en.x+d.x, ny=en.y+d.y; if(!enemyCanMove(nx,ny)) return false; if(introShelterActive&&nx>=2&&nx<=6&&ny>=2&&ny<=6)return false; if(introShelterActive&&nx===4&&ny===7)return false; if(isSurvivalSafeRoomCell(nx,ny)&&isPlayerProtectedInSaveRoom(gameNow()))return false; if(safeActive && inSafeRect(nx,ny)) return false; if(enemies.some(o=>o!==en&&o.respawnTimer===0&&nx===o.x&&ny===o.y)) return false; if(boss && !bossDefeated && nx===boss.x && ny===boss.y) return false; const isBack=(d.x===-en.dir.x&&d.y===-en.dir.y); if(isBack&&dirs.some(dd=>dd!==d&&enemyCanMove(en.x+dd.x,en.y+dd.y)&&!enemies.some(o=>o!==en&&o.respawnTimer===0&&en.x+dd.x===o.x&&en.y+dd.y===o.y))) return false; return true; }); if(valid.length>0) { let chosen; const retreatDistance=getProtectedRoomDistance(en.x,en.y); if(!(currentLevelKey==='survival'&&introShelterActive)&&retreatDistance<=5){let best=-Infinity;valid.forEach(d=>{const distance=getProtectedRoomDistance(en.x+d.x,en.y+d.y);if(distance>best){best=distance;chosen=d;}});} else if(huntMode) { let b=valid[0], m=-Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b; } else { if(currentLevelKey==='survival'){const chasing=!introShelterActive&&Math.random()<0.32,chase=chasing?getPathDistanceMap(player.x,player.y):null;let bestScore=-Infinity;valid.forEach(d=>{const nx=en.x+d.x,ny=en.y+d.y,nearest=enemies.reduce((m,o)=>o!==en&&!o.defeated&&o.respawnTimer===0?Math.min(m,Math.abs(o.x-nx)+Math.abs(o.y-ny)):m,Infinity),crowd=enemies.reduce((n,o)=>n+(o!==en&&!o.defeated&&o.respawnTimer===0&&Math.abs(o.x-nx)+Math.abs(o.y-ny)<=2?1:0),0),pursuit=chasing?-pathDistance(chase,nx,ny)*1.1:0,score=pursuit+Math.min(nearest,8)*1.2-crowd*3.5+Math.random()*2.5;if(score>bestScore){bestScore=score;chosen=d;}});}else if(Math.random()<0.6){let b=valid[0],m=Infinity;valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y);if(dist<m){m=dist;b=d;}});chosen=b;}else chosen=valid[Math.floor(Math.random()*valid.length)];} en.dir=chosen; const nx=en.x+en.dir.x, ny=en.y+en.dir.y; if(nx===player.x&&ny===player.y) { if(huntMode&&ts<huntEndTime){eatEnemy(en,ts);return;} if(currentLevelKey==='survival'&&(ts<survivalInvulnerableUntil||ts<survivalSpeedBoostUntil)){en.lastMoveTime=ts;return;} else{if(currentLevelKey==='survival')survivalLoseLife(ts);else gameOver();return;} } en.x=nx; en.y=ny; en.walkUntil=ts+myDelay; } else { const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&enemyCanMove(en.x+d.x,en.y+d.y)); if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; en.walkUntil=ts+myDelay; } } en.lastMoveTime=ts; }); }
+function updateEnemies(ts) { if(isPaused || bossDefeated || (currentLevelKey==='survival' && gameNow()<survivalWaveBreakUntil)) return; const safeActive = (ts - levelStartTime) < (currentLevel.safeStart ? currentLevel.safeStart.duration : 0); const introShelterActive=currentLevelKey==='survival'&&survivalIntroSafe&&player.x>=2&&player.x<=6&&player.y>=2&&player.y<=6; if(huntMode) { const rem = Math.max(0, huntEndTime-ts);  if(ts>huntEndTime) { huntMode=false;   if(currentLevelKey!=='survival'&&currentLevel.music.hunt) audio.switchToBg(); if(currentLevelKey==='level2'&&bossPhase===2&&gulyaState!=='stunned'){ document.getElementById('boss-message').textContent='АЛЛА СНОВА НАСТУПАЕТ — ИЩИ ВОДКУ'; document.getElementById('boss-message').style.display='block'; requestAnimationFrame(positionBossMessage); } } } enemies.forEach((en, idx) => { if(en.defeated)return; const myDelay = (currentLevel.enemyDelays && currentLevel.enemyDelays[idx]!=null) ? currentLevel.enemyDelays[idx] : currentLevel.enemyDelay; if(ts-en.lastMoveTime < mobileAdjustedDelay(currentLevelKey==='survival'?Math.max(205,myDelay):myDelay, 0.8)/0.85) return; if(en.respawnTimer>0) { if(ts>en.respawnTimer) { const sp = currentLevel.spawns.enemies[idx]; en.x=sp.x; en.y=sp.y; en.respawnTimer=0; en.lastMoveTime=ts; } return; } if (currentLevel.dogGrowlSound && en.img && en.img.src.includes('enemy2_1')) { const distToPlayer = Math.abs(en.x - player.x) + Math.abs(en.y - player.y); if (distToPlayer <= 3) { if (!en.isGrowling) { en.isGrowling = true; if (audio.sfx.dogGrowl) { audio.sfx.dogGrowl.currentTime = 0; audio.sfx.dogGrowl.play().catch(()=>{}); } } } else { en.isGrowling = false; } } const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}]; const valid=dirs.filter(d=>{ const nx=en.x+d.x, ny=en.y+d.y; if(!enemyCanMove(nx,ny)) return false; if(introShelterActive&&nx>=2&&nx<=6&&ny>=2&&ny<=6)return false; if(introShelterActive&&nx===4&&ny===7)return false; if(isSurvivalSafeRoomCell(nx,ny)&&isPlayerProtectedInSaveRoom(gameNow()))return false; if(safeActive && inSafeRect(nx,ny)) return false; if(enemies.some(o=>o!==en&&o.respawnTimer===0&&nx===o.x&&ny===o.y)) return false; if(boss && !bossDefeated && nx===boss.x && ny===boss.y) return false; const isBack=(d.x===-en.dir.x&&d.y===-en.dir.y); if(isBack&&dirs.some(dd=>dd!==d&&enemyCanMove(en.x+dd.x,en.y+dd.y)&&!enemies.some(o=>o!==en&&o.respawnTimer===0&&en.x+dd.x===o.x&&en.y+dd.y===o.y))) return false; return true; }); if(valid.length>0) { let chosen; const retreatDistance=getProtectedRoomDistance(en.x,en.y); if(!(currentLevelKey==='survival'&&introShelterActive)&&retreatDistance<=5){let best=-Infinity;valid.forEach(d=>{const distance=getProtectedRoomDistance(en.x+d.x,en.y+d.y);if(distance>best){best=distance;chosen=d;}});} else if(huntMode) { let b=valid[0], m=-Infinity; valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y); if(dist>m){m=dist;b=d;}}); chosen=b; } else { if(currentLevelKey==='survival'){const firstWave=survivalWave===1,chasing=!introShelterActive&&(firstWave?Math.random()<0.88:Math.random()<0.32),chase=chasing?getPathDistanceMap(player.x,player.y):null;let bestScore=-Infinity;valid.forEach(d=>{const nx=en.x+d.x,ny=en.y+d.y,nearest=enemies.reduce((m,o)=>o!==en&&!o.defeated&&o.respawnTimer===0?Math.min(m,Math.abs(o.x-nx)+Math.abs(o.y-ny)):m,Infinity),crowd=enemies.reduce((n,o)=>n+(o!==en&&!o.defeated&&o.respawnTimer===0&&Math.abs(o.x-nx)+Math.abs(o.y-ny)<=2?1:0),0),pursuit=chasing?-pathDistance(chase,nx,ny)*(firstWave?3.0:1.1):0,score=pursuit+Math.min(nearest,8)*(firstWave?0.65:1.2)-crowd*(firstWave?2.5:3.5)+Math.random()*(firstWave?1.2:2.5);if(score>bestScore){bestScore=score;chosen=d;}});}else if(Math.random()<0.6){let b=valid[0],m=Infinity;valid.forEach(d=>{const dist=Math.abs((en.x+d.x)-player.x)+Math.abs((en.y+d.y)-player.y);if(dist<m){m=dist;b=d;}});chosen=b;}else chosen=valid[Math.floor(Math.random()*valid.length)];} en.dir=chosen; const nx=en.x+en.dir.x, ny=en.y+en.dir.y; if(nx===player.x&&ny===player.y) { if(huntMode&&ts<huntEndTime){eatEnemy(en,ts);return;} if(currentLevelKey==='survival'&&(ts<survivalInvulnerableUntil||ts<survivalSpeedBoostUntil)){en.lastMoveTime=ts;return;} else{if(currentLevelKey==='survival')survivalLoseLife(ts);else gameOver();return;} } en.x=nx; en.y=ny; en.walkUntil=ts+myDelay; } else { const back=dirs.find(d=>d.x===-en.dir.x&&d.y===-en.dir.y&&enemyCanMove(en.x+d.x,en.y+d.y)); if(back){ en.dir=back; en.x+=back.x; en.y+=back.y; en.walkUntil=ts+myDelay; } } en.lastMoveTime=ts; }); }
 function findBossStep(targetX,targetY, flee=false) {
     const dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];
     const bossInside=getSaveRoomIndex(boss.x,boss.y);
@@ -1439,77 +1440,101 @@ function updateBoss(ts) {
     boss.lastMoveTime=ts;
 }
 function drawClubFloorTile(px, py, x, y, ts = 0) {
-    // Lightweight static club floor: avoid per-tile gradients and animated radial lights.
+    // Rich illustrated burgundy floor; deterministic texture is baked into the static map cache.
     const seed = (x * 73856093 ^ y * 19349663) >>> 0;
-    ctx.fillStyle = (seed % 4 === 0) ? '#2b1428' : (seed % 3 === 0 ? '#241020' : '#1d0e1e');
+    ctx.save();
+    const base = ctx.createLinearGradient(px, py, px + TILE, py + TILE);
+    base.addColorStop(0, seed % 4 === 0 ? '#482039' : '#35172f');
+    base.addColorStop(.52, seed % 3 === 0 ? '#291329' : '#2d142b');
+    base.addColorStop(1, '#1b1024');
+    ctx.fillStyle = base;
     ctx.fillRect(px, py, TILE, TILE);
-    ctx.strokeStyle = 'rgba(230,155,190,0.10)';
-    ctx.lineWidth = 1;
-    ctx.strokeRect(px + .5, py + .5, TILE - 1, TILE - 1);
-    // Subtle fixed floor reflections return some club atmosphere without animated lights.
-    if ((seed % 17) === 0) {
-        const cx = px + TILE*.5, cy = py + TILE*.5;
-        const glow = ctx.createRadialGradient(cx, cy, 1, cx, cy, TILE*.72);
-        glow.addColorStop(0, (seed % 2) ? 'rgba(255,45,165,.16)' : 'rgba(0,195,255,.14)');
-        glow.addColorStop(.55, (seed % 2) ? 'rgba(170,55,145,.07)' : 'rgba(35,115,175,.06)');
-        glow.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = glow; ctx.fillRect(px, py, TILE, TILE);
+
+    // Velvet-like central sheen and a subtle inset border.
+    const sheen = ctx.createRadialGradient(px + TILE*.34, py + TILE*.28, 1, px + TILE*.5, py + TILE*.5, TILE*.78);
+    sheen.addColorStop(0, 'rgba(190,72,105,.17)');
+    sheen.addColorStop(.55, 'rgba(105,37,77,.08)');
+    sheen.addColorStop(1, 'rgba(5,3,14,.22)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(px, py, TILE, TILE);
+
+    // Fine diagonal woven texture and occasional worn threads.
+    ctx.save();
+    ctx.beginPath(); ctx.rect(px+2, py+2, TILE-4, TILE-4); ctx.clip();
+    ctx.strokeStyle = 'rgba(236,160,169,.075)';
+    ctx.lineWidth = Math.max(.55, TILE*.012);
+    for(let k=0;k<4;k++){
+        const yy=py+TILE*(.18+k*.19);
+        ctx.beginPath(); ctx.moveTo(px+TILE*.08,yy); ctx.lineTo(px+TILE*.92,yy-TILE*.10); ctx.stroke();
     }
-    if ((seed % 7) === 0) {
-        ctx.strokeStyle = 'rgba(210,135,190,0.17)';
-        ctx.beginPath();
-        ctx.moveTo(px + TILE*.18, py + TILE*.28);
-        ctx.lineTo(px + TILE*.72, py + TILE*.66);
-        ctx.stroke();
+    if(seed%3===0){
+        ctx.strokeStyle='rgba(8,3,15,.20)';
+        ctx.beginPath();ctx.moveTo(px+TILE*.18,py+TILE*.12);ctx.lineTo(px+TILE*.78,py+TILE*.88);ctx.stroke();
     }
+    if(seed%7===0){
+        ctx.fillStyle='rgba(222,164,101,.15)';
+        ctx.fillRect(px+TILE*(.18+(seed%4)*.08),py+TILE*.72,TILE*.22,Math.max(1,TILE*.025));
+    }
+    ctx.restore();
+
+    ctx.strokeStyle='rgba(9,4,16,.42)';
+    ctx.lineWidth=Math.max(.8,TILE*.018);
+    ctx.strokeRect(px+.5,py+.5,TILE-1,TILE-1);
+    ctx.strokeStyle='rgba(220,157,116,.075)';
+    ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(px+2,py+2);ctx.lineTo(px+TILE-3,py+2);ctx.moveTo(px+2,py+2);ctx.lineTo(px+2,py+TILE-3);ctx.stroke();
+    ctx.restore();
 }
 function drawClubWallTile(px, py, x, y, ts = gameNow()) {
-    // Compact beveled wall block with neon club trim; all details stay inside the wall tile.
-    const side = Math.max(4, TILE * .13);
+    // Dimensional dark-plum wall blocks with velvet-red faces, brass trim and restrained neon.
+    const side = Math.max(4, TILE * .16);
+    const seed = (x * 92821 + y * 68917) >>> 0;
     ctx.save();
-    ctx.fillStyle = 'rgba(0,0,0,0.48)'; ctx.fillRect(px + 2, py + side, TILE, TILE - side + 1);
-    ctx.fillStyle = '#3b1b40';
-    ctx.fillRect(px + 1, py + 1, TILE - 2, TILE - side - 1);
-    ctx.fillStyle = '#100a1b';
-    ctx.beginPath(); ctx.moveTo(px+1,py+TILE-side); ctx.lineTo(px+TILE-1,py+TILE-side); ctx.lineTo(px+TILE-1,py+TILE-2); ctx.lineTo(px+side,py+TILE-2); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = '#24112d'; ctx.beginPath(); ctx.moveTo(px+TILE-side,py+2); ctx.lineTo(px+TILE-2,py+side); ctx.lineTo(px+TILE-2,py+TILE-2); ctx.lineTo(px+TILE-side,py+TILE-side); ctx.closePath(); ctx.fill();
-    // Cool neon edge instead of the previous gold palace-like trim.
-    ctx.strokeStyle = (((x+y)&1) ? 'rgba(0,210,255,.78)' : 'rgba(255,45,165,.82)');
-    ctx.lineWidth = Math.max(1.2, TILE*.035);
-    ctx.shadowBlur = IS_TOUCH ? 3 : 5;
-    ctx.beginPath(); ctx.moveTo(px+3,py+3); ctx.lineTo(px+TILE-4,py+3); ctx.lineTo(px+TILE-4,py+TILE-side-2); ctx.stroke();
-    ctx.shadowBlur = 0;
-    ctx.strokeStyle = 'rgba(255,65,180,0.42)'; ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(px+4,py+TILE-side-3); ctx.lineTo(px+TILE-side-2,py+TILE-side-3); ctx.stroke();
 
-    const ornamentSeed = (x * 92821 + y * 68917) >>> 0;
-    const touchesWalkway = (MAP[y-1] && MAP[y-1][x] !== 1 && MAP[y-1][x] !== 8) ||
-        (MAP[y+1] && MAP[y+1][x] !== 1 && MAP[y+1][x] !== 8) ||
-        (MAP[y] && MAP[y][x-1] !== 1 && MAP[y][x-1] !== 8) ||
-        (MAP[y] && MAP[y][x+1] !== 1 && MAP[y][x+1] !== 8);
-    if (touchesWalkway && ornamentSeed % 17 === 0) {
-        // Slim neon wall panel, embedded in the wall and never in the corridor.
-        const cx = px + TILE*.5, cy = py + TILE*.48;
-        const hue = ornamentSeed % 2 ? '#ff36a8' : '#20d9ff';
-        ctx.globalAlpha = .82;
-        ctx.shadowColor = hue; ctx.shadowBlur = IS_TOUCH ? 3 : 6;
-        ctx.fillStyle = 'rgba(12,7,24,.92)';
-        ctx.fillRect(cx-TILE*.19, cy-TILE*.25, TILE*.38, TILE*.5);
-        ctx.strokeStyle = hue; ctx.lineWidth = Math.max(1.2,TILE*.04);
-        ctx.strokeRect(cx-TILE*.19, cy-TILE*.25, TILE*.38, TILE*.5);
-        ctx.fillStyle = hue;
-        ctx.fillRect(cx-TILE*.105, cy-TILE*.16, TILE*.21, TILE*.32);
-        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-    } else if (touchesWalkway && ornamentSeed % 11 === 0) {
-        // Small iridescent club-light disc embedded in the wall.
-        const cx = px + TILE*.5, cy = py + TILE*.48;
-        const hue = ornamentSeed % 2 ? '#ff42b5' : '#27dfff';
-        ctx.globalAlpha = .78; ctx.shadowColor = hue; ctx.shadowBlur = IS_TOUCH ? 3 : 5;
-        ctx.fillStyle = '#160d25'; ctx.beginPath(); ctx.arc(cx,cy,TILE*.14,0,Math.PI*2); ctx.fill();
-        ctx.strokeStyle = hue; ctx.lineWidth = Math.max(1.2,TILE*.035);
-        ctx.beginPath(); ctx.arc(cx,cy,TILE*.14,0,Math.PI*2); ctx.stroke();
-        ctx.fillStyle = '#d7c8ff'; ctx.beginPath(); ctx.arc(cx,cy,TILE*.035,0,Math.PI*2); ctx.fill();
-        ctx.shadowBlur = 0; ctx.globalAlpha = 1;
+    ctx.fillStyle='rgba(0,0,0,.52)';
+    ctx.fillRect(px+2,py+side,TILE,TILE-side+1);
+
+    const face=ctx.createLinearGradient(px,py,px+TILE,py+TILE);
+    face.addColorStop(0,'#67304b');
+    face.addColorStop(.34,'#48203d');
+    face.addColorStop(1,'#211327');
+    ctx.fillStyle=face;
+    ctx.fillRect(px+1,py+1,TILE-2,TILE-side-1);
+
+    // Recessed lower plinth and right-hand bevel create visible height.
+    ctx.fillStyle='#160d20';
+    ctx.beginPath();ctx.moveTo(px+1,py+TILE-side);ctx.lineTo(px+TILE-1,py+TILE-side);ctx.lineTo(px+TILE-1,py+TILE-2);ctx.lineTo(px+side,py+TILE-2);ctx.closePath();ctx.fill();
+    const bevel=ctx.createLinearGradient(px+TILE-side,py,px+TILE,py+TILE);
+    bevel.addColorStop(0,'#3b1b38');bevel.addColorStop(1,'#100b1b');
+    ctx.fillStyle=bevel;
+    ctx.beginPath();ctx.moveTo(px+TILE-side,py+2);ctx.lineTo(px+TILE-2,py+side);ctx.lineTo(px+TILE-2,py+TILE-2);ctx.lineTo(px+TILE-side,py+TILE-side);ctx.closePath();ctx.fill();
+
+    // Brass cap and fine warm highlights.
+    ctx.fillStyle='rgba(226,181,104,.82)';
+    ctx.fillRect(px+2,py+2,TILE-4,Math.max(1.4,TILE*.045));
+    ctx.fillStyle='rgba(255,224,164,.48)';
+    ctx.fillRect(px+3,py+3,TILE-6,Math.max(1,TILE*.018));
+    ctx.strokeStyle='rgba(215,166,91,.62)';
+    ctx.lineWidth=Math.max(1,TILE*.026);
+    ctx.beginPath();ctx.moveTo(px+3,py+TILE-side-2);ctx.lineTo(px+TILE-side-2,py+TILE-side-2);ctx.stroke();
+
+    // Narrow magenta neon inset; alternate with brass to avoid a noisy checkerboard.
+    if(seed%3!==0){
+        ctx.strokeStyle='rgba(255,62,139,.78)';
+        ctx.lineWidth=Math.max(1,TILE*.025);
+        ctx.shadowColor='#ff347f';ctx.shadowBlur=IS_TOUCH?2:4;
+        ctx.beginPath();ctx.moveTo(px+4,py+TILE*.18);ctx.lineTo(px+4,py+TILE-side-5);ctx.stroke();
+        ctx.shadowBlur=0;
+    }
+    ctx.strokeStyle='rgba(255,220,165,.20)';
+    ctx.lineWidth=1;
+    ctx.strokeRect(px+2.5,py+5,TILE-5,TILE-side-7);
+
+    // Occasional small brass wall studs.
+    if(seed%5===0){
+        const cx=px+TILE*.76,cy=py+TILE*.34,r=Math.max(1.2,TILE*.035);
+        ctx.fillStyle='#e3bd78';ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+        ctx.fillStyle='rgba(255,242,202,.72)';ctx.beginPath();ctx.arc(cx-r*.25,cy-r*.25,r*.28,0,Math.PI*2);ctx.fill();
     }
     ctx.restore();
 }
@@ -1919,7 +1944,7 @@ function drawLevel3RoomHighlights(ts){
 
 }
 function drawMap(ts = gameNow(), staticOnly = false) {
-    if(!staticOnly&&(currentLevelKey==='level2'||currentLevelKey==='level3')){
+    if(!staticOnly&&(currentLevelKey==='level1'||currentLevelKey==='level2'||currentLevelKey==='level3')){
         const cacheKey=currentLevelKey+':'+TILE+':'+COLS+':'+ROWS;
         if(!staticMapCache||staticMapCache.key!==cacheKey){
             const layer=document.createElement('canvas');
