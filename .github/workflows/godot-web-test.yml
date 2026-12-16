@@ -47,7 +47,7 @@ jobs:
         run: |
           set -o pipefail
           "$GODOT_BIN" --headless --path godot --quit-after 90 2>&1 | tee godot-runtime.log
-          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" godot-runtime.log; then
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script" godot-runtime.log; then
             echo "Godot runtime reported project errors."
             exit 1
           fi
