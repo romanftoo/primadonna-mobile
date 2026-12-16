@@ -37,7 +37,11 @@ jobs:
       - name: Validate project and scripts
         run: |
           set -o pipefail
-          "$GODOT_BIN" --headless --editor --path godot --quit
+          "$GODOT_BIN" --headless --editor --path godot --quit 2>&1 | tee godot-validation.log
+          if grep -E "SCRIPT ERROR|Parse Error|Failed to load script|ERROR:" godot-validation.log; then
+            echo "Godot reported project errors."
+            exit 1
+          fi
 
       - name: Install Web export templates
         shell: bash
@@ -53,7 +57,7 @@ jobs:
       - name: Export Web build
         run: |
           mkdir -p godot/build
-          "$GODOT_BIN" --headless --path godot --export-release "Web" godot/build/index.html
+          "$GODOT_BIN" --headless --path godot --export-release "Web" build/index.html
 
       - name: Upload playable build
         uses: actions/upload-artifact@v4
