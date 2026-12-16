@@ -169,7 +169,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			elif game_state != "playing":
 				_reset_level()
 	elif event is InputEventScreenDrag:
-		var swipe := event.position - touch_origin
+		var swipe: Vector2 = event.position - touch_origin
 		if swipe.length() > 24.0:
 			if absf(swipe.x) > absf(swipe.y):
 				queued_dir = Vector2i.RIGHT if swipe.x > 0 else Vector2i.LEFT
