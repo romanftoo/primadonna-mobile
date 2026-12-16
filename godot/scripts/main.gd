@@ -42,6 +42,7 @@ var enemy_clocks := [0.0, 0.0, 0.0]
 var elapsed := 0.0
 var hunt_until := 0.0
 var speed_until := 0.0
+var hunt_music_active := false
 var kills_this_hunt := 0
 var vodka_respawn_at: Array[float] = []
 var safe_until := 0.0
@@ -96,6 +97,7 @@ func _reset_level() -> void:
 	player_clock = 0.0
 	enemy_clocks = [0.0, 0.0, 0.0]
 	hunt_until = 0.0
+	hunt_music_active = false
 	speed_until = 0.0
 	kills_this_hunt = 0
 	vodka_respawn_at.clear()
@@ -234,7 +236,7 @@ func _move_enemy(index: int) -> void:
 		if occupied:
 			continue
 		var distance := abs(candidate.x - player_cell.x) + abs(candidate.y - player_cell.y)
-				if distance < best_distance:
+		if distance < best_distance:
 			best_distance = distance
 			best = candidate
 	enemies[index]["cell"] = best
