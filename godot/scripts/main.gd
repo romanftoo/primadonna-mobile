@@ -161,13 +161,20 @@ func _unhandled_input(event: InputEvent) -> void:
 			touch_origin = event.position
 		else:
 			var swipe: Vector2 = event.position - touch_origin
-			if swipe.length() > 18.0:
+			if game_state == "intro" or game_state == "won" or game_state == "lost":
+				_reset_level()
+				if swipe.length() > 18.0:
+					if absf(swipe.x) > absf(swipe.y):
+						queued_dir = Vector2i.RIGHT if swipe.x > 0 else Vector2i.LEFT
+					else:
+						queued_dir = Vector2i.DOWN if swipe.y > 0 else Vector2i.UP
+			elif game_state == "paused":
+				game_state = "playing"
+			elif swipe.length() > 18.0:
 				if absf(swipe.x) > absf(swipe.y):
 					queued_dir = Vector2i.RIGHT if swipe.x > 0 else Vector2i.LEFT
 				else:
 					queued_dir = Vector2i.DOWN if swipe.y > 0 else Vector2i.UP
-			elif game_state != "playing":
-				_reset_level()
 	elif event is InputEventScreenDrag:
 		var swipe: Vector2 = event.position - touch_origin
 		if swipe.length() > 24.0:
@@ -347,7 +354,7 @@ func _draw() -> void:
 	if message != "" and game_state != "playing":
 		draw_rect(Rect2(Vector2(8, viewport.y * 0.36), Vector2(viewport.x - 16, 110)), Color(0.05, 0.025, 0.07, 0.92))
 		draw_string(font, Vector2(20, viewport.y * 0.36 + 32), message, HORIZONTAL_ALIGNMENT_LEFT, viewport.x - 40, 15, Color.WHITE)
-		draw_string(font, Vector2(20, viewport.y * 0.36 + 62), "КОСНИСЬ ЭКРАНА, ЧТОБЫ НАЧАТЬ ЗАНОВО", HORIZONTAL_ALIGNMENT_LEFT, viewport.x - 40, 10, Color("#f0c4d2"))
+		draw_string(font, Vector2(20, viewport.y * 0.36 + 62), "КОСНИСЬ ЭКРАНА, ЧТОБЫ " + ("НАЧАТЬ" if game_state == "intro" else "СЫГРАТЬ ЕЩЁ РАЗ"), HORIZONTAL_ALIGNMENT_LEFT, viewport.x - 40, 10, Color("#f0c4d2"))
 
 func _draw_actor(origin: Vector2, tile_size: float, cell: Vector2i, file: String, fallback: Color) -> void:
 	var rect := Rect2(origin + Vector2(cell) * tile_size + Vector2.ONE * tile_size * 0.08, Vector2.ONE * tile_size * 0.84)
