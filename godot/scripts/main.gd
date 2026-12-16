@@ -71,11 +71,11 @@ func _ready() -> void:
 
 func _load_assets() -> void:
 	for file in ["hero.png", "enemy1.png", "enemy2.png", "enemy3.png", "vodka.png", "brick_wall.jpg", "menu_bg.jpg"]:
-		var path := ASSET_BASE + file
+		var path: String = ASSET_BASE + file
 		if ResourceLoader.exists(path):
 			textures[file] = load(path)
 	for file in ["bgMusic.mp3", "huntMusic.mp3", "eat.mp3", "vodka.mp3", "booster_vodka.mp3", "death.mp3", "win.mp3"]:
-		var path := ASSET_BASE + file
+		var path: String = ASSET_BASE + file
 		if ResourceLoader.exists(path):
 			sounds[file] = load(path)
 
