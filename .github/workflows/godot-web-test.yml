@@ -1,0 +1,63 @@
+name: Godot Web test build
+
+on:
+  push:
+    branches:
+      - godot-level1
+    paths:
+      - "godot/**"
+      - ".github/workflows/godot-web-test.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: godot-level1
+
+      - name: Install Godot 4.4.1
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail -o godot.zip https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_linux.x86_64.zip
+          unzip -q godot.zip
+          chmod +x Godot_v4.4.1-stable_linux.x86_64
+          echo "$PWD" >> "$GITHUB_PATH"
+          echo "GODOT_BIN=$PWD/Godot_v4.4.1-stable_linux.x86_64" >> "$GITHUB_ENV"
+
+      - name: Download original game assets
+        run: python3 godot/tools/download_assets.py
+
+      - name: Validate project and scripts
+        run: |
+          set -o pipefail
+          "$GODOT_BIN" --headless --editor --path godot --quit
+
+      - name: Install Web export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -L --fail -o templates.tpz https://github.com/godotengine/godot/releases/download/4.4.1-stable/Godot_v4.4.1-stable_export_templates.tpz
+          mkdir -p "$HOME/.local/share/godot/export_templates/4.4.1.stable"
+          unzip -Z1 templates.tpz | grep -E '^templates/.*(web|Web)' | while read -r entry; do
+            unzip -p templates.tpz "$entry" > "$HOME/.local/share/godot/export_templates/4.4.1.stable/$(basename "$entry")"
+          done
+          test -f "$HOME/.local/share/godot/export_templates/4.4.1.stable/web_release.zip"
+
+      - name: Export Web build
+        run: |
+          mkdir -p godot/build
+          "$GODOT_BIN" --headless --path godot --export-release "Web" godot/build/index.html
+
+      - name: Upload playable build
+        uses: actions/upload-artifact@v4
+        with:
+          name: primadonna-spletny-web-test
+          path: godot/build/
+          if-no-files-found: error
