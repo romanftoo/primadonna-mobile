@@ -78,7 +78,7 @@ func _load_assets() -> void:
 		var path: String = ASSET_BASE + file
 		if ResourceLoader.exists(path):
 			textures[file] = load(path)
-	for file in ["bgMusic.mp3", "huntMusic.mp3", "eat.mp3", "vodka.mp3", "booster_vodka.mp3", "death.mp3", "win.mp3"]:
+	for file in ["bgMusic.mp3", "huntMusic.mp3", "dot.mp3", "eat.mp3", "vodka.mp3", "booster_vodka.mp3", "bonk1.mp3", "bonk2.mp3", "bonk3.mp3", "bonk4.mp3", "bonk5.mp3", "death.mp3", "win.mp3"]:
 		var path: String = ASSET_BASE + file
 		if ResourceLoader.exists(path):
 			sounds[file] = load(path)
@@ -196,7 +196,7 @@ func _move_player() -> void:
 		map_data[target.y][target.x] = 2
 		coins_left -= 1
 		score += 10
-		_play_sfx("eat.mp3")
+		_play_sfx("dot.mp3")
 	elif tile == 4:
 		map_data[target.y][target.x] = 2
 		score += 50
@@ -207,7 +207,7 @@ func _move_player() -> void:
 			_play_music("huntMusic.mp3")
 			hunt_music_active = true
 		vodka_respawn_at.append(elapsed + 12.0)
-		_play_sfx("booster_vodka.mp3")
+		_play_sfx("vodka.mp3")
 	elif tile == 2:
 		# The special central floor remains walkable and has no coin.
 		pass
@@ -286,7 +286,7 @@ func _check_contacts() -> void:
 				enemy_respawn_at[i] = elapsed + RESPAWN_TIME
 				score += int(200 * pow(2.0, kills_this_hunt))
 				kills_this_hunt += 1
-				_play_sfx("eat.mp3")
+				_play_sfx(["bonk1.mp3", "bonk2.mp3", "bonk3.mp3", "bonk4.mp3", "bonk5.mp3"][randi_range(0, 4)])
 			else:
 				game_state = "lost"
 				player_dir = Vector2i.ZERO
