@@ -284,7 +284,8 @@ func _check_contacts() -> void:
 			if elapsed < hunt_until:
 				enemies[i]["active"] = false
 				enemy_respawn_at[i] = elapsed + RESPAWN_TIME
-				score += 100
+				score += int(200 * pow(2.0, kills_this_hunt))
+				kills_this_hunt += 1
 				_play_sfx("eat.mp3")
 			else:
 				game_state = "lost"
