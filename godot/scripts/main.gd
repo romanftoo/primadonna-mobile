@@ -218,8 +218,6 @@ func _move_player() -> void:
 	_check_contacts()
 
 func _move_enemy(index: int) -> void:
-	if elapsed < safe_until:
-		return
 	if enemy_respawn_at[index] >= 0.0:
 		if elapsed >= enemy_respawn_at[index]:
 			enemies[index]["cell"] = SPAWN_ENEMIES[index]
