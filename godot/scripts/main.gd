@@ -1,8 +1,10 @@
 extends Node2D
 
 const TILE := 30.0
-const PLAYER_STEP := 0.120
-const ENEMY_STEPS := [0.133, 0.200, 0.200]
+const PLAYER_STEP_DESKTOP := 0.129
+const PLAYER_STEP_MOBILE := 0.143
+const ENEMY_STEPS_DESKTOP := [0.156, 0.235, 0.235]
+const ENEMY_STEPS_MOBILE := [0.175, 0.263, 0.263]
 const HUNT_DURATION := 8.0
 const SPEED_DURATION := 3.0
 const SAFE_START_DURATION := 3.0
@@ -43,6 +45,7 @@ var elapsed := 0.0
 var hunt_until := 0.0
 var speed_until := 0.0
 var hunt_music_active := false
+var mobile_controls := false
 var kills_this_hunt := 0
 var vodka_respawn_at: Array[float] = []
 var safe_until := 0.0
@@ -57,6 +60,7 @@ var sfx_player: AudioStreamPlayer
 var vodka_player: AudioStreamPlayer
 
 func _ready() -> void:
+	mobile_controls = DisplayServer.is_touchscreen_available()
 	_load_assets()
 	bg_player = AudioStreamPlayer.new()
 	add_child(bg_player)
@@ -120,7 +124,8 @@ func _process(delta: float) -> void:
 	player_clock += delta
 	for i in range(3):
 		enemy_clocks[i] += delta
-	if player_clock >= PLAYER_STEP * (0.90 if elapsed < speed_until else 1.0):
+	var player_step: float = PLAYER_STEP_MOBILE if mobile_controls else PLAYER_STEP_DESKTOP
+	if player_clock >= player_step * (0.90 if elapsed < speed_until else 1.0):
 		player_clock = 0.0
 		_move_player()
 	for i in range(vodka_respawn_at.size() - 1, -1, -1):
@@ -129,7 +134,7 @@ func _process(delta: float) -> void:
 			map_data[spawn_cell.y][spawn_cell.x] = 4
 			vodka_respawn_at.remove_at(i)
 	for i in range(3):
-		var delay: float = ENEMY_STEPS[i]
+		var delay: float = (ENEMY_STEPS_MOBILE if mobile_controls else ENEMY_STEPS_DESKTOP)[i]
 		if enemy_clocks[i] >= delay:
 			enemy_clocks[i] = 0.0
 			_move_enemy(i)
@@ -221,25 +226,55 @@ func _move_enemy(index: int) -> void:
 			enemies[index]["active"] = true
 			enemy_respawn_at[index] = -1.0
 		return
+
 	var enemy_cell: Vector2i = enemies[index]["cell"]
-	var choices := [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
-	var best := enemy_cell
-	var best_distance := 999999
+	var choices: Array[Vector2i] = [Vector2i.UP, Vector2i.DOWN, Vector2i.LEFT, Vector2i.RIGHT]
+	var valid: Array[Vector2i] = []
 	for direction in choices:
 		var candidate: Vector2i = enemy_cell + direction
 		if not _can_walk(candidate):
+			continue
+		if elapsed < safe_until and abs(candidate.x - SPAWN_PLAYER.x) <= 2 and abs(candidate.y - SPAWN_PLAYER.y) <= 2:
 			continue
 		var occupied := false
 		for j in range(enemies.size()):
 			if j != index and enemies[j]["active"] and enemies[j]["cell"] == candidate:
 				occupied = true
-		if occupied:
-			continue
-		var distance := abs(candidate.x - player_cell.x) + abs(candidate.y - player_cell.y)
-		if distance < best_distance:
-			best_distance = distance
-			best = candidate
-	enemies[index]["cell"] = best
+				break
+		if not occupied:
+			valid.append(direction)
+
+	if valid.is_empty():
+		return
+
+	var reverse: Vector2i = Vector2i.ZERO
+	if enemies[index].has("dir"):
+		reverse = -enemies[index]["dir"]
+	if valid.size() > 1 and reverse != Vector2i.ZERO:
+		valid.erase(reverse)
+
+	var chosen: Vector2i = valid[0]
+	if elapsed < hunt_until:
+		var farthest: int = -1
+		for direction in valid:
+			var next_cell: Vector2i = enemy_cell + direction
+			var distance: int = abs(next_cell.x - player_cell.x) + abs(next_cell.y - player_cell.y)
+			if distance > farthest:
+				farthest = distance
+				chosen = direction
+	elif randf() < 0.60:
+		var nearest: int = 999999
+		for direction in valid:
+			var next_cell: Vector2i = enemy_cell + direction
+			var distance: int = abs(next_cell.x - player_cell.x) + abs(next_cell.y - player_cell.y)
+			if distance < nearest:
+				nearest = distance
+				chosen = direction
+	else:
+		chosen = valid[randi_range(0, valid.size() - 1)]
+
+	enemies[index]["dir"] = chosen
+	enemies[index]["cell"] = enemy_cell + chosen
 
 func _check_contacts() -> void:
 	if game_state != "playing":
@@ -254,13 +289,13 @@ func _check_contacts() -> void:
 				score += 100
 				_play_sfx("eat.mp3")
 			else:
-				# First-pass collision recovery; final damage/respawn rules will be aligned
-				# against the original JS implementation during parity testing.
-				player_cell = SPAWN_PLAYER
+				game_state = "lost"
 				player_dir = Vector2i.ZERO
 				queued_dir = Vector2i.ZERO
+				message = "ТЕБЯ ПОЙМАЛИ!"
+				if bg_player.playing:
+					bg_player.stop()
 				_play_sfx("death.mp3")
-				message = "ТЕБЯ ПОЙМАЛИ — ВОЗВРАТ НА СТАРТ"
 				return
 
 func _play_music(file: String) -> void:
@@ -284,9 +319,12 @@ func _draw() -> void:
 			var value: int = map_data[y][x]
 			draw_rect(rect, Color("#281b2d"))
 			if value == 1:
-				draw_rect(rect, Color("#4b344d"))
-				draw_rect(rect.grow(-tile_size * 0.09), Color("#38253c"))
-				draw_line(rect.position + Vector2(2, tile_size * 0.5), rect.position + Vector2(tile_size - 2, tile_size * 0.5), Color("#6a4b67"), 1.0)
+				if textures.has("brick_wall.jpg"):
+					draw_texture_rect(textures["brick_wall.jpg"], rect, true)
+				else:
+					draw_rect(rect, Color("#4b344d"))
+					draw_rect(rect.grow(-tile_size * 0.09), Color("#38253c"))
+					draw_line(rect.position + Vector2(2, tile_size * 0.5), rect.position + Vector2(tile_size - 2, tile_size * 0.5), Color("#6a4b67"), 1.0)
 			elif value == 0:
 				draw_circle(rect.get_center(), tile_size * 0.075, Color("#ffd66b"))
 			elif value == 2:
