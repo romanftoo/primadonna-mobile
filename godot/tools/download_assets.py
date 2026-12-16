@@ -12,7 +12,6 @@ FILES = [
     "images/enemy3.png",
     "images/vodka.png",
     "images/brick_wall.jpg",
-    "images/menu_bg.jpg",
     "audio/bgMusic.mp3",
     "audio/huntMusic.mp3",
     "audio/eat.mp3",
