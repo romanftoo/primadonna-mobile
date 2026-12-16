@@ -74,7 +74,7 @@ func _ready() -> void:
 	queue_redraw()
 
 func _load_assets() -> void:
-	for file in ["hero.png", "enemy1.png", "enemy2.png", "enemy3.png", "vodka.png", "brick_wall.jpg", "menu_bg.jpg"]:
+	for file in ["hero.png", "enemy1.png", "enemy2.png", "enemy3.png", "vodka.png", "brick_wall.jpg"]:
 		var path: String = ASSET_BASE + file
 		if ResourceLoader.exists(path):
 			textures[file] = load(path)
@@ -160,7 +160,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.pressed:
 			touch_origin = event.position
 		else:
-			var swipe := event.position - touch_origin
+			var swipe: Vector2 = event.position - touch_origin
 			if swipe.length() > 18.0:
 				if absf(swipe.x) > absf(swipe.y):
 					queued_dir = Vector2i.RIGHT if swipe.x > 0 else Vector2i.LEFT
