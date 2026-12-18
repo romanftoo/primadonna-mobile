@@ -1601,6 +1601,7 @@ function survivalContactPathClear(ax,ay,bx,by){if(currentLevelKey!=='survival')r
     if ((canMove(nx, ny)||breakingWall) && !isBossBlockingPlayerCell(nx, ny)) {
         player.x = nx;
         player.y = ny;
+        if(currentLevelKey==='survival'&&ultraActive){const spikeIndex=survivalSpikes.findIndex(sp=>sp.x===player.x&&sp.y===player.y&&survivalSpikeIsActive(sp,ts));if(spikeIndex>=0){const brokenSpike=survivalSpikes.splice(spikeIndex,1)[0],sx=brokenSpike.x*TILE+TILE/2,sy=brokenSpike.y*TILE+TILE/2;spawnParticles(sx,sy,'#a8ff00',IS_TOUCH?12:28);spawnParticles(sx,sy,'#e7edf0',IS_TOUCH?9:20);spawnParticles(sx,sy,'#52616a',IS_TOUCH?7:16);spawnParticles(sx,sy,'#efff8b',IS_TOUCH?6:14);shakeTimer=Math.max(shakeTimer,10);survivalSpikeNextSpawnAt=Math.min(survivalSpikeNextSpawnAt,ts+1100);}}
         if(currentLevelKey==='survival'&&survivalLives===1){survivalBloodMarks.push({x:player.x*TILE+TILE/2,y:player.y*TILE+TILE/2,at:ts,seed:Math.random()});if(survivalBloodMarks.length>48)survivalBloodMarks.shift();}
         if(currentLevelKey==='survival'&&survivalIntroSafe){survivalIntroSafe=false;survivalStartAt=ts;survivalWaveStartedAt=ts;survivalNextCoinAt=ts+30000;survivalNextVodkaAt=ts+9000;survivalNextBoosterAt=ts+9500;if(!survivalIntroEnemiesSpawned){survivalSpawnEnemies(ts);survivalIntroEnemiesSpawned=true;}survivalAnnounceWave();updateSurvivalHUD();}
         updateSaveRoomState(ts);
