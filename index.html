@@ -428,7 +428,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.24</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.25</div></div>
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> НАЧАТЬ ШОУ</button>
         <button id="survival-start-btn" class="secondary-btn" style="width:100%;min-height:50px;border-color:#c49b58;background:linear-gradient(180deg,rgba(75,35,48,.96),rgba(25,10,20,.98));color:#f5dfad;">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
@@ -2497,7 +2497,7 @@ function drawVodka() {
     for(let y=minY;y<maxY;y++) for(let x=minX;x<maxX;x++) if(MAP[y][x]===4) drawOne(x,y);
     if(currentLevelKey==='level3') gulyaVodkaPositions.forEach(v=>drawOne(v.x,v.y));
 }
-function drawSpecialItems() { if(!currentLevel.specialItems) return; const ts=gameNow(),minX=Math.max(0,Math.floor(cameraX/TILE)-2),maxX=Math.min(COLS,Math.ceil((cameraX+window.innerWidth)/TILE)+2),minY=Math.max(0,Math.floor(cameraY/TILE)-2),maxY=Math.min(ROWS,Math.ceil((cameraY+window.innerHeight)/TILE)+2); for(let y=minY;y<maxY;y++) for(let x=minX;x<maxX;x++) { if(MAP[y][x]===7) { const idx=getSpecialItemIndexAt(x,y); if(idx>=0&&idx<specialItemImages.length) { const img=specialItemImages[idx]; const size=TILE*(currentLevelKey==='level3'?2:currentLevelKey==='level2'?1.5:1); const itemWidth=(currentLevelKey==='level2'&&currentLevel.specialItems[idx]?.img==='item_speaker.png')?size*1.22:size; const off=(size-TILE)/2, widthOff=(itemWidth-TILE)/2; const cycle=(ts+idx*173)%2000; const pulse=cycle<210?Math.sin((cycle/210)*Math.PI):0; const dx=(Math.sin(cycle*.11+idx)*TILE*.055)*pulse, dy=(Math.cos(cycle*.14+idx)*TILE*.035)*pulse; const px=x*TILE-widthOff+dx, py=y*TILE-off+dy; if(img&&img.complete&&img.naturalWidth>0){ctx.save();const sil=getOutlineSilhouette(img,'#050307');if(sil){const d=Math.max(1,TILE*.022);for(let k=0;k<8;k++){const a=k*Math.PI/4;ctx.drawImage(sil,px+Math.cos(a)*d,py+Math.sin(a)*d,itemWidth,size);}}ctx.shadowColor='rgba(0,0,0,.62)';ctx.shadowBlur=Math.max(2,TILE*.07);ctx.shadowOffsetX=1;ctx.shadowOffsetY=Math.max(1,TILE*.05);ctx.drawImage(img,px,py,itemWidth,size);ctx.restore();} else {ctx.save();ctx.fillStyle='#ff69b4';ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=6;ctx.beginPath();ctx.arc(x*TILE+TILE/2,y*TILE+TILE/2,TILE/3,0,Math.PI*2);ctx.fill();ctx.restore();} } } } }
+function drawSpecialItems() { if(!currentLevel.specialItems) return; const ts=gameNow(),minX=Math.max(0,Math.floor(cameraX/TILE)-2),maxX=Math.min(COLS,Math.ceil((cameraX+window.innerWidth)/TILE)+2),minY=Math.max(0,Math.floor(cameraY/TILE)-2),maxY=Math.min(ROWS,Math.ceil((cameraY+window.innerHeight)/TILE)+2); for(let y=minY;y<maxY;y++) for(let x=minX;x<maxX;x++) { if(MAP[y][x]===7) { const idx=getSpecialItemIndexAt(x,y); if(idx>=0&&idx<specialItemImages.length) { const img=specialItemImages[idx]; const size=TILE*(currentLevelKey==='level3'?2:currentLevelKey==='level2'?1.5:1); const itemWidth=(currentLevelKey==='level2'&&currentLevel.specialItems[idx]?.img==='item_speaker.png')?size*1.22:size; const off=(size-TILE)/2, widthOff=(itemWidth-TILE)/2; const cycle=(ts+idx*173)%2000; const pulse=cycle<210?Math.sin((cycle/210)*Math.PI):0; const dx=(Math.sin(cycle*.11+idx)*TILE*.055)*pulse, dy=(Math.cos(cycle*.14+idx)*TILE*.035)*pulse; const px=x*TILE-widthOff+dx, py=y*TILE-off+dy; if(img&&img.complete&&img.naturalWidth>0){ctx.save();const sil=getOutlineSilhouette(img,'#050307');if(sil){const d=Math.max(1,TILE*.022);const outlineSteps=IS_TOUCH?4:8;for(let k=0;k<outlineSteps;k++){const a=k*(Math.PI*2/outlineSteps);ctx.drawImage(sil,px+Math.cos(a)*d,py+Math.sin(a)*d,itemWidth,size);}}ctx.shadowColor='rgba(0,0,0,.62)';ctx.shadowBlur=Math.max(2,TILE*.07);ctx.shadowOffsetX=1;ctx.shadowOffsetY=Math.max(1,TILE*.05);ctx.drawImage(img,px,py,itemWidth,size);ctx.restore();} else {ctx.save();ctx.fillStyle='#ff69b4';ctx.shadowColor='rgba(0,0,0,.95)';ctx.shadowBlur=6;ctx.beginPath();ctx.arc(x*TILE+TILE/2,y*TILE+TILE/2,TILE/3,0,Math.PI*2);ctx.fill();ctx.restore();} } } } }
 function getSpecialItemIndexAt(x,y) { const f = specialItemPositions.find(p=>p.x===x&&p.y===y); return f?f.idx:-1; }
 // Cached alpha silhouettes let us add a crisp outline without altering the source portraits.
 const outlineSilhouetteCache = new WeakMap();
@@ -2527,8 +2527,9 @@ function drawHeadWithOutline(img, x, y, size, color, shadowColor, glow = 0) {
     if (silhouette) {
         ctx.shadowBlur = 0; ctx.shadowOffsetY = 0;
         const d = edge;
-        for (let a = 0; a < 8; a++) {
-            const angle = a * Math.PI / 4;
+        const outlineSteps = IS_TOUCH ? 4 : 8;
+        for (let a = 0; a < outlineSteps; a++) {
+            const angle = a * (Math.PI * 2 / outlineSteps);
             ctx.drawImage(silhouette, x + Math.cos(angle) * d, y + Math.sin(angle) * d, size, size);
         }
     }
