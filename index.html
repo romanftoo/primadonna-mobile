@@ -777,7 +777,7 @@ function survivalSpawnBooster(type=null){
  survivalItems.push({...p,type:kind});return true;
 }
 function survivalCollectItems(){
- for(let i=survivalItems.length-1;i>=0;i--){const it=survivalItems[i];const itemX=it.physActive?it.physX/TILE:it.x,itemY=it.physActive?it.physY/TILE:it.y;if(Math.hypot(itemX-(player.x+.5),itemY-(player.y+.5))>(it.physActive?.62:.001)||(it.dropStartedAt&&gameNow()-it.dropStartedAt<(it.physActive?300:620)))continue;
+ for(let i=survivalItems.length-1;i>=0;i--){const it=survivalItems[i];if((it.physActive?Math.hypot(it.physX-(player.x+.5)*TILE,it.physY-(player.y+.5)*TILE)>.62*TILE:(it.x!==player.x||it.y!==player.y))||(it.dropStartedAt&&gameNow()-it.dropStartedAt<(it.physActive?300:620)))continue;
   if((it.type==='shield'&&survivalShield)||(it.type==='red'&&survivalLives>=6)){it.rejectedUntil=gameNow()+650;continue;}
   survivalItems.splice(i,1);
   if(it.type==='coin'){score+=100;survivalBossCoinsCollected++;}
