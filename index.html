@@ -839,7 +839,14 @@ function drawSurvivalBlackHeartCracks(ts){
  for(let i=survivalBlackHeartCracks.length-1;i>=0;i--){const e=survivalBlackHeartCracks[i],age=ts-e.at;if(age>1900){survivalBlackHeartCracks.splice(i,1);continue;}const reveal=Math.min(1,age/420),fade=age<850?1:Math.max(0,1-(age-850)/1050);
   ctx.save();ctx.globalAlpha=fade*.78;ctx.strokeStyle='#100b18';ctx.lineWidth=Math.max(2,TILE*.075);ctx.lineCap='round';ctx.lineJoin='round';ctx.shadowColor='#9b75bd';ctx.shadowBlur=TILE*.12;
   e.paths.forEach(pts=>{const total=pts.length-1,progress=reveal*total,full=Math.floor(progress),part=progress-full;ctx.beginPath();ctx.moveTo(pts[0].x,pts[0].y);for(let j=1;j<=full&&j<pts.length;j++)ctx.lineTo(pts[j].x,pts[j].y);if(full<total){const p=pts[full],q=pts[full+1];ctx.lineTo(p.x+(q.x-p.x)*part,p.y+(q.y-p.y)*part);}ctx.stroke();ctx.strokeStyle='#5e4776';ctx.lineWidth=Math.max(1,TILE*.025);ctx.stroke();ctx.strokeStyle='#100b18';ctx.lineWidth=Math.max(2,TILE*.075);});
-  const ring=Math.min(1,age/520)*TILE*7;ctx.globalAlpha=fade*.48;ctx.strokeStyle='#bba2d6';ctx.lineWidth=Math.max(1.5,TILE*.035);ctx.beginPath();ctx.arc(e.cx,e.cy,ring,0,Math.PI*2);ctx.stroke();ctx.restore();
+  // A diffuse shadow pulse replaces the hard white radius outline.
+  const pulse=Math.min(1,age/560),radius=TILE*(1.1+pulse*6.2),cloud=ctx.createRadialGradient(e.cx,e.cy,TILE*.12,e.cx,e.cy,radius);
+  cloud.addColorStop(0,'rgba(24,12,35,0.42)');cloud.addColorStop(.38,'rgba(65,39,88,0.22)');cloud.addColorStop(.72,'rgba(139,105,171,0.10)');cloud.addColorStop(1,'rgba(187,162,214,0)');
+  ctx.globalAlpha=fade*.9;ctx.fillStyle=cloud;ctx.beginPath();ctx.arc(e.cx,e.cy,radius,0,Math.PI*2);ctx.fill();
+  // Broken, uneven wisps give the burst energy without drawing a complete circle.
+  ctx.globalAlpha=fade*.38;ctx.strokeStyle='#bba2d6';ctx.lineWidth=Math.max(1,TILE*.022);ctx.lineCap='round';
+  for(let k=0;k<11;k++){const a=k*Math.PI*2/11+Math.sin(k*2.7+e.at*.001)*.16,inner=radius*(.68+Math.sin(k*4.1)*.08),outer=inner+TILE*(.35+.5*(.5+.5*Math.sin(k*3.3)));ctx.beginPath();ctx.moveTo(e.cx+Math.cos(a)*inner,e.cy+Math.sin(a)*inner);ctx.quadraticCurveTo(e.cx+Math.cos(a+.12)*((inner+outer)*.5),e.cy+Math.sin(a-.10)*((inner+outer)*.5),e.cx+Math.cos(a)*outer,e.cy+Math.sin(a)*outer);ctx.stroke();}
+  ctx.restore();
  }
 }
 function drawSurvivalShoveEffects(ts){
