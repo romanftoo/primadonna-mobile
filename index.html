@@ -719,8 +719,12 @@ function survivalUpdateBoss(ts){
    // Route through solid cover and smash the next wall instead of stalling.
    const route=Array.from({length:ROWS},()=>Array(COLS).fill(Infinity)),queue=[[player.x,player.y]],dirs=[{x:0,y:-1},{x:0,y:1},{x:-1,y:0},{x:1,y:0}];route[player.y][player.x]=0;
    for(let qi=0;qi<queue.length;qi++){const [qx,qy]=queue[qi];for(const d of dirs){const nx=qx+d.x,ny=qy+d.y;if(nx<=0||ny<=0||nx>=COLS-1||ny>=ROWS-1||route[ny][nx]!==Infinity)continue;route[ny][nx]=route[qy][qx]+1;queue.push([nx,ny]);}}
-   const next=dirs.map(d=>({x:b.x+d.x,y:b.y+d.y})).filter(p=>p.x>0&&p.y>0&&p.x<COLS-1&&p.y<ROWS-1).sort((a,c)=>route[a.y][a.x]-route[c.y][c.x])[0];
-   if(next&&Number.isFinite(route[next.y][next.x])){if(MAP[next.y][next.x]===1||MAP[next.y][next.x]===8)survivalBossBreachAt(next.x,next.y);if(canMove(next.x,next.y)){b.x=next.x;b.y=next.y;}}
+   const currentDistance=route[b.y][b.x],targetDistance=vodka?Math.min(4,currentDistance+1):0;
+   const next=dirs.map(d=>({x:b.x+d.x,y:b.y+d.y})).filter(p=>p.x>0&&p.y>0&&p.x<COLS-1&&p.y<ROWS-1&&Number.isFinite(route[p.y][p.x])).sort((a,c)=>{
+    const da=route[a.y][a.x],dc=route[c.y][c.x];
+    return vodka?(Math.abs(da-targetDistance)-Math.abs(dc-targetDistance)):(da-dc);
+   })[0];
+   if(next){if(MAP[next.y][next.x]===1||MAP[next.y][next.x]===8)survivalBossBreachAt(next.x,next.y);if(canMove(next.x,next.y)){b.x=next.x;b.y=next.y;}}
    survivalBossBreachAt(b.x,b.y);survivalBossCrushEnemies(ts);
    b.moveAt=ts+(vodka?235:275);
   }else{
@@ -1419,7 +1423,7 @@ function updateBoss(ts) {
             document.getElementById('boss-message').style.display='block'; requestAnimationFrame(positionBossMessage);
         }
         const fleeing=huntMode && ts<huntEndTime;
-        const moveDelay=mobileAdjustedDelay(112,0.85)/0.85;
+        const moveDelay=mobileAdjustedDelay(Math.round(140*1.25),0.85)/0.85;
         if(ts-boss.lastMoveTime<moveDelay) return;
         if(fleeing) gulyaState='flee'; else if(gulyaState!=='stunned') gulyaState='hunt';
         const step=findBossStep(player.x,player.y,fleeing);
@@ -1432,7 +1436,7 @@ function updateBoss(ts) {
     }
     if(currentLevelKey==='level2'){
         const chasing=collectedItems>0;
-        const moveDelay=mobileAdjustedDelay(Math.round(chasing?Math.max(105,155-collectedItems*12):190),0.85)/0.85;
+        const moveDelay=mobileAdjustedDelay(Math.round((chasing?Math.max(125,205-collectedItems*13):230)*1.25),0.85)/0.85;
         if(ts-boss.lastMoveTime<moveDelay) return;
         let step=null;
         if(chasing) step=findBossStep(player.x,player.y,false);
@@ -1470,8 +1474,8 @@ function updateBoss(ts) {
         const protectedInRoom=isPlayerProtectedInSaveRoom(ts);
         const fleeing=gulyaState==='flee' || protectedInRoom;
         const wandering=gulyaState==='wander';
-        const fleeDelay=gulyaFightRound>=3?105:(gulyaFightRound===2?120:135);
-        const baseMoveDelay=wandering?330:(fleeing?fleeDelay:(gulyaState==='chase'?Math.round(230/(1+0.12*collectedItems)):135));
+        const fleeDelay=gulyaFightRound>=3?145:(gulyaFightRound===2?175:210);
+        const baseMoveDelay=wandering?330:(fleeing?fleeDelay:(gulyaState==='chase'?Math.round(300/(1+0.1*collectedItems)):165));
         const moveDelay=mobileAdjustedDelay(wandering?baseMoveDelay:Math.max(1,Math.round(baseMoveDelay/1.2)),0.85)/0.85; // мобильный баланс применяется ко всем состояниям Гули
         if(ts-boss.lastMoveTime<moveDelay) return;
         let step=null;
@@ -2422,7 +2426,7 @@ function drawPlayer() {
     ctx.rotate(sway);
     ctx.scale(breathScale,1+breath*.022);
     ctx.translate(-cx,-cy);
-    const heroX=player.visualX-heroOffset,heroY=player.visualY-heroOffset;let heroAlpha=1;const invulnRemaining=currentLevelKey==='survival'?survivalInvulnerableUntil-now:0;if(invulnRemaining>0){heroAlpha=(Math.floor(now/115)%2===0)?1:.42;}if(currentLevelKey==='survival'&&survivalBlackHearts>0)drawStatusSilhouetteGlow(heroX,heroY,heroSize,'#bca9d2',.16,TILE*.13);if(vodkaVisualActive){const rem=currentLevelKey==='level3'?gulyaHuntEndTime-now:huntEndTime-now;const pulse=rem<3000?.62+.38*(.5+.5*Math.sin(now/72)):.78+.12*Math.sin(now/220);drawStatusSilhouetteGlow(heroX,heroY,heroSize,'#bfeaff',pulse,TILE*(rem<3000?1.05:.78));drawStatusSilhouetteGlow(heroX,heroY,heroSize,'#f1fbff',pulse*.68,TILE*.34);}const damageFlashRemaining=0;ctx.save();ctx.globalAlpha=heroAlpha;if(currentLevelKey==='survival'&&survivalShield)ctx.filter='blur(1.15px)';drawHeadWithOutline(heroImg,heroX,heroY,heroSize,'#f4d6a0','rgba(0,0,0,.98)',0);ctx.restore();
+    const heroX=player.visualX-heroOffset,heroY=player.visualY-heroOffset;let heroAlpha=1;const invulnRemaining=currentLevelKey==='survival'?survivalInvulnerableUntil-now:0;if(invulnRemaining>0){heroAlpha=(Math.floor(now/115)%2===0)?1:.42;}if(currentLevelKey==='survival'&&survivalBlackHearts>0)drawStatusSilhouetteGlow(heroX,heroY,heroSize,'#bca9d2',.16,TILE*.13);if(vodkaVisualActive){const rem=currentLevelKey==='level3'?gulyaHuntEndTime-now:huntEndTime-now;const pulse=rem<3000?.62+.38*(.5+.5*Math.sin(now/72)):.78+.12*Math.sin(now/220);drawStatusSilhouetteGlow(heroX,heroY,heroSize,'#bfeaff',pulse,TILE*(rem<3000?1.05:.78));drawStatusSilhouetteGlow(heroX,heroY,heroSize,'#f1fbff',pulse*.68,TILE*.34);}const damageFlashRemaining=0;ctx.save();ctx.globalAlpha=heroAlpha;drawHeadWithOutline(heroImg,heroX,heroY,heroSize,'#f4d6a0','rgba(0,0,0,.98)',0);ctx.restore();
     ctx.restore();
     const vodkaRemaining=vodkaVisualActive?(currentLevelKey==='level3'?gulyaHuntEndTime-now:huntEndTime-now):0;const vodkaEnding=vodkaVisualActive&&vodkaRemaining<3000;
     if(vodkaVisualActive){for(let i=0;i<4;i++){const phase=(now/850+i/4)%1,bx=cx+Math.sin(now/370+i*2)*TILE*.42,by=cy+TILE*.45-phase*TILE*.95;ctx.save();ctx.globalAlpha=(1-phase)*(vodkaEnding?.95:.65);ctx.strokeStyle='#e7f7ff';ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(bx,by,TILE*.055,0,Math.PI*2);ctx.stroke();ctx.restore();}}
