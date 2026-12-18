@@ -559,29 +559,33 @@ function survivalApplyIronWallRatio(){
 }
 function survivalUpdateWallRegrowth(ts){
  if(currentLevelKey!=='survival'||survivalWave<9||!survivalWallBaseline||survivalUltraUntil>ts||survivalUltraPreparingUntil>ts)return;
- survivalApplyIronWallRatio();
- const walls=survivalCountWalls(),target=Math.ceil(survivalWallBaseline*.68);
- const wallRatio=walls/Math.max(1,survivalWallBaseline),regrowDelay=wallRatio<.20?260:wallRatio<.40?390:620;
+ const walls=survivalCountWalls(),wallRatio=walls/Math.max(1,survivalWallBaseline),target=survivalWallBaseline;
+ // The emptier the map, the faster and larger the restoration burst.
+ const regrowDelay=wallRatio<.10?75:wallRatio<.25?110:wallRatio<.45?180:wallRatio<.70?300:520;
  if(walls>=target||ts-survivalWallLastRegrowAt<regrowDelay)return;
  const occupied=new Set(enemies.filter(e=>!e.defeated&&e.respawnTimer===0).map(e=>e.x+','+e.y));
  if(survivalBossActive&&survivalBoss)occupied.add(survivalBoss.x+','+survivalBoss.y);
  survivalItems.forEach(it=>{if(it.type!=='coin')occupied.add(it.x+','+it.y);});
- const coinCells=new Set(survivalItems.filter(it=>it.type==='coin').map(it=>it.x+','+it.y));
  survivalBombs.forEach(b=>occupied.add(b.x+','+b.y));
  const candidates=[];
  for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){
   const c=MAP[y][x],key=x+','+y;
-  if((c!==0&&c!==2)||occupied.has(key)||Math.abs(x-player.x)+Math.abs(y-player.y)<4)continue;
-  candidates.push({x,y,hasCoin:coinCells.has(key)});
+  if((c!==0&&c!==2)||occupied.has(key)||Math.abs(x-player.x)+Math.abs(y-player.y)<3)continue;
+  candidates.push({x,y});
  }
  if(!candidates.length)return;
- const clearCandidates=candidates.filter(p=>!p.hasCoin),pool=clearCandidates.length?clearCandidates:candidates;
- const p=pool[Math.floor(Math.random()*pool.length)];
- if(p.hasCoin){const coin=survivalItems.find(it=>it.type==='coin'&&it.x===p.x&&it.y===p.y);if(coin){const occupiedForCoin=new Set([...occupied,...coinCells]);let destination=null;for(let radius=1;radius<Math.max(COLS,ROWS)&&!destination;radius++){for(let dy=-radius;dy<=radius&&!destination;dy++)for(let dx=-radius;dx<=radius;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==radius)continue;const nx=p.x+dx,ny=p.y+dy;if(nx<1||ny<1||nx>=COLS-1||ny>=ROWS-1||occupiedForCoin.has(nx+','+ny)||(MAP[ny][nx]!==0&&MAP[ny][nx]!==2)||(nx===player.x&&ny===player.y))continue;destination={x:nx,y:ny};break;}}if(destination){coin.x=destination.x;coin.y=destination.y;if(coin.physActive){coin.physX=destination.x*TILE+TILE/2;coin.physY=destination.y*TILE+TILE/2;coin.physFloorY=coin.physY;coin.physVX=0;coin.physVY=0;coin.physActive=false;}}else return;}}
- MAP[p.y][p.x]=Math.random()<survivalIronWallRatio()?9:1;
- survivalWallLastRegrowAt=ts;survivalMapRenderVersion++;staticMapCache=null;
- const wx=p.x*TILE+TILE/2,wy=p.y*TILE+TILE/2;
- spawnParticles(wx,wy,MAP[p.y][p.x]===9?'#9eb4c5':'#b8a4c8',8);
+ const batch=wallRatio<.10?4:wallRatio<.25?3:wallRatio<.45?2:1;
+ let placed=0;
+ for(let n=0;n<batch&&candidates.length&&survivalCountWalls()<target;n++){
+  const index=Math.floor(Math.random()*candidates.length),p=candidates.splice(index,1)[0];
+  // Coins never reserve floor tiles: remove one if a wall grows underneath it.
+  for(let i=survivalItems.length-1;i>=0;i--)if(survivalItems[i].type==='coin'&&survivalItems[i].x===p.x&&survivalItems[i].y===p.y)survivalItems.splice(i,1);
+  MAP[p.y][p.x]=Math.random()<survivalIronWallRatio()?9:1;
+  placed++;
+  const wx=p.x*TILE+TILE/2,wy=p.y*TILE+TILE/2;
+  spawnParticles(wx,wy,MAP[p.y][p.x]===9?'#9eb4c5':'#b8a4c8',8);
+ }
+ if(placed){survivalWallLastRegrowAt=ts;survivalMapRenderVersion++;staticMapCache=null;}
 }
 function generateSurvivalMap(){
  survivalMapRenderVersion++;staticMapCache=null;
