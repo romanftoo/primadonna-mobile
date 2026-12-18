@@ -786,7 +786,7 @@ function survivalCollectItems(){
   else if(it.type==='shield'){survivalShield=true;survivalShieldActivatedAt=gameNow();survivalPlayBoosterSound('shield');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#b9e8ff',28);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#eafaff',12);}
   else if(it.type==='double'){survivalMultiplierUntil=gameNow()+12000;survivalPlayBoosterSound('double');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#ffe58a',26);survivalShowMultiplierText(gameNow());}
   else if(it.type==='speed'){survivalSpeedBoostUntil=gameNow()+5000;survivalPlayBoosterSound('speed');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#ffd43b',30);}
-  else if(it.type==='life'){survivalExtraLifeHeld=true;survivalPlayBoosterSound('life');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#ffd34d',34);}
+  else if(it.type==='life'){survivalExtraLifeHeld=true;survivalPlayBoosterSound('life');spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#ffd34d',34);survivalShowBanner('ЗАЩИТА ОТ СМЕРТИ',1900);}
   document.getElementById('score').textContent=score;updateSurvivalHUD();
  }
 }
