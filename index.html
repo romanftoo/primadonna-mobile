@@ -601,6 +601,8 @@ function survivalBombDamagePlayer(ts){
    survivalBlackHeartRespawnAt=ts+42000;survivalBlackHeartRespawnPending=true;
    survivalBuildBlackHeartCracks(ts);
    enemies.forEach(en=>{if(en.defeated||en.respawnTimer>0)return;const d=Math.abs(en.x-player.x)+Math.abs(en.y-player.y);if(d<=7)survivalDamageEnemyLayered(en,ts);});
+   // Black-heart burst also damages Alla/Gulya once when the boss is within its radius.
+   if(survivalBossActive&&survivalBoss&&survivalBoss.hp>0&&Math.abs(survivalBoss.x-player.x)+Math.abs(survivalBoss.y-player.y)<=7){survivalBoss.hp--;playRandomBossHit();spawnParticles(survivalBoss.visualX+TILE/2,survivalBoss.visualY+TILE/2,'#17121f',24);spawnParticles(survivalBoss.visualX+TILE/2,survivalBoss.visualY+TILE/2,'#b8a9c8',18);if(survivalBoss.hp<=0)survivalDefeatBoss(ts);}
    spawnParticles(sx,sy,'#17121f',30);spawnParticles(sx,sy,'#b8a9c8',20);
   }else if(survivalLives>0){
    const amount=Math.min(2,survivalLives);
