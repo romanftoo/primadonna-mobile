@@ -431,7 +431,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.33</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.34</div></div>
     <div class="menu-overlay">
         <button id="survival-start-btn" class="gold-btn survival-main-btn"><span class="survival-main-label">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</span><span class="new-badge">NEW</span></button>
         <div class="secondary-buttons">
@@ -1132,7 +1132,7 @@ function survivalSpawnSpike(ts){
  }
  if(!cells.length)return;
  const p=cells[Math.floor(Math.random()*cells.length)];
- survivalSpikes.push({x:p.x,y:p.y,startAt:ts+Math.random()*450,hitCycle:-1,enemyHits:new Set()});
+ survivalSpikes.push({x:p.x,y:p.y,startAt:ts+Math.random()*450,hitCycle:-1,enemyHits:new Set(),bloodUntil:0,bloodStartedAt:0,bloodSeed:Math.random()*10000});
 }
 function survivalUpdateSpikes(ts){
  if(currentLevelKey!=='survival')return;
@@ -1143,10 +1143,10 @@ function survivalUpdateSpikes(ts){
   if(!survivalSpikeIsActive(spike,ts))continue;
   const cycle=spike.startAt;
   if(spike.hitCycle!==cycle){
-   if(player.x===spike.x&&player.y===spike.y){survivalLoseLife(ts);spike.hitCycle=cycle;}
+   if(player.x===spike.x&&player.y===spike.y){survivalLoseLife(ts);spike.hitCycle=cycle;spike.bloodStartedAt=ts;spike.bloodUntil=ts+7200;}
    for(const en of enemies){
     if(en.defeated||en.respawnTimer>0||en.x!==spike.x||en.y!==spike.y||spike.enemyHits.has(en))continue;
-    spike.enemyHits.add(en);survivalDamageEnemyLayered(en,ts);
+    spike.enemyHits.add(en);spike.bloodStartedAt=ts;spike.bloodUntil=ts+7200;survivalDamageEnemyLayered(en,ts);
    }
   }
  }
@@ -1154,26 +1154,63 @@ function survivalUpdateSpikes(ts){
 function drawSurvivalSpikes(ts){
  if(currentLevelKey!=='survival')return;
  for(const spike of survivalSpikes){
-  const age=ts-spike.startAt;if(age<0||age>3000)continue;
-  const px=spike.x*TILE,py=spike.y*TILE,cx=px+TILE/2,cy=py+TILE/2;
-  let height=0;
-  if(age>=900&&age<1200){const t=(age-900)/300;height=(1-Math.pow(1-t,3))*TILE*.56;}
-  else if(age>=1200&&age<2150)height=TILE*.56;
-  else if(age>=2150&&age<2550){const t=(age-2150)/400;height=(1-t)*TILE*.56;}
-  if(age<900){
-   ctx.save();const pulse=.45+.45*(.5+.5*Math.sin(ts/75));
-   ctx.globalAlpha=.22+(age/900)*.34;ctx.fillStyle='#ff253f';ctx.strokeStyle='#ff5668';ctx.lineWidth=Math.max(1.5,TILE*.045);
-   ctx.beginPath();ctx.ellipse(cx,cy,TILE*(.24+.12*age/900),TILE*(.24+.12*age/900),0,0,Math.PI*2);ctx.fill();ctx.stroke();
-   ctx.globalAlpha=pulse;ctx.beginPath();ctx.arc(cx,cy,TILE*.08,0,Math.PI*2);ctx.fill();ctx.restore();
+  const age=ts-spike.startAt;if(age<900||age>3000)continue;
+  const cx=spike.x*TILE+TILE/2,cy=spike.y*TILE+TILE/2;
+  let rise=0;
+  if(age>=900&&age<1200){const t=(age-900)/300;rise=1-Math.pow(1-t,3);}
+  else if(age>=1200&&age<2150)rise=1;
+  else if(age>=2150&&age<2550){const t=(age-2150)/400;rise=1-t;}
+  const scale=1.48,plateW=TILE*.78*scale,plateH=TILE*.70*scale;
+  ctx.save();ctx.translate(cx,cy);
+  // Raised, beveled square steel housing: no warning ring or black ground oval.
+  ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.moveTo(-plateW*.48,plateH*.28+TILE*.055);ctx.lineTo(plateW*.48,plateH*.28+TILE*.055);ctx.lineTo(plateW*.54,-plateH*.34+TILE*.055);ctx.lineTo(-plateW*.54,-plateH*.34+TILE*.055);ctx.closePath();ctx.fill();
+  const plate=ctx.createLinearGradient(-plateW*.5,-plateH*.45,plateW*.55,plateH*.5);
+  plate.addColorStop(0,'#aab5bc');plate.addColorStop(.18,'#46545e');plate.addColorStop(.52,'#202a32');plate.addColorStop(.78,'#59656d');plate.addColorStop(1,'#151c22');
+  ctx.beginPath();ctx.moveTo(-plateW*.48,-plateH*.34);ctx.lineTo(-plateW*.34,-plateH*.48);ctx.lineTo(plateW*.36,-plateH*.48);ctx.lineTo(plateW*.49,-plateH*.34);ctx.lineTo(plateW*.49,plateH*.31);ctx.lineTo(plateW*.36,plateH*.45);ctx.lineTo(-plateW*.36,plateH*.45);ctx.lineTo(-plateW*.49,plateH*.31);ctx.closePath();
+  ctx.fillStyle='#111920';ctx.fill();ctx.lineWidth=Math.max(2,TILE*.045);ctx.strokeStyle='#89969e';ctx.stroke();
+  ctx.save();ctx.translate(0,-TILE*.018);ctx.beginPath();ctx.moveTo(-plateW*.45,-plateH*.34);ctx.lineTo(-plateW*.33,-plateH*.43);ctx.lineTo(plateW*.33,-plateH*.43);ctx.lineTo(plateW*.45,-plateH*.34);ctx.lineTo(plateW*.45,plateH*.29);ctx.lineTo(plateW*.33,plateH*.40);ctx.lineTo(-plateW*.33,plateH*.40);ctx.lineTo(-plateW*.45,plateH*.29);ctx.closePath();ctx.fillStyle=plate;ctx.fill();ctx.strokeStyle='rgba(225,235,240,.42)';ctx.lineWidth=Math.max(1,TILE*.018);ctx.stroke();ctx.restore();
+  // Four corner bolts.
+  for(const [bx,by] of [[-.39,-.34],[.39,-.34],[-.39,.31],[.39,.31]]){
+   ctx.beginPath();ctx.arc(plateW*bx,plateH*by,Math.max(2,TILE*.034),0,Math.PI*2);ctx.fillStyle='#111820';ctx.fill();ctx.strokeStyle='#b8c2c8';ctx.lineWidth=Math.max(1,TILE*.012);ctx.stroke();
+   ctx.beginPath();ctx.arc(plateW*bx-TILE*.008,plateH*by-TILE*.009,Math.max(1,TILE*.012),0,Math.PI*2);ctx.fillStyle='#e2e8eb';ctx.fill();
   }
-  ctx.save();ctx.fillStyle='rgba(0,0,0,.32)';ctx.beginPath();ctx.ellipse(cx,cy+TILE*.08,TILE*.39,TILE*.22,0,0,Math.PI*2);ctx.fill();
-  if(height>0)for(let i=0;i<5;i++){
-   const sx=cx+(i-2)*TILE*.145,half=TILE*.075,baseY=cy+TILE*.16,tipY=baseY-height*(.82+(i%2)*.12);
-   ctx.fillStyle='rgba(0,0,0,.38)';ctx.beginPath();ctx.moveTo(sx-half+2,baseY+2);ctx.lineTo(sx+2,tipY+3);ctx.lineTo(sx+half+2,baseY+2);ctx.closePath();ctx.fill();
-   const metal=ctx.createLinearGradient(sx-half,baseY,sx+half,tipY);metal.addColorStop(0,'#596875');metal.addColorStop(.42,'#e3edf2');metal.addColorStop(.72,'#8799a6');metal.addColorStop(1,'#34414c');
-   ctx.fillStyle=metal;ctx.strokeStyle='#e7edf1';ctx.lineWidth=Math.max(1,TILE*.018);ctx.beginPath();ctx.moveTo(sx-half,baseY);ctx.lineTo(sx,tipY);ctx.lineTo(sx+half,baseY);ctx.closePath();ctx.fill();ctx.stroke();
+  // Five individually shaded conical spikes, arranged for a readable top-down view.
+  const positions=[[-.29,-.23],[.29,-.23],[0,0],[-.29,.22],[.29,.22]];
+  positions.sort((a,b)=>a[1]-b[1]);
+  if(rise>0){
+   for(let i=0;i<positions.length;i++){
+    const [nx,ny]=positions[i],sx=plateW*nx,sy=plateH*ny;
+    const baseR=TILE*.105*scale,tipH=TILE*.47*scale*rise*(i===2?1.08:1);
+    const baseY=sy+TILE*.055,tipY=baseY-tipH;
+    // Socket collar.
+    ctx.beginPath();ctx.ellipse(sx,baseY,baseR*1.22,baseR*.78,0,0,Math.PI*2);ctx.fillStyle='#111920';ctx.fill();ctx.strokeStyle='#aab5bc';ctx.lineWidth=Math.max(1.5,TILE*.022);ctx.stroke();
+    ctx.beginPath();ctx.ellipse(sx,baseY,baseR*.91,baseR*.58,0,0,Math.PI*2);ctx.fillStyle='#3e4a53';ctx.fill();ctx.strokeStyle='#151b20';ctx.lineWidth=Math.max(1,TILE*.015);ctx.stroke();
+    // Tapered body with bright steel face and dark bevel.
+    ctx.beginPath();ctx.moveTo(sx-baseR,baseY);ctx.lineTo(sx,tipY);ctx.lineTo(sx+baseR,baseY);ctx.closePath();
+    const metal=ctx.createLinearGradient(sx-baseR,baseY,sx+baseR*.8,tipY);
+    metal.addColorStop(0,'#26323a');metal.addColorStop(.24,'#89969f');metal.addColorStop(.43,'#f0f3f4');metal.addColorStop(.58,'#788791');metal.addColorStop(.82,'#35424b');metal.addColorStop(1,'#11191f');
+    ctx.fillStyle=metal;ctx.fill();ctx.strokeStyle='#c8d1d6';ctx.lineWidth=Math.max(1,TILE*.012);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(sx,tipY+tipH*.08);ctx.lineTo(sx-baseR*.08,baseY-baseR*.1);ctx.strokeStyle='rgba(255,255,255,.62)';ctx.lineWidth=Math.max(1,TILE*.009);ctx.stroke();
+   }
   }
-  ctx.strokeStyle=age<900?'rgba(255,60,78,.75)':'rgba(115,130,142,.72)';ctx.lineWidth=Math.max(1.5,TILE*.035);ctx.beginPath();ctx.ellipse(cx,cy+TILE*.15,TILE*.37,TILE*.18,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+  // Temporary blood left on the metal after a character is caught.
+  if(spike.bloodUntil>ts){
+   const fade=Math.min(1,(spike.bloodUntil-ts)/1700);
+   const seed=spike.bloodSeed||1;
+   ctx.save();ctx.globalAlpha=.88*fade;ctx.fillStyle='#760b18';ctx.strokeStyle='#bd1b2b';ctx.lineWidth=Math.max(1,TILE*.012);
+   for(let k=0;k<11;k++){
+    const x=Math.sin(seed*1.71+k*12.31)*plateW*.34,y=Math.cos(seed*.83+k*7.17)*plateH*.29;
+    const rx=TILE*(.025+(k%3)*.012)*scale,ry=rx*(.48+(k%2)*.35);
+    ctx.beginPath();ctx.ellipse(x,y,rx,ry,Math.sin(k+seed),0,Math.PI*2);ctx.fill();
+    if(k%3===0){ctx.beginPath();ctx.moveTo(x,y);ctx.quadraticCurveTo(x+rx*1.5,y+ry*2,x+rx*.3,y+ry*3.4);ctx.stroke();}
+   }
+   if(rise>.35){
+    ctx.globalAlpha=.8*fade;ctx.fillStyle='#8c101d';
+    for(let k=0;k<5;k++){const [nx,ny]=positions[k],sx=plateW*nx,sy=plateH*ny+TILE*.015;ctx.beginPath();ctx.ellipse(sx+Math.sin(seed+k)*TILE*.025,sy-TILE*.10, TILE*.018,TILE*.055,Math.sin(k),0,Math.PI*2);ctx.fill();}
+   }
+   ctx.restore();
+  }
+  ctx.restore();
  }
 }
 
