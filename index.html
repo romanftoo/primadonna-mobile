@@ -587,19 +587,29 @@ function survivalBombDamagePlayer(ts){
  if(currentLevelKey!=='survival'||godModeEnabled||ts<survivalInvulnerableUntil)return;
  survivalInvulnerableUntil=ts+2200;survivalDamageFlashUntil=ts+520;
  const sx=player.visualX+TILE/2,sy=player.visualY+TILE/2;
+ let heartsToRemove=2;
  if(survivalShield){
-  survivalShield=false;audio.playFile('broken_shield.mp3');survivalShieldHitAt=ts;survivalShieldShards=[];
+  // Щит поглощает часть урона: щит + только одно сердце.
+  heartsToRemove=1;survivalShield=false;audio.playFile('broken_shield.mp3');survivalShieldHitAt=ts;survivalShieldShards=[];
   for(let i=0;i<14;i++){const a=Math.PI*2*i/14+(Math.random()-.5)*.24,speed=75+Math.random()*115;survivalShieldShards.push({x:sx+Math.cos(a)*TILE*.20,y:sy+Math.sin(a)*TILE*.20,vx:Math.cos(a)*speed,vy:Math.sin(a)*speed-38,gravity:115+Math.random()*75,size:TILE*(.09+Math.random()*.07),rot:Math.random()*Math.PI*2,spin:(Math.random()-.5)*13,at:ts,color:i%3===0?'#eafaff':'#9de2ff'});}
   spawnParticles(sx,sy,'#b9e8ff',24);spawnParticles(sx,sy,'#eafaff',18);
- }else if(survivalBlackHearts>0){
-  survivalBlackHearts--;survivalBlackHeartRespawnAt=ts+42000;survivalBlackHeartRespawnPending=true;survivalBuildBlackHeartCracks(ts);
-  enemies.forEach(en=>{if(en.defeated||en.respawnTimer>0)return;const d=Math.abs(en.x-player.x)+Math.abs(en.y-player.y);if(d<=7)survivalDamageEnemyLayered(en,ts);});
-  spawnParticles(sx,sy,'#17121f',30);spawnParticles(sx,sy,'#b8a9c8',20);
- }else{
-  survivalHeartBreakIndex=Math.max(0,Math.ceil(survivalLives/2)-1);
-  survivalLives=Math.max(0,survivalLives-(survivalLives<=2?1:2));survivalHeartBreakAt=ts;
-  spawnParticles(sx,sy,'#d21e45',24);
  }
+ let blackHeartsRemoved=0,redHealthRemoved=0;
+ for(let hit=0;hit<heartsToRemove;hit++){
+  if(survivalBlackHearts>0){
+   survivalBlackHearts--;blackHeartsRemoved++;
+   survivalBlackHeartRespawnAt=ts+42000;survivalBlackHeartRespawnPending=true;
+   survivalBuildBlackHeartCracks(ts);
+   enemies.forEach(en=>{if(en.defeated||en.respawnTimer>0)return;const d=Math.abs(en.x-player.x)+Math.abs(en.y-player.y);if(d<=7)survivalDamageEnemyLayered(en,ts);});
+   spawnParticles(sx,sy,'#17121f',30);spawnParticles(sx,sy,'#b8a9c8',20);
+  }else if(survivalLives>0){
+   const amount=Math.min(2,survivalLives);
+   survivalHeartBreakIndex=Math.max(0,Math.ceil(survivalLives/2)-1);
+   survivalLives-=amount;redHealthRemoved+=amount;survivalHeartBreakAt=ts;
+   spawnParticles(sx,sy,'#d21e45',24);
+  }else break;
+ }
+ if(blackHeartsRemoved===0&&redHealthRemoved===0&&!survivalShield)return;
  survivalPlayDamageSound();huntMode=false;huntEndTime=0;
  spawnParticles(sx,sy,'#ffb347',26);spawnParticles(sx,sy,'#d94b2f',22);shakeTimer=Math.max(shakeTimer,13);
  if(survivalLives<=0){
