@@ -630,20 +630,20 @@ function survivalUltraEnsureUI(){
 function survivalUltraActivate(ts){
  survivalUltraUntil=ts+20000;survivalUltraNextSpawnAt=ts+1700;survivalUltraSpawnedTotal=0;survivalUltraLastPulseAt=0;survivalUltraNextWave=survivalWave+4;
  survivalInvulnerableUntil=Math.max(survivalInvulnerableUntil,survivalUltraUntil);
- survivalUltraEnsureUI();survivalUltraTimerEl.style.display='block';survivalUltraOverlayEl.style.opacity='.18';
+ survivalUltraEnsureUI();survivalUltraTimerEl.style.display='block';survivalUltraOverlayEl.style.opacity='.30';
  if(!SETTINGS.sfxMuted)audio.playFile('ultragrab.mp3',1);
  audio.stopAll();survivalUltraMusic=audio.getOrCreate('survival_ultra','ultra.mp3',true);survivalUltraMusic.loop=true;survivalUltraMusic.muted=SETTINGS.musicMuted;audio.bg=survivalUltraMusic;audio.hunt=null;audio.boss=null;
  if(!SETTINGS.musicMuted){survivalUltraMusic.currentTime=0;survivalUltraMusic.play().catch(()=>{});}
  survivalShowBanner('УЛЬТРАРЕЖИМ · 20 СЕКУНД',1800);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#a8ff00',65);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#efff8a',38);
 }
 function survivalUltraSpawnEnemies(ts){
- if(ts>=survivalUltraUntil||survivalUltraSpawnedTotal>=10)return;
- const living=enemies.filter(e=>!e.defeated&&e.respawnTimer===0).length,amount=Math.min(2,10-survivalUltraSpawnedTotal,18-living);if(amount<=0)return;
+ if(ts>=survivalUltraUntil)return;
+ const living=enemies.filter(e=>!e.defeated&&e.respawnTimer===0).length,amount=Math.min(4,34-living);if(amount<=0)return;
  const dist=getPathDistanceMap(player.x,player.y),occupied=new Set(enemies.filter(e=>!e.defeated&&e.respawnTimer===0).map(e=>e.x+','+e.y)),cells=[];
- for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){const key=x+','+y;if(MAP[y][x]===1||MAP[y][x]===8||MAP[y][x]===9||occupied.has(key)||Math.abs(x-player.x)+Math.abs(y-player.y)<6||pathDistance(dist,x,y)<6)continue;cells.push({x,y});}
+ for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++){const key=x+','+y;if(MAP[y][x]===1||MAP[y][x]===8||MAP[y][x]===9||occupied.has(key)||Math.abs(x-player.x)+Math.abs(y-player.y)<5||pathDistance(dist,x,y)<5)continue;cells.push({x,y});}
  for(let i=cells.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[cells[i],cells[j]]=[cells[j],cells[i]];}
  const imgs=(LEVELS.level1.enemyImages||[]).concat(['enemy4.png']).map(f=>assetImageCache.get(f)).filter(Boolean);
- for(const p of cells.slice(0,amount)){const en={x:p.x,y:p.y,dir:{x:1,y:0},img:imgs[Math.floor(Math.random()*imgs.length)]||enemyImages[0],respawnTimer:0,defeated:false,visualX:p.x*TILE,visualY:p.y*TILE,lastMoveTime:ts+Math.random()*350,walkUntil:0,isGrowling:false,spawnedAt:ts,spawnVariant:Math.floor(Math.random()*3),survivalType:'normal',survivalHp:1,survivalHpMax:1,survivalScale:1,survivalSpeedFactor:.82,ultraSpawned:true};enemies.push(en);survivalUltraSpawnedTotal++;}
+ for(const p of cells.slice(0,amount)){const en={x:p.x,y:p.y,dir:{x:1,y:0},img:imgs[Math.floor(Math.random()*imgs.length)]||enemyImages[0],respawnTimer:0,defeated:false,visualX:p.x*TILE,visualY:p.y*TILE,lastMoveTime:ts+Math.random()*180,walkUntil:0,isGrowling:false,spawnedAt:ts,spawnVariant:Math.floor(Math.random()*3),survivalType:'normal',survivalHp:1,survivalHpMax:1,survivalScale:1,survivalSpeedFactor:.68,ultraSpawned:true};enemies.push(en);survivalUltraSpawnedTotal++;}
 }
 function survivalUltraKillEnemy(en,ts,award=true){
  if(!en||en.defeated||en.respawnTimer>0)return false;en.defeated=true;en.respawnTimer=Infinity;survivalKills++;if(award)score+=50;
@@ -658,8 +658,16 @@ function survivalUltraUpdate(ts){
   survivalShowBanner('УЛЬТРАРЕЖИМ ЗАВЕРШЁН',1200);updateSurvivalHUD();return;
  }
  if(ts<survivalUltraUntil){
-  if(ts>=survivalUltraNextSpawnAt){survivalUltraSpawnEnemies(ts);survivalUltraNextSpawnAt=ts+3200;}
-  if(ts-survivalUltraLastPulseAt>=190){survivalUltraLastPulseAt=ts;let killed=0;for(const en of enemies){if(en.defeated||en.respawnTimer>0)continue;const d=Math.hypot(en.x-player.x,en.y-player.y);if(d<=2.35&&survivalUltraKillEnemy(en,ts,true))killed++;}if(killed)document.getElementById('score').textContent=score;}
+  if(ts>=survivalUltraNextSpawnAt){survivalUltraSpawnEnemies(ts);survivalUltraNextSpawnAt=ts+1050;}
+  if(ts-survivalUltraLastPulseAt>=190){survivalUltraLastPulseAt=ts;let killed=0,broken=0;
+   for(let y=Math.max(1,player.y-4);y<=Math.min(ROWS-2,player.y+4);y++)for(let x=Math.max(1,player.x-4);x<=Math.min(COLS-2,player.x+4);x++){
+    if(Math.hypot(x-player.x,y-player.y)>3.15)continue;
+    if(MAP[y][x]===1||MAP[y][x]===8||MAP[y][x]===9){MAP[y][x]=2;broken++;const wx=x*TILE+TILE/2,wy=y*TILE+TILE/2;spawnParticles(wx,wy,'#a8ff00',13);spawnParticles(wx,wy,'#efff8a',9);spawnParticles(wx,wy,'#5b7d19',7);}
+   }
+   for(const en of enemies){if(en.defeated||en.respawnTimer>0)continue;const d=Math.hypot(en.x-player.x,en.y-player.y);if(d<=2.55&&survivalUltraKillEnemy(en,ts,true))killed++;}
+   if(killed)document.getElementById('score').textContent=score;
+   if(broken)spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#c6ff43',Math.min(28,broken*2));
+  }
  }
  if(currentLevelKey==='survival'&&survivalUltraNextCheckAt<=ts&&!survivalUltraUntil&&!survivalBossActive&&!survivalBossTransition&&survivalWave>=9&&survivalWave>=survivalUltraNextWave&&!survivalItems.some(it=>it.type==='ultra')){
   survivalUltraNextCheckAt=ts+3500;const living=enemies.filter(e=>!e.defeated&&e.respawnTimer===0).length;
@@ -670,8 +678,8 @@ function survivalUltraUpdate(ts){
 function survivalDrawUltraOverlay(ts){
  if(currentLevelKey!=='survival'||ts>=survivalUltraUntil||!survivalUltraOverlayEl)return;
  const left=Math.max(0,Math.ceil((survivalUltraUntil-ts)/1000)),phase=ts/1000;
- survivalUltraOverlayEl.style.opacity=String(.12+.055*(.5+.5*Math.sin(phase*8)));
- survivalUltraOverlayEl.style.background='radial-gradient(ellipse at '+(50+Math.sin(phase*1.7)*13)+'% '+(48+Math.cos(phase*1.3)*12)+'%,rgba(180,255,0,.02) 0%,rgba(120,255,0,.13) 42%,rgba(40,255,0,.28) 100%),repeating-conic-gradient(from '+(phase*42)+'deg at 50% 50%,rgba(80,255,0,.00) 0deg,rgba(120,255,0,.11) 9deg,rgba(20,255,0,.00) 18deg)';
+ survivalUltraOverlayEl.style.opacity=String(.27+.09*(.5+.5*Math.sin(phase*8)));
+ survivalUltraOverlayEl.style.background='radial-gradient(ellipse at '+(50+Math.sin(phase*1.7)*16)+'% '+(48+Math.cos(phase*1.3)*15)+'%,rgba(190,255,0,.10) 0%,rgba(140,255,0,.25) 36%,rgba(85,255,0,.43) 72%,rgba(35,180,0,.52) 100%),repeating-conic-gradient(from '+(phase*58)+'deg at 50% 50%,rgba(80,255,0,.00) 0deg,rgba(120,255,0,.22) 9deg,rgba(20,255,0,.02) 18deg)';
  if(survivalUltraTimerEl){survivalUltraTimerEl.style.display='block';survivalUltraTimerEl.textContent=left<=4?'УЛЬТРА · СКОРО КОНЕЦ · '+left:'УЛЬТРА · '+left+' СЕК';survivalUltraTimerEl.style.color=left<=4?'#ffb0a0':'#eaff8b';survivalUltraTimerEl.style.borderColor=left<=4?'rgba(255,90,65,.95)':'rgba(198,255,91,.9)';survivalUltraTimerEl.style.boxShadow=left<=4?'0 0 24px rgba(255,60,35,.85)':'0 0 22px rgba(145,255,0,.65)';}
 }
 function survivalPlayTouchSound(){if(SETTINGS.sfxMuted)return;audio.playFile('touch.mp3',.72,.78+Math.random()*.46);}
