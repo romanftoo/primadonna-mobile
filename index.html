@@ -2092,7 +2092,13 @@ function drawMap(ts = gameNow(), staticOnly = false) {
         }
         if(staticMapCache&&staticMapCache.key===cacheKey&&staticMapCache.canvas){
             ctx.drawImage(staticMapCache.canvas,0,0);
-            for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){
+            // Рисуем динамические монеты и специальные метки только в видимой области.
+            // Небольшой запас в одну клетку сохраняет корректность на краях экрана.
+            const minX=Math.max(0,Math.floor(cameraX/TILE)-1);
+            const maxX=Math.min(COLS,Math.ceil((cameraX+window.innerWidth)/TILE)+1);
+            const minY=Math.max(0,Math.floor(cameraY/TILE)-1);
+            const maxY=Math.min(ROWS,Math.ceil((cameraY+window.innerHeight)/TILE)+1);
+            for(let y=minY;y<maxY;y++)for(let x=minX;x<maxX;x++){
                 const c=MAP[y][x],px=x*TILE,py=y*TILE;
                 if(c===0)drawCoin(px,py);
                 else if(c===6){ctx.save();const cx=px+TILE/2,cy=py+TILE/2;ctx.fillStyle='#f6d77a';ctx.strokeStyle='#fff0bd';ctx.lineWidth=Math.max(1,TILE*.045);ctx.shadowColor='#e8b94f';ctx.shadowBlur=TILE*.22;ctx.beginPath();ctx.arc(cx,cy,TILE*.27,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k%2?TILE*.11:TILE*.22,xx=cx+Math.cos(a)*r,yy=cy+Math.sin(a)*r;k?ctx.lineTo(xx,yy):ctx.moveTo(xx,yy);}ctx.closePath();ctx.fillStyle='#5a351c';ctx.fill();ctx.restore();}
