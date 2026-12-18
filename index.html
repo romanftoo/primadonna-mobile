@@ -1115,9 +1115,9 @@ function survivalSpawnCoin(){
  if(cells.length){const p=cells[Math.floor(Math.random()*cells.length)];survivalItems.push({...p,type:'coin'});}
 }
 
-function survivalSpikeIsActive(spike,ts){return !!spike&&ts>=spike.startAt+1200&&ts<spike.startAt+3300;}
+function survivalSpikeIsActive(spike,ts){return !!spike&&ts>=spike.startAt+1050&&ts<spike.startAt+3500;}
 function survivalSpawnSpike(ts){
- if(currentLevelKey!=='survival'||survivalSpikes.length>=5||survivalWaveBreakUntil>ts||survivalBossActive||survivalBossTransition)return;
+ if(currentLevelKey!=='survival'||survivalSpikes.length>=8||survivalWaveBreakUntil>ts||survivalBossActive||survivalBossTransition)return;
  const occupied=new Set();
  enemies.forEach(en=>{if(!en.defeated&&en.respawnTimer===0)occupied.add(en.x+','+en.y);});
  survivalItems.forEach(it=>occupied.add(it.x+','+it.y));survivalBombs.forEach(b=>occupied.add(b.x+','+b.y));
@@ -1136,10 +1136,10 @@ function survivalSpawnSpike(ts){
 }
 function survivalUpdateSpikes(ts){
  if(currentLevelKey!=='survival')return;
- if(ts>=survivalSpikeNextSpawnAt&&survivalSpikes.length<5){survivalSpawnSpike(ts);survivalSpikeNextSpawnAt=ts+8500+Math.random()*6500;}
+ if(ts>=survivalSpikeNextSpawnAt&&survivalSpikes.length<8){survivalSpawnSpike(ts);survivalSpikeNextSpawnAt=ts+4500+Math.random()*3000;}
  for(const spike of survivalSpikes){
   const age=ts-spike.startAt;
-  if(age>=3700){spike.startAt=ts+1800+Math.random()*2400;spike.hitCycle=-1;spike.enemyHits.clear();continue;}
+  if(age>=3900){spike.startAt=ts+900+Math.random()*800;spike.hitCycle=-1;spike.enemyHits.clear();continue;}
   if(!survivalSpikeIsActive(spike,ts))continue;
   const cycle=spike.startAt;
   if(spike.hitCycle!==cycle){
@@ -1156,13 +1156,13 @@ function drawSurvivalSpikes(ts){
  if(currentLevelKey!=='survival')return;
  for(const spike of survivalSpikes){
   const age=ts-spike.startAt;
-  if(age>=900)spike.plateVisible=true;
+  if(age>=750)spike.plateVisible=true;
   if(!spike.plateVisible)continue;
   const cx=spike.x*TILE+TILE/2,cy=spike.y*TILE+TILE/2;
   let rise=0;
-  if(age>=900&&age<1200){const t=(age-900)/300;rise=1-Math.pow(1-t,3);}
-  else if(age>=1200&&age<3300)rise=1;
-  else if(age>=3300&&age<3700){const t=(age-3300)/400;rise=1-t;}
+  if(age>=750&&age<1050){const t=(age-750)/300;rise=1-Math.pow(1-t,3);}
+   else if(age>=1050&&age<3500)rise=1;
+   else if(age>=3500&&age<3900){const t=(age-3500)/400;rise=1-t;}
   const scale=1.48,plateW=TILE*.78*scale,plateH=TILE*.70*scale;
   ctx.save();ctx.translate(cx,cy);
   // Raised, beveled square steel housing: no warning ring or black ground oval.
@@ -3218,7 +3218,7 @@ function placeRandomSpecialItems(){
     }
     chosen.forEach((pos,idx)=>{MAP[pos.y][pos.x]=7;specialItemPositions.push({...pos,idx});});
 }
-function loadLevel(key) { staticMapCache=null; document.getElementById('survival-final-stats').style.display='none'; shatterFragments.length=0; bossExplosionEffect=null; currentLevelKey = key; currentLevel = key==='survival'?SURVIVAL_LEVEL:LEVELS[key]; if(key==='survival'){survivalEnemyImageBag=[];survivalEnemyLastImage=null;survivalIntroSafe=true;survivalIntroEnemiesSpawned=false;survivalSafeRoomIndex=-1;survivalSafeRoomUsed=false;survivalSafeRoomUntil=0;survivalSafeRoomAvailableAt=0;const scoreDisplay=document.getElementById('score-display');if(scoreDisplay)scoreDisplay.style.display='';const waveInline=document.getElementById('survival-wave-inline');if(waveInline)waveInline.style.display='block';generateSurvivalMap();survivalWave=1;survivalLives=6;survivalKills=0;survivalScenario='standard';survivalInvulnerableUntil=0;survivalWaveBreakUntil=0;survivalShield=false;survivalShieldActivatedAt=0;survivalMultiplierUntil=0;survivalStartAt=0;survivalWaveStartedAt=0;survivalNextCoinAt=gameNow()+1200;survivalNextVodkaAt=gameNow()+5000;survivalBonusType=null;survivalBoss=null;survivalBossActive=false;survivalBossTransition=false;survivalBlackHearts=0;survivalBlackHeartCracks=[];survivalShoveEffects=[];survivalBombs=[];survivalExplosionEffects=[];survivalBombNextDropAt=0;survivalSpikes=[];survivalSpikeNextSpawnAt=gameNow()+6500;survivalExtraLifeHeld=false;survivalBlackHeartRespawnAt=0;survivalBlackHeartMaxSpawned=0;survivalBlackHeartSpawned=false;survivalBlackHeartExtraSpawned=false;survivalBlackHeartRespawnPending=false;survivalHeartBreakIndex=0;survivalSpeedBoostUntil=0;survivalUltraUntil=0;survivalUltraPreparingUntil=0;survivalUltraStartedAt=0;survivalWallRegrowEnabled=false;survivalUltraAfterSpawnUntil=0;survivalUltraAfterSpawnAt=0;survivalUltraNextSpawnAt=0;survivalUltraSpawnedTotal=0;survivalUltraNextWave=9;survivalUltraNextCheckAt=gameNow()+8000;survivalUltraNextAvailableAt=gameNow()+12000;survivalUltraLastPulseAt=0;if(survivalUltraTimerEl)survivalUltraTimerEl.style.display='none';if(survivalUltraOverlayEl)survivalUltraOverlayEl.style.opacity='0';survivalScorePopups=[];survivalBloodMarks=[];survivalShieldShards=[];survivalItems=[];survivalStyle=0;survivalLastMusic='end1.mp3';survivalHeartBreakAt=0;survivalNextBoosterAt=gameNow()+8500;} if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; } document.getElementById('help-screen').style.display='none'; document.getElementById('level-rules-screen').style.display='none'; COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length; HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2; resizeCanvas(); document.getElementById('level-name').textContent = key==='survival'?'ВЫЖИВАНИЕ':`УР.${key.replace('level','')}: ${currentLevel.name}`; MAP = JSON.parse(JSON.stringify(currentLevel.map));
+function loadLevel(key) { staticMapCache=null; document.getElementById('survival-final-stats').style.display='none'; shatterFragments.length=0; bossExplosionEffect=null; currentLevelKey = key; currentLevel = key==='survival'?SURVIVAL_LEVEL:LEVELS[key]; if(key==='survival'){survivalEnemyImageBag=[];survivalEnemyLastImage=null;survivalIntroSafe=true;survivalIntroEnemiesSpawned=false;survivalSafeRoomIndex=-1;survivalSafeRoomUsed=false;survivalSafeRoomUntil=0;survivalSafeRoomAvailableAt=0;const scoreDisplay=document.getElementById('score-display');if(scoreDisplay)scoreDisplay.style.display='';const waveInline=document.getElementById('survival-wave-inline');if(waveInline)waveInline.style.display='block';generateSurvivalMap();survivalWave=1;survivalLives=6;survivalKills=0;survivalScenario='standard';survivalInvulnerableUntil=0;survivalWaveBreakUntil=0;survivalShield=false;survivalShieldActivatedAt=0;survivalMultiplierUntil=0;survivalStartAt=0;survivalWaveStartedAt=0;survivalNextCoinAt=gameNow()+1200;survivalNextVodkaAt=gameNow()+5000;survivalBonusType=null;survivalBoss=null;survivalBossActive=false;survivalBossTransition=false;survivalBlackHearts=0;survivalBlackHeartCracks=[];survivalShoveEffects=[];survivalBombs=[];survivalExplosionEffects=[];survivalBombNextDropAt=0;survivalSpikes=[];survivalSpikeNextSpawnAt=gameNow()+3000;survivalExtraLifeHeld=false;survivalBlackHeartRespawnAt=0;survivalBlackHeartMaxSpawned=0;survivalBlackHeartSpawned=false;survivalBlackHeartExtraSpawned=false;survivalBlackHeartRespawnPending=false;survivalHeartBreakIndex=0;survivalSpeedBoostUntil=0;survivalUltraUntil=0;survivalUltraPreparingUntil=0;survivalUltraStartedAt=0;survivalWallRegrowEnabled=false;survivalUltraAfterSpawnUntil=0;survivalUltraAfterSpawnAt=0;survivalUltraNextSpawnAt=0;survivalUltraSpawnedTotal=0;survivalUltraNextWave=9;survivalUltraNextCheckAt=gameNow()+8000;survivalUltraNextAvailableAt=gameNow()+12000;survivalUltraLastPulseAt=0;if(survivalUltraTimerEl)survivalUltraTimerEl.style.display='none';if(survivalUltraOverlayEl)survivalUltraOverlayEl.style.opacity='0';survivalScorePopups=[];survivalBloodMarks=[];survivalShieldShards=[];survivalItems=[];survivalStyle=0;survivalLastMusic='end1.mp3';survivalHeartBreakAt=0;survivalNextBoosterAt=gameNow()+8500;} if(!currentLevel){ currentLevelKey='level1'; currentLevel=LEVELS.level1; } document.getElementById('help-screen').style.display='none'; document.getElementById('level-rules-screen').style.display='none'; COLS = currentLevel.map[0].length; ROWS = currentLevel.map.length; HEAD_SIZE = Math.round(TILE * 1.5); HEAD_OFFSET = (HEAD_SIZE-TILE)/2; resizeCanvas(); document.getElementById('level-name').textContent = key==='survival'?'ВЫЖИВАНИЕ':`УР.${key.replace('level','')}: ${currentLevel.name}`; MAP = JSON.parse(JSON.stringify(currentLevel.map));
     if(currentLevelKey==='level3'){
         // Keep exactly about 60% of the original coin dots, shuffled across the whole maze on each run.
         const originalDotCount=MAP.reduce((n,row)=>n+row.filter(c=>c===0).length,0);
