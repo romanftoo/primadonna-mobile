@@ -700,9 +700,9 @@ function survivalBossBreachAt(cx,cy){
  let broken=0;
  for(let y=Math.max(1,cy-2);y<=Math.min(ROWS-2,cy+2);y++)for(let x=Math.max(1,cx-2);x<=Math.min(COLS-2,cx+2);x++){
   const dx=x-cx,dy=y-cy;if(dx*dx+dy*dy>6.25)continue;
-  if(MAP[y][x]===1||MAP[y][x]===8){MAP[y][x]=0;broken++;const wx=x*TILE+TILE/2,wy=y*TILE+TILE/2;spawnParticles(wx,wy,'#9b8c84',8);spawnParticles(wx,wy,'#d7c6a9',5);}
+  if(MAP[y][x]===1||MAP[y][x]===8){MAP[y][x]=0;broken++;const wx=x*TILE+TILE/2,wy=y*TILE+TILE/2;spawnParticles(wx,wy,'#9b8c84',2);spawnParticles(wx,wy,'#d7c6a9',2);}
  }
- if(broken){survivalMapRenderVersion++;staticMapCache=null;const wx=cx*TILE+TILE/2,wy=cy*TILE+TILE/2;shakeTimer=Math.max(shakeTimer,Math.min(15,5+broken*1.2));spawnParticles(wx,wy,'#b5a69c',Math.min(48,broken*7));spawnParticles(wx,wy,'#e7d9c3',Math.min(34,broken*5));spawnParticles(wx,wy,'#5c4a3e',Math.min(26,broken*4));}
+ if(broken){survivalMapRenderVersion++;staticMapCache=null;const wx=cx*TILE+TILE/2,wy=cy*TILE+TILE/2;shakeTimer=Math.max(shakeTimer,Math.min(15,5+broken*1.2));spawnParticles(wx,wy,'#b5a69c',Math.min(28,broken*2));spawnParticles(wx,wy,'#e7d9c3',Math.min(22,broken*2));spawnParticles(wx,wy,'#5c4a3e',Math.min(16,broken));}
 }
 function survivalBossCrushEnemies(ts){
  if(!survivalBoss)return;const b=survivalBoss;let hitIndex=0;
@@ -1419,7 +1419,7 @@ function updateBoss(ts) {
             document.getElementById('boss-message').style.display='block'; requestAnimationFrame(positionBossMessage);
         }
         const fleeing=huntMode && ts<huntEndTime;
-        const moveDelay=mobileAdjustedDelay(Math.round(140*1.25),0.85)/0.85;
+        const moveDelay=mobileAdjustedDelay(112,0.85)/0.85;
         if(ts-boss.lastMoveTime<moveDelay) return;
         if(fleeing) gulyaState='flee'; else if(gulyaState!=='stunned') gulyaState='hunt';
         const step=findBossStep(player.x,player.y,fleeing);
@@ -1432,7 +1432,7 @@ function updateBoss(ts) {
     }
     if(currentLevelKey==='level2'){
         const chasing=collectedItems>0;
-        const moveDelay=mobileAdjustedDelay(Math.round((chasing?Math.max(125,205-collectedItems*13):230)*1.25),0.85)/0.85;
+        const moveDelay=mobileAdjustedDelay(Math.round(chasing?Math.max(105,155-collectedItems*12):190),0.85)/0.85;
         if(ts-boss.lastMoveTime<moveDelay) return;
         let step=null;
         if(chasing) step=findBossStep(player.x,player.y,false);
@@ -1470,8 +1470,8 @@ function updateBoss(ts) {
         const protectedInRoom=isPlayerProtectedInSaveRoom(ts);
         const fleeing=gulyaState==='flee' || protectedInRoom;
         const wandering=gulyaState==='wander';
-        const fleeDelay=gulyaFightRound>=3?145:(gulyaFightRound===2?175:210);
-        const baseMoveDelay=wandering?330:(fleeing?fleeDelay:(gulyaState==='chase'?Math.round(300/(1+0.1*collectedItems)):165));
+        const fleeDelay=gulyaFightRound>=3?105:(gulyaFightRound===2?120:135);
+        const baseMoveDelay=wandering?330:(fleeing?fleeDelay:(gulyaState==='chase'?Math.round(230/(1+0.12*collectedItems)):135));
         const moveDelay=mobileAdjustedDelay(wandering?baseMoveDelay:Math.max(1,Math.round(baseMoveDelay/1.2)),0.85)/0.85; // мобильный баланс применяется ко всем состояниям Гули
         if(ts-boss.lastMoveTime<moveDelay) return;
         let step=null;
