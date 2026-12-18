@@ -667,7 +667,7 @@ function survivalLoseLife(ts){
   survivalDamageFlashUntil=ts+280;survivalBlackHearts--;survivalPlayDamageSound();survivalBlackHeartRespawnAt=ts+42000;survivalBlackHeartRespawnPending=true;
   const radius=7;survivalBuildBlackHeartCracks(ts);let killed=0;
   enemies.forEach(en=>{if(en.defeated||en.respawnTimer>0)return;const d=Math.abs(en.x-player.x)+Math.abs(en.y-player.y);if(d<=radius&&survivalDamageEnemyLayered(en,ts))killed++;});
-  survivalKills+=killed;const hitBurst=Math.min(6,Math.max(2,Math.ceil(killed/2)));for(let i=0;i<hitBurst;i++)gameTimeout(()=>{if(currentLevelKey==='survival')playRandomBossHit();},i*78);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#17121f',38);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#b8a9c8',24);updateSurvivalHUD();return;
+  const hitBurst=Math.min(6,Math.max(2,Math.ceil(killed/2)));for(let i=0;i<hitBurst;i++)gameTimeout(()=>{if(currentLevelKey==='survival')playRandomBossHit();},i*78);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#17121f',38);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#b8a9c8',24);updateSurvivalHUD();return;
  }
  // Lives are stored in half-heart units. A normal hit removes one heart;
  // the final remaining heart is split, leaving a visible half-heart warning.
