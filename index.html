@@ -672,7 +672,7 @@ function survivalUltraUpdate(ts){
   }
   if(ts>=survivalUltraUntil){
    survivalUltraUntil=0;survivalUltraAfterSpawnUntil=0;survivalUltraAfterSpawnAt=0;survivalUltraNextSpawnAt=0;survivalUltraSpawnedTotal=0;survivalUltraEndingAt=0;
-   const beforeCleanup=enemies.length;enemies=enemies.filter(en=>!en.ultraSpawned);const removedByUltra=enemies.length!==beforeCleanup;SURVIVAL_LEVEL.spawns.enemies=enemies.filter(en=>!en.defeated).map(en=>({x:en.x,y:en.y}));
+   const ultraEndingEnemies=enemies.filter(en=>en.ultraSpawned&&!en.defeated&&en.respawnTimer===0);ultraEndingEnemies.forEach(en=>survivalUltraKillEnemy(en,ts,false));enemies=enemies.filter(en=>!en.ultraSpawned);SURVIVAL_LEVEL.spawns.enemies=enemies.filter(en=>!en.defeated).map(en=>({x:en.x,y:en.y}));
    if(survivalUltraTimerEl)survivalUltraTimerEl.style.display='none';
    if(survivalUltraMusic){survivalUltraMusic.pause();survivalUltraMusic.volume=1;}
    if(!SETTINGS.sfxMuted)audio.playFile('ultraend.mp3',1);
