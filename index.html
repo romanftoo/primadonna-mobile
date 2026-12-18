@@ -431,7 +431,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.37</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.38</div></div>
     <div class="menu-overlay">
         <button id="survival-start-btn" class="gold-btn survival-main-btn"><span class="survival-main-label">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</span><span class="new-badge">NEW</span></button>
         <div class="secondary-buttons">
@@ -1115,7 +1115,7 @@ function survivalSpawnCoin(){
  if(cells.length){const p=cells[Math.floor(Math.random()*cells.length)];survivalItems.push({...p,type:'coin'});}
 }
 
-function survivalSpikeIsActive(spike,ts){return !!spike&&ts>=spike.startAt+1200&&ts<spike.startAt+2150;}
+function survivalSpikeIsActive(spike,ts){return !!spike&&ts>=spike.startAt+1200&&ts<spike.startAt+3300;}
 function survivalSpawnSpike(ts){
  if(currentLevelKey!=='survival'||survivalSpikes.length>=5||survivalWaveBreakUntil>ts||survivalBossActive||survivalBossTransition)return;
  const occupied=new Set();
@@ -1139,7 +1139,7 @@ function survivalUpdateSpikes(ts){
  if(ts>=survivalSpikeNextSpawnAt&&survivalSpikes.length<5){survivalSpawnSpike(ts);survivalSpikeNextSpawnAt=ts+8500+Math.random()*6500;}
  for(const spike of survivalSpikes){
   const age=ts-spike.startAt;
-  if(age>=3000){spike.startAt=ts+1800+Math.random()*2400;spike.hitCycle=-1;spike.enemyHits.clear();continue;}
+  if(age>=3700){spike.startAt=ts+1800+Math.random()*2400;spike.hitCycle=-1;spike.enemyHits.clear();continue;}
   if(!survivalSpikeIsActive(spike,ts))continue;
   const cycle=spike.startAt;
   if(spike.hitCycle!==cycle){
@@ -1160,8 +1160,8 @@ function drawSurvivalSpikes(ts){
   const cx=spike.x*TILE+TILE/2,cy=spike.y*TILE+TILE/2;
   let rise=0;
   if(age>=900&&age<1200){const t=(age-900)/300;rise=1-Math.pow(1-t,3);}
-  else if(age>=1200&&age<2150)rise=1;
-  else if(age>=2150&&age<2550){const t=(age-2150)/400;rise=1-t;}
+  else if(age>=1200&&age<3300)rise=1;
+  else if(age>=3300&&age<3700){const t=(age-3300)/400;rise=1-t;}
   const scale=1.48,plateW=TILE*.78*scale,plateH=TILE*.70*scale;
   ctx.save();ctx.translate(cx,cy);
   // Raised, beveled square steel housing: no warning ring or black ground oval.
