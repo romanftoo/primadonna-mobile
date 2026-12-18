@@ -540,7 +540,7 @@ let survivalMapRenderVersion=0;
 let survivalSpawnPool=[],survivalWave=1,survivalLives=6,survivalKills=0,survivalInvulnerableUntil=0,survivalSpeedBoostUntil=0,survivalShieldHitAt=0,survivalShieldActivatedAt=0,survivalDamageFlashUntil=0,survivalBlackHeartRespawnAt=0,survivalScorePopups=[],survivalShieldShards=[],survivalBlackHeartCracks=[],survivalShoveEffects=[];
 let survivalBombs=[],survivalExplosionEffects=[],survivalBombNextDropAt=0;
 let survivalWaveBreakUntil=0,survivalShield=false,survivalMultiplierUntil=0,survivalStartAt=0,survivalSeed=0,survivalBonusType=null,survivalHeartBreakAt=0,survivalNextBoosterAt=0,survivalScenario='standard',survivalWaveSpecials=[];
-let survivalUltraUntil=0,survivalUltraNextSpawnAt=0,survivalUltraSpawnedTotal=0,survivalUltraNextWave=9,survivalUltraNextCheckAt=0,survivalUltraLastPulseAt=0,survivalUltraTimerEl=null,survivalUltraOverlayEl=null,survivalUltraMusic=null,survivalUltraPreviousMusic=null,survivalUltraPreviousMusicTime=0,cheatUltraBoosterEnabled=false;
+let survivalUltraUntil=0,survivalUltraNextSpawnAt=0,survivalUltraSpawnedTotal=0,survivalUltraNextWave=9,survivalUltraNextCheckAt=0,survivalUltraLastPulseAt=0,survivalUltraTimerEl=null,survivalUltraOverlayEl=null,survivalUltraMusic=null,survivalUltraPreviousMusic=null,survivalUltraPreviousMusicTime=0,survivalUltraPreviousMusicVolume=1,survivalUltraEndingAt=0,survivalUltraFlashUntil=0,survivalUltraRestoreUntil=0,cheatUltraBoosterEnabled=false;
 let survivalContinuePending=false,survivalExtraLifeHeld=false,survivalWaveStartedAt=0,survivalBoss=null,survivalBossActive=false,survivalBossTransition=false,survivalNextMap=null,survivalBlackHearts=0,survivalItems=[],survivalMusicIndex=-1,survivalLastMusic='',survivalBossMusic=null,survivalNormalMusic=null,survivalBossRewardUntil=0,survivalBossRewardCoins=0,survivalBossCoinsCollected=0,survivalBossRewardType='',survivalBossMinWaitDone=false,survivalBossAudioDone=false,survivalBossResultsShown=false,survivalLifePulseUntil=0,survivalStyle=0,survivalLastAnnouncedWave=0,survivalBlackHeartSpawned=false,survivalBlackHeartMaxSpawned=0,survivalBlackHeartExtraSpawned=false,survivalBlackHeartRespawnPending=false,survivalHeartBreakIndex=0,survivalWallBaseline=0,survivalWallLastRegrowAt=0,survivalNextVoiceAt=0;
 const SURVIVAL_BOOSTER_SOUNDS={vodka:'booster_vodka.mp3',speed:'speed.mp3',shield:'booster_shield.mp3',double:'booster_double.mp3',black:'booster_black_heart.mp3',red:'booster_red_heart.mp3',life:'booster_extra_life.mp3'};
 const SURVIVAL_MUSIC=['end1.mp3','end2.mp3','end3.mp3','end4.mp3','end5.mp3'];
@@ -628,14 +628,14 @@ function survivalUltraEnsureUI(){
  if(!survivalUltraTimerEl){survivalUltraTimerEl=document.createElement('div');survivalUltraTimerEl.id='survival-ultra-timer';survivalUltraTimerEl.style.cssText='position:fixed;z-index:42;top:calc(max(62px,env(safe-area-inset-top) + 52px));left:50%;transform:translateX(-50%);padding:8px 18px;border:2px solid rgba(198,255,91,.9);border-radius:9px;background:rgba(13,20,5,.88);color:#eaff8b;font:900 clamp(17px,4vw,25px)/1.1 Georgia,serif;letter-spacing:2px;text-align:center;text-shadow:0 0 12px #9cff00,0 2px 3px #000;box-shadow:0 0 22px rgba(145,255,0,.65),inset 0 0 12px rgba(145,255,0,.2);pointer-events:none;display:none;';document.body.appendChild(survivalUltraTimerEl);}
 }
 function survivalUltraActivate(ts){
- survivalUltraUntil=ts+20000;survivalUltraNextSpawnAt=ts+1700;survivalUltraSpawnedTotal=0;survivalUltraLastPulseAt=0;survivalUltraNextWave=survivalWave+4;
+ survivalUltraUntil=ts+20000;survivalUltraNextSpawnAt=ts+1700;survivalUltraSpawnedTotal=0;survivalUltraLastPulseAt=0;survivalUltraNextWave=survivalWave+4;survivalUltraEndingAt=0;survivalUltraFlashUntil=0;survivalUltraRestoreUntil=0;
  survivalInvulnerableUntil=Math.max(survivalInvulnerableUntil,survivalUltraUntil);
  survivalUltraEnsureUI();survivalUltraTimerEl.style.display='block';survivalUltraOverlayEl.style.opacity='.30';
  if(!SETTINGS.sfxMuted)audio.playFile('ultragrab.mp3',1);
  survivalUltraPreviousMusic=survivalBossActive?survivalBossMusic:survivalNormalMusic;
- survivalUltraPreviousMusicTime=survivalUltraPreviousMusic?survivalUltraPreviousMusic.currentTime:0;
+ survivalUltraPreviousMusicTime=survivalUltraPreviousMusic?survivalUltraPreviousMusic.currentTime:0;survivalUltraPreviousMusicVolume=survivalUltraPreviousMusic?survivalUltraPreviousMusic.volume:1;
  if(survivalUltraPreviousMusic)survivalUltraPreviousMusic.pause();
- survivalUltraMusic=audio.getOrCreate('survival_ultra','ultra.mp3',true);survivalUltraMusic.loop=true;survivalUltraMusic.muted=SETTINGS.musicMuted;audio.bg=survivalUltraMusic;audio.hunt=null;audio.boss=null;
+ survivalUltraMusic=audio.getOrCreate('survival_ultra','ultra.mp3',true);survivalUltraMusic.loop=true;survivalUltraMusic.volume=1;survivalUltraMusic.muted=SETTINGS.musicMuted;audio.bg=survivalUltraMusic;audio.hunt=null;audio.boss=null;
  if(!SETTINGS.musicMuted){survivalUltraMusic.currentTime=0;survivalUltraMusic.play().catch(()=>{});}
  survivalShowBanner('УЛЬТРАРЕЖИМ · 20 СЕКУНД',1800);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#a8ff00',65);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#efff8a',38);
 }
@@ -650,28 +650,55 @@ function survivalUltraSpawnEnemies(ts){
 }
 function survivalUltraKillEnemy(en,ts,award=true){
  if(!en||en.defeated||en.respawnTimer>0)return false;en.defeated=true;en.respawnTimer=Infinity;survivalKills++;if(award)score+=50;
- const cx=en.visualX+TILE/2,cy=en.visualY+TILE/2;spawnEnemyGore(cx,cy,ts);spawnShatterFragments(en.img,cx,cy,HEAD_SIZE*(en.survivalScale||1),false,ts);spawnParticles(cx,cy,'#aaff00',12);spawnParticles(cx,cy,'#f3ff8b',8);return true;
+ const cx=en.visualX+TILE/2,cy=en.visualY+TILE/2;spawnEnemyGore(cx,cy,ts);spawnShatterFragments(en.img,cx,cy,HEAD_SIZE*(en.survivalScale||1),false,ts);spawnParticles(cx,cy,'#aaff00',16);spawnParticles(cx,cy,'#f3ff8b',11);playRandomBossHit();return true;
 }
 function survivalUltraUpdate(ts){
- if(survivalUltraUntil>0&&ts>=survivalUltraUntil){
-  enemies.forEach(en=>{if(en.ultraSpawned&&!en.defeated)survivalUltraKillEnemy(en,ts,false);});
-  survivalUltraUntil=0;survivalUltraNextSpawnAt=0;survivalUltraSpawnedTotal=0;
-  if(survivalUltraTimerEl)survivalUltraTimerEl.style.display='none';if(survivalUltraOverlayEl)survivalUltraOverlayEl.style.opacity='0';
-  if(survivalUltraMusic)survivalUltraMusic.pause();
-  if(survivalUltraPreviousMusic){survivalUltraPreviousMusic.currentTime=survivalUltraPreviousMusicTime;survivalUltraPreviousMusic.muted=SETTINGS.musicMuted;audio.bg=survivalUltraPreviousMusic;audio.boss=survivalBossActive?survivalUltraPreviousMusic:null;audio.hunt=null;if(!SETTINGS.musicMuted&&currentLevelKey==='survival'&&gameRunning)survivalUltraPreviousMusic.play().catch(()=>{});}
-  survivalUltraPreviousMusic=null;survivalUltraPreviousMusicTime=0;
-  survivalShowBanner('УЛЬТРАРЕЖИМ ЗАВЕРШЁН',1200);updateSurvivalHUD();return;
+ if(survivalUltraUntil>0){
+  const remaining=Math.max(0,survivalUltraUntil-ts);
+  if(remaining<=2500){
+   if(!survivalUltraEndingAt)survivalUltraEndingAt=ts;
+   if(survivalUltraMusic&&!SETTINGS.musicMuted)survivalUltraMusic.volume=Math.max(0,Math.min(1,remaining/2500));
+  }
+  if(ts>=survivalUltraUntil){
+   survivalUltraUntil=0;survivalUltraNextSpawnAt=0;survivalUltraSpawnedTotal=0;survivalUltraEndingAt=0;
+   if(survivalUltraTimerEl)survivalUltraTimerEl.style.display='none';
+   if(survivalUltraMusic){survivalUltraMusic.pause();survivalUltraMusic.volume=1;}
+   if(!SETTINGS.sfxMuted)audio.playFile('ultraend.mp3',1);
+   survivalUltraFlashUntil=ts+520;
+   if(survivalUltraPreviousMusic){
+    survivalUltraPreviousMusic.currentTime=survivalUltraPreviousMusicTime;
+    survivalUltraPreviousMusic.muted=SETTINGS.musicMuted;
+    audio.bg=survivalUltraPreviousMusic;audio.boss=survivalBossActive?survivalUltraPreviousMusic:null;audio.hunt=null;
+    if(!SETTINGS.musicMuted&&currentLevelKey==='survival'&&gameRunning){
+     survivalUltraPreviousMusic.volume=0;
+     survivalUltraPreviousMusic.play().catch(()=>{});
+     survivalUltraRestoreUntil=ts+1300;
+    }else{
+     survivalUltraPreviousMusic.volume=survivalUltraPreviousMusicVolume;
+     survivalUltraPreviousMusic=null;survivalUltraPreviousMusicTime=0;
+    }
+   }
+   survivalShowBanner('УЛЬТРАРЕЖИМ ЗАВЕРШЁН',1200);updateSurvivalHUD();
+  }
  }
- if(ts<survivalUltraUntil){
+ if(survivalUltraUntil>ts){
   if(ts>=survivalUltraNextSpawnAt){survivalUltraSpawnEnemies(ts);survivalUltraNextSpawnAt=ts+1050;}
   if(ts-survivalUltraLastPulseAt>=190){survivalUltraLastPulseAt=ts;let killed=0,broken=0;
    for(let y=Math.max(1,player.y-4);y<=Math.min(ROWS-2,player.y+4);y++)for(let x=Math.max(1,player.x-4);x<=Math.min(COLS-2,player.x+4);x++){
     if(Math.hypot(x-player.x,y-player.y)>3.15)continue;
-    if(MAP[y][x]===1||MAP[y][x]===8||MAP[y][x]===9){MAP[y][x]=2;broken++;const wx=x*TILE+TILE/2,wy=y*TILE+TILE/2;spawnParticles(wx,wy,'#a8ff00',13);spawnParticles(wx,wy,'#efff8a',9);spawnParticles(wx,wy,'#5b7d19',7);}
+    if(MAP[y][x]===1||MAP[y][x]===8||MAP[y][x]===9){MAP[y][x]=2;broken++;survivalMapRenderVersion++;staticMapCache=null;const wx=x*TILE+TILE/2,wy=y*TILE+TILE/2;spawnParticles(wx,wy,'#a8ff00',17);spawnParticles(wx,wy,'#efff8b',12);spawnParticles(wx,wy,'#5b7d19',10);}
    }
    for(const en of enemies){if(en.defeated||en.respawnTimer>0)continue;const d=Math.hypot(en.x-player.x,en.y-player.y);if(d<=2.55&&survivalUltraKillEnemy(en,ts,true))killed++;}
    if(killed)document.getElementById('score').textContent=score;
-   if(broken)spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#c6ff43',Math.min(28,broken*2));
+   if(broken)spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#c6ff43',Math.min(34,broken*3));
+  }
+ }
+ if(survivalUltraRestoreUntil>0&&survivalUltraPreviousMusic){
+  const progress=Math.max(0,Math.min(1,1-(survivalUltraRestoreUntil-ts)/1300));
+  survivalUltraPreviousMusic.volume=survivalUltraPreviousMusicVolume*progress;
+  if(ts>=survivalUltraRestoreUntil){
+   survivalUltraPreviousMusic.volume=survivalUltraPreviousMusicVolume;
+   survivalUltraPreviousMusic=null;survivalUltraPreviousMusicTime=0;survivalUltraRestoreUntil=0;
   }
  }
  if(currentLevelKey==='survival'&&survivalUltraNextCheckAt<=ts&&!survivalUltraUntil&&!survivalBossActive&&!survivalBossTransition&&survivalWave>=9&&survivalWave>=survivalUltraNextWave&&!survivalItems.some(it=>it.type==='ultra')){
@@ -680,13 +707,29 @@ function survivalUltraUpdate(ts){
  }
  updateSurvivalHUD();
 }
+
 function survivalDrawUltraOverlay(ts){
- if(currentLevelKey!=='survival'||ts>=survivalUltraUntil||!survivalUltraOverlayEl)return;
- const left=Math.max(0,Math.ceil((survivalUltraUntil-ts)/1000)),phase=ts/1000;
- survivalUltraOverlayEl.style.opacity=String(.27+.09*(.5+.5*Math.sin(phase*8)));
- survivalUltraOverlayEl.style.background='radial-gradient(ellipse at '+(50+Math.sin(phase*1.7)*16)+'% '+(48+Math.cos(phase*1.3)*15)+'%,rgba(190,255,0,.10) 0%,rgba(140,255,0,.25) 36%,rgba(85,255,0,.43) 72%,rgba(35,180,0,.52) 100%),repeating-conic-gradient(from '+(phase*58)+'deg at 50% 50%,rgba(80,255,0,.00) 0deg,rgba(120,255,0,.22) 9deg,rgba(20,255,0,.02) 18deg)';
- if(survivalUltraTimerEl){survivalUltraTimerEl.style.display='block';survivalUltraTimerEl.textContent=left<=4?'УЛЬТРА · СКОРО КОНЕЦ · '+left:'УЛЬТРА · '+left+' СЕК';survivalUltraTimerEl.style.color=left<=4?'#ffb0a0':'#eaff8b';survivalUltraTimerEl.style.borderColor=left<=4?'rgba(255,90,65,.95)':'rgba(198,255,91,.9)';survivalUltraTimerEl.style.boxShadow=left<=4?'0 0 24px rgba(255,60,35,.85)':'0 0 22px rgba(145,255,0,.65)';}
+ if(currentLevelKey!=='survival'||!survivalUltraOverlayEl)return;
+ if(ts<survivalUltraUntil){
+  const remaining=Math.max(0,survivalUltraUntil-ts),left=Math.max(0,Math.ceil(remaining/1000)),phase=ts/1000;
+  const ending=remaining<=2500,shrink=ending?Math.max(.22,remaining/2500):1;
+  const pulse=.27+.09*(.5+.5*Math.sin(phase*(ending?15:8)));
+  survivalUltraOverlayEl.style.opacity=String(ending?pulse*(.75+.25*Math.sin(phase*23)):pulse);
+  const radius=Math.round(115*shrink);
+  survivalUltraOverlayEl.style.background='radial-gradient(ellipse '+radius+'% '+radius+'% at '+(50+Math.sin(phase*1.7)*16)+'% '+(48+Math.cos(phase*1.3)*15)+'%,rgba(225,255,90,.16) 0%,rgba(170,255,0,.32) 36%,rgba(85,255,0,.48) 72%,rgba(35,180,0,.55) 100%),repeating-conic-gradient(from '+(phase*58)+'deg at 50% 50%,rgba(80,255,0,.00) 0deg,rgba(120,255,0,.25) 9deg,rgba(20,255,0,.02) 18deg)';
+  if(survivalUltraTimerEl){survivalUltraTimerEl.style.display='block';survivalUltraTimerEl.textContent=left<=4?'УЛЬТРА · СКОРО КОНЕЦ · '+left:'УЛЬТРА · '+left+' СЕК';survivalUltraTimerEl.style.color=left<=4?'#ffb0a0':'#eaff8b';survivalUltraTimerEl.style.borderColor=left<=4?'rgba(255,90,65,.95)':'rgba(198,255,91,.9)';survivalUltraTimerEl.style.boxShadow=left<=4?'0 0 24px rgba(255,60,35,.85)':'0 0 22px rgba(145,255,0,.65)';}
+  return;
+ }
+ if(ts<survivalUltraFlashUntil){
+  const p=Math.max(0,Math.min(1,(survivalUltraFlashUntil-ts)/520));
+  survivalUltraOverlayEl.style.background='radial-gradient(circle at 50% 50%,rgba(255,255,220,'+(.82*p)+') 0%,rgba(190,255,70,'+(.7*p)+') 38%,rgba(90,255,0,'+(.38*p)+') 100%)';
+  survivalUltraOverlayEl.style.opacity=String(p);
+  if(survivalUltraTimerEl)survivalUltraTimerEl.style.display='none';
+  return;
+ }
+ survivalUltraOverlayEl.style.opacity='0';
 }
+
 function survivalPlayTouchSound(){if(SETTINGS.sfxMuted)return;audio.playFile('touch.mp3',.72,.78+Math.random()*.46);}
 function survivalTryPushBomb(bomb,dx,dy,ts){if(!bomb||bomb.exploded)return false;const fromX=bomb.x*TILE,fromY=bomb.y*TILE;let moved=0;for(let step=0;step<3;step++){const nx=bomb.x+dx,ny=bomb.y+dy;if(nx<1||nx>=COLS-1||ny<1||ny>=ROWS-1||MAP[ny][nx]===1||MAP[ny][nx]===8||MAP[ny][nx]===9||survivalBombs.some(o=>o!==bomb&&o.x===nx&&o.y===ny)||enemies.some(en=>!en.defeated&&en.respawnTimer===0&&en.x===nx&&en.y===ny)||(survivalBoss&&survivalBoss.x===nx&&survivalBoss.y===ny))break;bomb.x=nx;bomb.y=ny;moved++;}if(!moved)return false;bomb.pushed=true;bomb.pushCount=(bomb.pushCount||0)+moved;bomb.lastPushAt=ts;bomb.pushDir={x:dx,y:dy};bomb.visualFromX=fromX;bomb.visualFromY=fromY;bomb.visualStartAt=ts;bomb.visualDuration=760+Math.min(180,moved*35);if(!SETTINGS.sfxMuted)audio.playFile('bonk2.mp3',.72,.78+Math.random()*.46);return true;}
 function survivalMaybeDropBomb(en,x,y,ts){if(currentLevelKey!=='survival'||survivalWave<8||ts<survivalBombNextDropAt||survivalBombs.length>0||(en.lastBombDropAt&&ts-en.lastBombDropAt<9000)||x===player.x&&y===player.y)return;const chance=en.survivalType==='armored'?.045:en.survivalType==='hunter'?.035:en.survivalType==='tough'?.02:.008;if(Math.random()>chance)return;survivalBombs.push({x,y,placedAt:ts,explodeAt:ts+6000,lastClockAt:ts,pushed:false,pushCount:0});en.lastBombDropAt=ts;survivalBombNextDropAt=ts+18000+Math.random()*10000;}
@@ -1366,19 +1409,22 @@ function updatePlayer(ts) {
     const kd = getDir();
     if (kd) player.nextDir = kd;
     const chargeActive=currentLevelKey==='survival'&&ts<survivalSpeedBoostUntil;
+    const wallBreakingActive=chargeActive||ultraActive;
     let nx = player.x + player.nextDir.x;
     let ny = player.y + player.nextDir.y;
-    const nextIsBreakable=chargeActive&&nx>0&&nx<COLS-1&&ny>0&&ny<ROWS-1&&MAP[ny][nx]===1;
+    const nextCellBreakable=nx>0&&nx<COLS-1&&ny>0&&ny<ROWS-1&&(MAP[ny][nx]===1||(ultraActive&&(MAP[ny][nx]===8||MAP[ny][nx]===9)));
+    const nextIsBreakable=wallBreakingActive&&nextCellBreakable;
     if (canMove(nx, ny)||nextIsBreakable) player.dir = { ...player.nextDir };
     nx = player.x + player.dir.x;
     ny = player.y + player.dir.y;
-    const breakingWall=chargeActive&&nx>0&&nx<COLS-1&&ny>0&&ny<ROWS-1&&MAP[ny][nx]===1;
-    if(breakingWall){MAP[ny][nx]=2;survivalMapRenderVersion++;staticMapCache=null;const wx=nx*TILE+TILE/2,wy=ny*TILE+TILE/2;spawnParticles(wx,wy,'#b8a4c8',28);spawnParticles(wx,wy,'#e7d8f5',20);spawnParticles(wx,wy,'#66566f',14);shakeTimer=Math.max(shakeTimer,11);}
+    const wallCellBreakable=nx>0&&nx<COLS-1&&ny>0&&ny<ROWS-1&&(MAP[ny][nx]===1||(ultraActive&&(MAP[ny][nx]===8||MAP[ny][nx]===9)));
+    const breakingWall=wallBreakingActive&&wallCellBreakable;
+    if(breakingWall){MAP[ny][nx]=2;survivalMapRenderVersion++;staticMapCache=null;const wx=nx*TILE+TILE/2,wy=ny*TILE+TILE/2;if(ultraActive){spawnParticles(wx,wy,'#a8ff00',34);spawnParticles(wx,wy,'#efff8b',25);spawnParticles(wx,wy,'#5b7d19',20);spawnParticles(wx,wy,'#ffffff',8);shakeTimer=Math.max(shakeTimer,14);}else{spawnParticles(wx,wy,'#b8a4c8',28);spawnParticles(wx,wy,'#e7d8f5',20);spawnParticles(wx,wy,'#66566f',14);shakeTimer=Math.max(shakeTimer,11);}}
     const targetBomb=currentLevelKey==='survival'?survivalBombs.find(b=>b.x===nx&&b.y===ny):null;
     if(targetBomb&&!survivalTryPushBomb(targetBomb,player.dir.x,player.dir.y,ts)){playerMoveTime=ts;return;}
-    const targetEnemy=chargeActive?enemies.find(en=>!en.defeated&&en.respawnTimer===0&&en.x===nx&&en.y===ny):null;
+    const targetEnemy=(chargeActive||ultraActive)?enemies.find(en=>!en.defeated&&en.respawnTimer===0&&en.x===nx&&en.y===ny):null;
     if(currentLevelKey==='survival'&&targetEnemy&&targetEnemy.survivalType==='explosive'){playerMoveTime=ts;return;}
-    if(targetEnemy && huntMode && ts<huntEndTime){targetEnemy.vodkaContactAt=ts;eatEnemy(targetEnemy,ts);}else if(targetEnemy&&!survivalPushEnemy(targetEnemy,player.dir.x,player.dir.y,ts)){playerMoveTime=ts;return;}
+    if(ultraActive&&targetEnemy){survivalUltraKillEnemy(targetEnemy,ts,true);}else if(targetEnemy && huntMode && ts<huntEndTime){targetEnemy.vodkaContactAt=ts;eatEnemy(targetEnemy,ts);}else if(targetEnemy&&!survivalPushEnemy(targetEnemy,player.dir.x,player.dir.y,ts)){playerMoveTime=ts;return;}
 
     if ((canMove(nx, ny)||breakingWall) && !isBossBlockingPlayerCell(nx, ny)) {
         player.x = nx;
