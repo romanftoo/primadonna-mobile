@@ -632,6 +632,8 @@ function survivalDetonateBomb(bomb,ts){
   if(bomb.pushed)enemies.forEach(en=>{if(!en.defeated&&en.respawnTimer===0&&en.x===x&&en.y===y)survivalDamageEnemyLayered(en,ts);});
  }
  survivalExplosionEffects.push(effect);if(survivalExplosionEffects.length>10)survivalExplosionEffects.shift();
+ // A bomb blast removes exactly one boss life when the boss is inside its radius.
+ if(survivalBossActive&&survivalBoss&&Math.hypot((survivalBoss.x+.5)-(bomb.x+.5),(survivalBoss.y+.5)-(bomb.y+.5))<=radius){survivalBoss.hp--;playRandomBossHit();spawnParticles(survivalBoss.visualX+TILE/2,survivalBoss.visualY+TILE/2,'#d10b2f',30);spawnParticles(survivalBoss.visualX+TILE/2,survivalBoss.visualY+TILE/2,'#fff0a8',18);if(survivalBoss.hp<=0)survivalDefeatBoss(ts);}
  if(Math.hypot((player.x+.5)-(bomb.x+.5),(player.y+.5)-(bomb.y+.5))<=radius)survivalBombDamagePlayer(ts);
  if(destroyed){survivalMapRenderVersion++;staticMapCache=null;}
  spawnParticles(cx,cy,'#ffb347',34);spawnParticles(cx,cy,'#ffdf9a',24);spawnParticles(cx,cy,'#d94b22',20);spawnParticles(cx,cy,'#f5e6cf',10);shakeTimer=Math.max(shakeTimer,10);
