@@ -2539,7 +2539,7 @@ function drawEnemies() {
         en.visualX=lerp(en.visualX,en.x*TILE,0.45); en.visualY=lerp(en.visualY,en.y*TILE,0.45);
         // Detect actual pixel movement between cells, not merely a direction flag.
         if(!en.img || !en.img.complete || en.img.naturalWidth===0) { ctx.save(); ctx.fillStyle='#ff2e63'; ctx.beginPath(); ctx.arc(en.visualX+TILE/2,en.visualY+TILE/2,TILE*0.6,0,Math.PI*2); ctx.fill(); ctx.restore(); return; }
-        const frightened=playerVodkaActive;
+        const frightened=currentLevelKey!=='survival' && playerVodkaActive;
         const tremble=frightened ? Math.sin(ts/34+en.x*2+en.y)*Math.max(2.1,TILE*.065) : 0;
         const recoil=frightened ? Math.abs(Math.sin(ts/95+en.y))*TILE*.025 : 0;
         const edgeColor=frightened ? '#e7fbff' : '#f0c4ff';
