@@ -428,7 +428,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.31</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.32</div></div>
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> НАЧАТЬ ШОУ</button>
         <button id="survival-start-btn" class="secondary-btn" style="width:100%;min-height:50px;border-color:#c49b58;background:linear-gradient(180deg,rgba(75,35,48,.96),rgba(25,10,20,.98));color:#f5dfad;">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
@@ -1528,7 +1528,7 @@ function isBossBlockingPlayerCell(x,y) {
     if(currentLevelKey==='level3' && collectedItems===0 && gulyaState==='wander') return boss.x===x && boss.y===y;
     return false;
 }
-function survivalContactPathClear(ax,ay,bx,by){if(currentLevelKey!=='survival')return true;let x=ax,y=ay,dx=Math.abs(bx-ax),dy=Math.abs(by-ay),sx=ax<bx?1:-1,sy=ay<by?1:-1,err=dx-dy;while(x!==bx||y!==by){const e2=err*2;if(e2>-dy){err-=dy;x+=sx;}if(e2<dx){err+=dx;y+=sy;}if(x===bx&&y===by)break;if(x<0||x>=COLS||y<0||y>=ROWS||MAP[y][x]===1||MAP[y][x]===8||MAP[y][x]===9)return false;}return true;}function survivalActorsTouchAtCells(en,ex,ey,px,py){if(currentLevelKey!=='survival'||!en)return false;const enemyHalf=Math.max(TILE*.34,HEAD_SIZE*.40*(en.survivalScale||1));const playerHalf=Math.max(TILE*.34,HEAD_SIZE*.40);const dx=Math.abs((ex-px)*TILE),dy=Math.abs((ey-py)*TILE);if(dx>=enemyHalf+playerHalf||dy>=enemyHalf+playerHalf)return false;return survivalContactPathClear(ex,ey,px,py);}function updatePlayer(ts) {
+function survivalContactPathClear(ax,ay,bx,by){if(currentLevelKey!=='survival')return true;const blocked=(x,y)=>x<0||x>=COLS||y<0||y>=ROWS||MAP[y][x]===1||MAP[y][x]===8||MAP[y][x]===9;let x=ax,y=ay,dx=bx-ax,dy=by-ay,nx=Math.abs(dx),ny=Math.abs(dy),sx=Math.sign(dx),sy=Math.sign(dy),ix=0,iy=0;while(ix<nx||iy<ny){const decision=(1+2*ix)*ny-(1+2*iy)*nx;if(decision===0){const sideX=x+sx,sideY=y+sy;if(blocked(sideX,y)||blocked(x,sideY))return false;x=sideX;y=sideY;ix++;iy++;}else if(decision<0){x+=sx;ix++;}else{y+=sy;iy++;}if((x!==bx||y!==by)&&blocked(x,y))return false;}return true;}function survivalActorsTouchAtCells(en,ex,ey,px,py){if(currentLevelKey!=='survival'||!en)return false;const enemyHalf=Math.max(TILE*.34,HEAD_SIZE*.40*(en.survivalScale||1));const playerHalf=Math.max(TILE*.34,HEAD_SIZE*.40);const dx=Math.abs((ex-px)*TILE),dy=Math.abs((ey-py)*TILE);if(dx>=enemyHalf+playerHalf||dy>=enemyHalf+playerHalf)return false;return survivalContactPathClear(ex,ey,px,py);}function updatePlayer(ts) {
     if (isPaused || bossDefeated || (currentLevelKey==='survival' && (ts<survivalWaveBreakUntil||ts<survivalUltraPreparingUntil))) return;
     const baseDelay = 110/0.85;
     const ultraActive=currentLevelKey==='survival'&&ts<survivalUltraUntil;
