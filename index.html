@@ -428,7 +428,7 @@ button { -webkit-appearance: none; appearance: none; }
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.19</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.18.20</div></div>
     <div class="menu-overlay">
         <button id="start-btn" class="gold-btn"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7z"/></svg> НАЧАТЬ ШОУ</button>
         <button id="survival-start-btn" class="secondary-btn" style="width:100%;min-height:50px;border-color:#c49b58;background:linear-gradient(180deg,rgba(75,35,48,.96),rgba(25,10,20,.98));color:#f5dfad;">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</button>
@@ -558,7 +558,7 @@ function survivalApplyIronWallRatio(){
  if(candidates.length){survivalMapRenderVersion++;staticMapCache=null;}
 }
 function survivalUpdateWallRegrowth(ts){
- if(currentLevelKey!=='survival'||survivalWave<9||!survivalWallBaseline||survivalUltraUntil>ts||survivalUltraPreparingUntil>ts)return;
+ if(currentLevelKey!=='survival'||!survivalWallBaseline||survivalUltraUntil>ts||survivalUltraPreparingUntil>ts)return;
  const walls=survivalCountWalls(),wallRatio=walls/Math.max(1,survivalWallBaseline),target=survivalWallBaseline;
  if(walls>=target)return;
  const regrowDelay=wallRatio<.10?100:wallRatio<.25?150:wallRatio<.45?220:wallRatio<.70?320:520;
@@ -1066,7 +1066,7 @@ function survivalCollectItems(){
 let survivalNextCoinAt=0,survivalNextVodkaAt=0;
 function survivalShowMultiplierText(ts){const cx=player.visualX+TILE/2,cy=player.visualY-TILE*.65;for(let i=0;i<3;i++)survivalScorePopups.push({x:cx+(i-1)*TILE*.95,y:cy+(i%2)*TILE*.28,started:ts+i*170,text:'2× ОЧКОВ'});}
 function survivalSpawnCoin(){
- if(currentLevelKey==='survival'&&survivalWave>=9&&survivalWallBaseline&&survivalCountWalls()<survivalWallBaseline)return;
+ if(currentLevelKey==='survival'&&survivalWallBaseline&&survivalCountWalls()<survivalWallBaseline)return;
  if(survivalItems.filter(it=>it.type==='coin').length>=2)return;
  const cells=[];for(let y=1;y<ROWS-1;y++)for(let x=1;x<COLS-1;x++)if(MAP[y][x]===0&&!(x===player.x&&y===player.y)&&!survivalItems.some(it=>it.x===x&&it.y===y))cells.push({x,y});
  if(cells.length){const p=cells[Math.floor(Math.random()*cells.length)];survivalItems.push({...p,type:'coin'});}
