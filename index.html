@@ -2091,7 +2091,13 @@ function drawMap(ts = gameNow(), staticOnly = false) {
             }
         }
         if(staticMapCache&&staticMapCache.key===cacheKey&&staticMapCache.canvas){
-            ctx.drawImage(staticMapCache.canvas,0,0);
+            // Не копируем на экран всю большую карту: берём только область вокруг камеры.
+            const mapMinX=Math.max(0,Math.floor(cameraX/TILE)-2)*TILE;
+            const mapMinY=Math.max(0,Math.floor(cameraY/TILE)-2)*TILE;
+            const mapMaxX=Math.min(COLS,Math.ceil((cameraX+window.innerWidth)/TILE)+2)*TILE;
+            const mapMaxY=Math.min(ROWS,Math.ceil((cameraY+window.innerHeight)/TILE)+2)*TILE;
+            const mapWidth=Math.max(1,mapMaxX-mapMinX),mapHeight=Math.max(1,mapMaxY-mapMinY);
+            ctx.drawImage(staticMapCache.canvas,mapMinX,mapMinY,mapWidth,mapHeight,mapMinX,mapMinY,mapWidth,mapHeight);
             // Рисуем динамические монеты и специальные метки только в видимой области.
             // Небольшой запас в одну клетку сохраняет корректность на краях экрана.
             const minX=Math.max(0,Math.floor(cameraX/TILE)-1);
