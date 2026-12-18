@@ -673,7 +673,7 @@ function survivalUltraSpawnEnemies(ts){
 }
 function survivalUltraKillEnemy(en,ts,award=true,lightEffects=false){
  if(!en||en.defeated||en.respawnTimer>0)return false;en.defeated=true;en.respawnTimer=Infinity;survivalKills++;if(award)score+=50;
- if(!lightEffects){const cx=en.visualX+TILE/2,cy=en.visualY+TILE/2;spawnEnemyGore(cx,cy,ts);spawnShatterFragments(en.img,cx,cy,HEAD_SIZE*(en.survivalScale||1),false,ts);spawnParticles(cx,cy,'#aaff00',IS_TOUCH?5:16);spawnParticles(cx,cy,'#f3ff8b',IS_TOUCH?3:11);if(!IS_TOUCH)playRandomBossHit();}return true;
+ if(!lightEffects){const cx=en.visualX+TILE/2,cy=en.visualY+TILE/2;spawnEnemyGore(cx,cy,ts);spawnShatterFragments(en.img,cx,cy,HEAD_SIZE*(en.survivalScale||1),false,ts);spawnParticles(cx,cy,'#aaff00',IS_TOUCH?5:16);spawnParticles(cx,cy,'#f3ff8b',IS_TOUCH?3:11);playRandomBossHit();}return true;
 }
 function survivalUltraUpdate(ts){
  if(survivalUltraPreparingUntil>0&&ts>=survivalUltraPreparingUntil)survivalUltraStart(ts);
@@ -741,7 +741,7 @@ function survivalDrawUltraOverlay(ts){
   const pulse=.27+.09*(.5+.5*Math.sin(phase*(ending?15:8)));
   survivalUltraOverlayEl.style.opacity=String(ending?pulse*(.75+.25*Math.sin(phase*23)):pulse);
   const radius=Math.round(115*shrink);
-  survivalUltraOverlayEl.style.background='radial-gradient(ellipse '+radius+'% '+radius+'% at '+(50+Math.sin(phase*1.7)*16)+'% '+(48+Math.cos(phase*1.3)*15)+'%,rgba(225,255,90,.16) 0%,rgba(170,255,0,.32) 36%,rgba(85,255,0,.48) 72%,rgba(35,180,0,.55) 100%),repeating-conic-gradient(from '+(phase*58)+'deg at 50% 50%,rgba(80,255,0,.00) 0deg,rgba(120,255,0,.25) 9deg,rgba(20,255,0,.02) 18deg)';
+  if(!IS_TOUCH)survivalUltraOverlayEl.style.background='radial-gradient(ellipse '+radius+'% '+radius+'% at '+(50+Math.sin(phase*1.7)*16)+'% '+(48+Math.cos(phase*1.3)*15)+'%,rgba(225,255,90,.16) 0%,rgba(170,255,0,.32) 36%,rgba(85,255,0,.48) 72%,rgba(35,180,0,.55) 100%),repeating-conic-gradient(from '+(phase*58)+'deg at 50% 50%,rgba(80,255,0,.00) 0deg,rgba(120,255,0,.25) 9deg,rgba(20,255,0,.02) 18deg)';
   if(survivalUltraTimerEl){survivalUltraTimerEl.style.display='block';survivalUltraTimerEl.textContent=left<=4?'УЛЬТРА · СКОРО КОНЕЦ · '+left:'УЛЬТРА · '+left+' СЕК';survivalUltraTimerEl.style.color=left<=4?'#ffb0a0':'#eaff8b';survivalUltraTimerEl.style.borderColor=left<=4?'rgba(255,90,65,.95)':'rgba(198,255,91,.9)';survivalUltraTimerEl.style.boxShadow=left<=4?'0 0 24px rgba(255,60,35,.85)':'0 0 22px rgba(145,255,0,.65)';}
   return;
  }
