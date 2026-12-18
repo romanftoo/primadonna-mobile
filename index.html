@@ -2530,7 +2530,6 @@ function drawEnemyEnergyDome(cx,cy,size,ts,en){
  ctx.shadowBlur=0;ctx.strokeStyle='rgba(239,250,255,.55)';ctx.lineWidth=Math.max(1,size*.012);ctx.beginPath();ctx.ellipse(cx,cy,rx*.91,ry*.91,0,0,Math.PI*2);ctx.stroke();ctx.restore();
 }
 
-function drawSurvivalEnemySpeedMarks(cx,cy,size,ts){ctx.save();ctx.globalAlpha=.65+.25*Math.sin(ts/65);ctx.strokeStyle='#7deaff';ctx.lineWidth=Math.max(1.5,TILE*.045);ctx.lineCap='round';for(let i=0;i<2;i++){const y=cy+size*(.16+i*.16);ctx.beginPath();ctx.moveTo(cx-size*.66,y);ctx.lineTo(cx-size*(.48-i*.04),y-size*.035);ctx.stroke();}ctx.restore();}
 function drawSurvivalEnemyHunterMark(cx,cy,size,ts){ctx.save();ctx.globalAlpha=.72+.2*Math.sin(ts/180);ctx.strokeStyle='#f0a04b';ctx.lineWidth=Math.max(1.2,TILE*.035);ctx.beginPath();ctx.arc(cx,cy,size*.56,-.92,.92);ctx.stroke();ctx.restore();}
 function drawEnemies() {
     const ts=gameNow();
@@ -2556,6 +2555,11 @@ function drawEnemies() {
         const enemyScale=1+enemyBreath*.028;
         const enemyTypeScale=currentLevelKey==='survival'?(en.survivalScale||1):1;
         const enemyCx=en.visualX+TILE/2+tremble-recoil, enemyCy=en.visualY+TILE/2;
+        if(currentLevelKey==='survival'&&en.survivalType==='fast'&&enemyVisualSpeed>.08){
+            const dx=(en.visualX-previousVisualX)/enemyVisualSpeed,dy=(en.visualY-previousVisualY)/enemyVisualSpeed;
+            const echo=getOutlineSilhouette(en.img,'#4a91e8');
+            if(echo){ctx.save();for(let i=2;i>=1;i--){const fade=i===1?.13:.075,side=Math.sin(ts/105+i+en.x*.7)*TILE*.035,ex=enemyCx-dx*TILE*(.28+i*.28)+dy*side,ey=enemyCy-dy*TILE*(.28+i*.28)-dx*side;ctx.globalAlpha=fade;ctx.drawImage(echo,ex-HEAD_SIZE/2,ey-HEAD_SIZE/2,HEAD_SIZE,HEAD_SIZE);}ctx.restore();}
+        }
         ctx.save();
         const spawnAge=ts-(en.spawnedAt||0),spawnProgress=Math.max(0,Math.min(1,spawnAge/560));
         const spawnScale=spawnAge<560?(en.survivalHpMax>1?.78+.22*spawnProgress:en.spawnVariant===1?.58+.42*spawnProgress:en.spawnVariant===2?.72+.28*Math.sin(spawnProgress*Math.PI/2):.45+.55*spawnProgress):1;
@@ -2571,7 +2575,7 @@ function drawEnemies() {
             const typeSize=HEAD_SIZE*enemyTypeScale,typeCx=enemyCx,typeCy=enemyCy-enemyBob;
             if(en.survivalType==='armored'&&(en.shieldActive||en.shieldChargingAt))drawEnemyEnergyDome(typeCx,typeCy,typeSize,ts,en);
             if((en.survivalHpMax||1)>1)drawSurvivalEnemyHearts(typeCx,typeCy,typeSize,en.survivalHp||1,en.survivalHpMax||1,ts);
-            if(en.survivalType==='fast')drawSurvivalEnemySpeedMarks(typeCx,typeCy,typeSize,ts);
+
             if(en.survivalType==='hunter'){drawSurvivalEnemyHunterMark(typeCx,typeCy,typeSize,ts);const hunterDistance=Math.abs(en.x-player.x)+Math.abs(en.y-player.y);if(hunterDistance<=9)drawBossAngerMarks(typeCx,typeCy-typeSize*.52,typeSize*.92,ts);}
             if(en.hitFlashUntil&&ts<en.hitFlashUntil){ctx.save();ctx.globalAlpha=.72;ctx.strokeStyle='#fff0a8';ctx.lineWidth=Math.max(2,TILE*.07);ctx.beginPath();ctx.arc(typeCx,typeCy,typeSize*.53,0,Math.PI*2);ctx.stroke();ctx.restore();}
         }
