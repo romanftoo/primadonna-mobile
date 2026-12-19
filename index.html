@@ -449,7 +449,7 @@ body.survival-active #btn-pause {
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.49</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.50</div></div>
     <div class="menu-overlay">
         <button id="survival-start-btn" class="gold-btn survival-main-btn"><span class="survival-main-label">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</span><span class="new-badge">NEW</span></button>
         <div class="secondary-buttons">
@@ -2709,9 +2709,11 @@ function getOutlineSilhouette(img, color) {
     byColor.set(color, c);
     return c;
 }
-function drawHeadWithOutline(img, x, y, size, color, shadowColor, glow = 0) {
+function drawHeadWithOutline(img, x, y, size, color, shadowColor, glow = 0, preserveAspect = false) {
     const silhouette = getOutlineSilhouette(img, color);
     const edge = color==='#ff8585' ? Math.max(2.4,TILE*.105) : Math.max(1.5,Math.min(2.8,TILE*.072));
+    let drawX=x,drawY=y,drawW=size,drawH=size;
+    if(preserveAspect&&img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(iw>0&&ih>0){const ratio=iw/ih;if(ratio>=1){drawH=size;drawW=size*ratio;}else{drawW=size;drawH=size/ratio;}drawX=x+(size-drawW)/2;drawY=y+(size-drawH)/2;}}
     ctx.save();
     // Broad soft shadow gives the portrait depth; the cached silhouette adds a readable edge.
     ctx.shadowColor = shadowColor || 'rgba(0,0,0,.95)';
@@ -2724,14 +2726,14 @@ function drawHeadWithOutline(img, x, y, size, color, shadowColor, glow = 0) {
         const outlineSteps = IS_TOUCH ? 4 : 8;
         for (let a = 0; a < outlineSteps; a++) {
             const angle = a * (Math.PI * 2 / outlineSteps);
-            ctx.drawImage(silhouette, x + Math.cos(angle) * d, y + Math.sin(angle) * d, size, size);
+            ctx.drawImage(silhouette, drawX + Math.cos(angle) * d, drawY + Math.sin(angle) * d, drawW, drawH);
         }
     }
     ctx.shadowColor = shadowColor || 'rgba(0,0,0,.95)';
     ctx.shadowBlur = Math.max(10, TILE * 0.34);
     ctx.shadowOffsetY = Math.max(3, TILE * 0.12);
-    ctx.drawImage(img, x, y, size, size);
-    ctx.shadowColor='rgba(255,255,255,.18)'; ctx.shadowBlur=2; ctx.shadowOffsetY=-1; ctx.drawImage(img,x,y,size,size);
+    ctx.drawImage(img, drawX, drawY, drawW, drawH);
+    ctx.shadowColor='rgba(255,255,255,.18)'; ctx.shadowBlur=2; ctx.shadowOffsetY=-1; ctx.drawImage(img,drawX,drawY,drawW,drawH);
     ctx.restore();
 }
 function drawSweatMarks(x, y, size, ts, count=2) {
@@ -3064,8 +3066,7 @@ function drawEnemies() {
         ctx.globalAlpha*=spawnAge<560?spawnProgress:1;if(currentLevelKey==='survival'&&ts<(en.hitInvulnerableUntil||0))ctx.globalAlpha*=Math.floor(ts/85)%2===0?.34:.78;
         ctx.translate(-enemyCx,-enemyCy);
         if(currentLevelKey==='survival'&&en.survivalType==='explosive'){const fuse=en.explosiveFuseAt?Math.max(0,Math.min(1,1-(en.explosiveFuseAt-ts)/2200)):0,blink=Math.sin(ts/(en.explosiveFuseAt?Math.max(42,125-fuse*78):210))>.05;ctx.save();ctx.globalAlpha=(en.explosiveFuseAt?.30+.42*fuse:.18)+Math.sin(ts/95)*.08;ctx.fillStyle=blink?'#ff263f':'#9d1429';ctx.shadowColor='#ff1838';ctx.shadowBlur=TILE*(.32+fuse*.48);ctx.beginPath();ctx.arc(enemyCx,enemyCy,TILE*(.49+fuse*.10),0,Math.PI*2);ctx.fill();ctx.restore();}
-        if(currentLevelKey==='survival'&&enemyPortraitName==='enemy1.png'){ctx.save();ctx.globalAlpha*=.38;ctx.fillStyle='#080609';ctx.shadowColor='#000';ctx.shadowBlur=TILE*.22;ctx.beginPath();ctx.ellipse(enemyCx,enemyCy+HEAD_SIZE*.39,HEAD_SIZE*.34,HEAD_SIZE*.105,0,0,Math.PI*2);ctx.fill();ctx.restore();}
-        drawHeadWithOutline(en.img, en.visualX-HEAD_OFFSET+tremble-recoil, en.visualY-HEAD_OFFSET, HEAD_SIZE, edgeColor, 'rgba(0,0,0,.98)', 0);
+        drawHeadWithOutline(en.img, en.visualX-HEAD_OFFSET+tremble-recoil, en.visualY-HEAD_OFFSET, HEAD_SIZE, edgeColor, 'rgba(0,0,0,.98)', 0, currentLevelKey==='survival'&&enemyPortraitName==='enemy1.png');
         if(currentLevelKey==='survival'&&en.survivalType==='explosive'){const fuse=en.explosiveFuseAt?Math.max(0,Math.min(1,1-(en.explosiveFuseAt-ts)/2200)):0;ctx.save();ctx.globalAlpha=.35+fuse*.55;ctx.strokeStyle='#ff334b';ctx.lineWidth=Math.max(2,TILE*(.045+fuse*.035));ctx.shadowColor='#ff1838';ctx.shadowBlur=TILE*.25;ctx.beginPath();ctx.arc(enemyCx,enemyCy,HEAD_SIZE*.52,0,Math.PI*2);ctx.stroke();ctx.restore();}
         if(spawnAge>=0&&spawnAge<420){ctx.save();ctx.globalAlpha=(1-spawnAge/420)*.38;ctx.strokeStyle=en.spawnVariant===1?'#d9b8ff':en.spawnVariant===2?'#e9c9ff':'#c6a5ff';ctx.lineWidth=Math.max(1,TILE*.035);ctx.beginPath();ctx.ellipse(enemyCx,enemyCy,TILE*(.30+spawnAge/420*.36),TILE*(.16+spawnAge/420*.20),0,0,Math.PI*2);ctx.stroke();ctx.restore();}
         ctx.restore();
