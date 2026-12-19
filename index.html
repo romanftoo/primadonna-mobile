@@ -449,7 +449,7 @@ body.survival-active #btn-pause {
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.48</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.49</div></div>
     <div class="menu-overlay">
         <button id="survival-start-btn" class="gold-btn survival-main-btn"><span class="survival-main-label">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</span><span class="new-badge">NEW</span></button>
         <div class="secondary-buttons">
@@ -567,7 +567,7 @@ let survivalContinuePending=false,survivalExtraLifeHeld=false,survivalKamikazeSp
 const SURVIVAL_BOOSTER_SOUNDS={vodka:'booster_vodka.mp3',speed:'speed.mp3',shield:'booster_shield.mp3',double:'booster_double.mp3',black:'booster_black_heart.mp3',red:'booster_red_heart.mp3',life:'booster_extra_life.mp3'};
 const SURVIVAL_MUSIC=['end1.mp3','end2.mp3','end3.mp3','end4.mp3','end5.mp3'];
 const SURVIVAL_VOICE_LINES=['milestone500.mp3','milestone1000.mp3','milestone1500.mp3'];
-function survivalUpdateVoice(ts){if(currentLevelKey!=='survival'||!gameRunning||survivalBossActive||survivalBombs.length||ts<survivalNextVoiceAt)return;const file=SURVIVAL_VOICE_LINES[Math.floor(Math.random()*SURVIVAL_VOICE_LINES.length)];audio.playFile(file,.78,.96+Math.random()*.08);survivalNextVoiceAt=ts+95000+Math.random()*60000;}
+function survivalUpdateVoice(ts){if(currentLevelKey!=='survival'||!gameRunning||survivalBossActive||survivalBombs.length||ts<survivalNextVoiceAt)return;const file=SURVIVAL_VOICE_LINES[Math.floor(Math.random()*SURVIVAL_VOICE_LINES.length)];audio.playFile(file,.897,.96+Math.random()*.08);survivalNextVoiceAt=ts+95000+Math.random()*60000;}
 let survivalLastFahRate=1;
 function survivalPlayFah(){const rates=[.58,.70,.82,.94,1.08,1.22,1.38,1.52];let rate=rates[Math.floor(Math.random()*rates.length)];if(rate===survivalLastFahRate)rate=rates[(rates.indexOf(rate)+1)%rates.length];survivalLastFahRate=rate;audio.playFile('fah.mp3',.86,rate);}
 function survivalIronWallRatio(){return survivalWave<9?0:Math.min(.40,.10+(survivalWave-9)*.025);}
@@ -672,7 +672,7 @@ function survivalUltraActivate(ts){
  survivalUltraPreparingUntil=ts+1000;survivalUltraUntil=0;survivalUltraStartedAt=0;survivalUltraAfterSpawnUntil=0;survivalUltraAfterSpawnAt=0;survivalUltraNextSpawnAt=0;survivalUltraSpawnedTotal=0;survivalUltraLastPulseAt=0;survivalUltraEndingAt=0;survivalUltraFlashUntil=0;survivalUltraRestoreUntil=0;
  survivalInvulnerableUntil=Math.max(survivalInvulnerableUntil,survivalUltraPreparingUntil);
  survivalUltraEnsureUI();survivalUltraTimerEl.style.display='none';survivalUltraOverlayEl.style.opacity='0';
- if(!SETTINGS.sfxMuted)audio.playFile('ultragrab.mp3',1);
+ if(!SETTINGS.sfxMuted)audio.playFile('ultragrab.mp3',.85);
  survivalShowBanner('ПРИГОТОВЬСЯ',1000);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#a8ff00',65);spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#efff8a',38);
 }
 function survivalUltraStart(ts){
@@ -723,7 +723,7 @@ function survivalUltraUpdate(ts){
    survivalWallRegrowEnabled=true;const ultraEndingEnemies=enemies.filter(en=>en.ultraSpawned&&!en.defeated&&en.respawnTimer===0);ultraEndingEnemies.forEach(en=>survivalUltraKillEnemy(en,ts,false,IS_TOUCH));if(IS_TOUCH&&ultraEndingEnemies.length)spawnParticles(player.visualX+TILE/2,player.visualY+TILE/2,'#aaff00',22);enemies=enemies.filter(en=>!en.ultraSpawned);SURVIVAL_LEVEL.spawns.enemies=enemies.filter(en=>!en.defeated).map(en=>({x:en.x,y:en.y}));
    if(survivalUltraTimerEl)survivalUltraTimerEl.style.display='none';
    if(survivalUltraMusic){survivalUltraMusic.pause();survivalUltraMusic.volume=1;}
-   if(!SETTINGS.sfxMuted)audio.playFile('ultraend.mp3',1);
+   if(!SETTINGS.sfxMuted)audio.playFile('ultraend.mp3',.85);
    survivalUltraFlashUntil=ts+520;
    if(survivalUltraPreviousMusic){
     survivalUltraPreviousMusic.currentTime=survivalUltraPreviousMusicTime;
@@ -3048,7 +3048,7 @@ function drawEnemies() {
         const enemySway=enemyMoving ? enemyWalk*.055 : Math.sin(ts/980+en.y)*.026;
         const enemyScale=1+enemyBreath*.028;
         const enemyTypeScale=currentLevelKey==='survival'?(en.survivalScale||1):1;
-        const enemyPortraitName=String(en.img.src||'').split('/').pop().split('?')[0];const enemyPortraitScale=currentLevelKey==='survival'?({'enemy1.png':1.05,'enemy4.png':1.11,'enemy5.png':1.25,'enemy6.png':1.10,'enemy7.png':1.40,'enemy8.png':1.28}[enemyPortraitName]||1):1;
+        const enemyPortraitName=String(en.img.src||'').split('/').pop().split('?')[0];const enemyPortraitScale=currentLevelKey==='survival'?({'enemy1.png':1.05,'enemy2.png':1.10,'enemy4.png':1.11,'enemy5.png':1.25,'enemy6.png':1.10,'enemy7.png':1.40,'enemy8.png':1.28}[enemyPortraitName]||1):1;
         const enemyCx=en.visualX+TILE/2+tremble-recoil, enemyCy=en.visualY+TILE/2;
         if(currentLevelKey==='survival'&&en.survivalType==='fast'&&enemyVisualSpeed>.08){
             const dx=(en.visualX-previousVisualX)/enemyVisualSpeed,dy=(en.visualY-previousVisualY)/enemyVisualSpeed;
