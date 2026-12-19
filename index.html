@@ -449,7 +449,7 @@ body.survival-active #btn-pause {
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.47</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.48</div></div>
     <div class="menu-overlay">
         <button id="survival-start-btn" class="gold-btn survival-main-btn"><span class="survival-main-label">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</span><span class="new-badge">NEW</span></button>
         <div class="secondary-buttons">
@@ -3048,7 +3048,7 @@ function drawEnemies() {
         const enemySway=enemyMoving ? enemyWalk*.055 : Math.sin(ts/980+en.y)*.026;
         const enemyScale=1+enemyBreath*.028;
         const enemyTypeScale=currentLevelKey==='survival'?(en.survivalScale||1):1;
-        const enemyPortraitName=String(en.img.src||'').split('/').pop().split('?')[0];const enemyPortraitScale=currentLevelKey==='survival'?({'enemy5.png':1.25,'enemy6.png':1.10,'enemy7.png':1.40,'enemy8.png':1.28}[enemyPortraitName]||1):1;
+        const enemyPortraitName=String(en.img.src||'').split('/').pop().split('?')[0];const enemyPortraitScale=currentLevelKey==='survival'?({'enemy1.png':1.05,'enemy4.png':1.11,'enemy5.png':1.25,'enemy6.png':1.10,'enemy7.png':1.40,'enemy8.png':1.28}[enemyPortraitName]||1):1;
         const enemyCx=en.visualX+TILE/2+tremble-recoil, enemyCy=en.visualY+TILE/2;
         if(currentLevelKey==='survival'&&en.survivalType==='fast'&&enemyVisualSpeed>.08){
             const dx=(en.visualX-previousVisualX)/enemyVisualSpeed,dy=(en.visualY-previousVisualY)/enemyVisualSpeed;
@@ -3064,6 +3064,7 @@ function drawEnemies() {
         ctx.globalAlpha*=spawnAge<560?spawnProgress:1;if(currentLevelKey==='survival'&&ts<(en.hitInvulnerableUntil||0))ctx.globalAlpha*=Math.floor(ts/85)%2===0?.34:.78;
         ctx.translate(-enemyCx,-enemyCy);
         if(currentLevelKey==='survival'&&en.survivalType==='explosive'){const fuse=en.explosiveFuseAt?Math.max(0,Math.min(1,1-(en.explosiveFuseAt-ts)/2200)):0,blink=Math.sin(ts/(en.explosiveFuseAt?Math.max(42,125-fuse*78):210))>.05;ctx.save();ctx.globalAlpha=(en.explosiveFuseAt?.30+.42*fuse:.18)+Math.sin(ts/95)*.08;ctx.fillStyle=blink?'#ff263f':'#9d1429';ctx.shadowColor='#ff1838';ctx.shadowBlur=TILE*(.32+fuse*.48);ctx.beginPath();ctx.arc(enemyCx,enemyCy,TILE*(.49+fuse*.10),0,Math.PI*2);ctx.fill();ctx.restore();}
+        if(currentLevelKey==='survival'&&enemyPortraitName==='enemy1.png'){ctx.save();ctx.globalAlpha*=.38;ctx.fillStyle='#080609';ctx.shadowColor='#000';ctx.shadowBlur=TILE*.22;ctx.beginPath();ctx.ellipse(enemyCx,enemyCy+HEAD_SIZE*.39,HEAD_SIZE*.34,HEAD_SIZE*.105,0,0,Math.PI*2);ctx.fill();ctx.restore();}
         drawHeadWithOutline(en.img, en.visualX-HEAD_OFFSET+tremble-recoil, en.visualY-HEAD_OFFSET, HEAD_SIZE, edgeColor, 'rgba(0,0,0,.98)', 0);
         if(currentLevelKey==='survival'&&en.survivalType==='explosive'){const fuse=en.explosiveFuseAt?Math.max(0,Math.min(1,1-(en.explosiveFuseAt-ts)/2200)):0;ctx.save();ctx.globalAlpha=.35+fuse*.55;ctx.strokeStyle='#ff334b';ctx.lineWidth=Math.max(2,TILE*(.045+fuse*.035));ctx.shadowColor='#ff1838';ctx.shadowBlur=TILE*.25;ctx.beginPath();ctx.arc(enemyCx,enemyCy,HEAD_SIZE*.52,0,Math.PI*2);ctx.stroke();ctx.restore();}
         if(spawnAge>=0&&spawnAge<420){ctx.save();ctx.globalAlpha=(1-spawnAge/420)*.38;ctx.strokeStyle=en.spawnVariant===1?'#d9b8ff':en.spawnVariant===2?'#e9c9ff':'#c6a5ff';ctx.lineWidth=Math.max(1,TILE*.035);ctx.beginPath();ctx.ellipse(enemyCx,enemyCy,TILE*(.30+spawnAge/420*.36),TILE*(.16+spawnAge/420*.20),0,0,Math.PI*2);ctx.stroke();ctx.restore();}
