@@ -455,7 +455,7 @@ body.survival-active #btn-pause {
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.57</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.58</div></div>
     <div class="menu-overlay">
         <button id="survival-start-btn" class="gold-btn survival-main-btn"><span class="survival-main-label">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</span><span class="new-badge">NEW</span></button>
         <div class="secondary-buttons">
@@ -1035,25 +1035,25 @@ function survivalBossThrowItems(ts){
  const alla=['item_cigarette.png','item_speaker.png','item_guitar.png','item_condom.png','item_guitar.png'];
  const gulya=['shamp.png','kura.png','dido.png','machine.png'];
  const pool=b.name==='ГУЛЯ'?gulya:alla,cx=b.visualX+TILE/2,cy=b.visualY+TILE/2;
- const count=8,offset=Math.random()*Math.PI/8;
+ const count=8,offset=Math.random()*Math.PI*2;
  for(let i=0;i<count;i++){
-  const angle=offset+i*Math.PI*2/count+(Math.random()-.5)*.09,speed=TILE*(3.25+Math.random()*.8),file=pool[Math.floor(Math.random()*pool.length)];
-  survivalBossProjectiles.push({img:file,x:cx,y:cy,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*5,startedAt:ts,life:2450,hit:false});
+  const angle=offset+i*Math.PI*2/count+(Math.random()-.5)*.62,speed=TILE*(5.2+Math.random()*2.0),file=pool[Math.floor(Math.random()*pool.length)];
+  survivalBossProjectiles.push({img:file,x:cx,y:cy,vx:Math.cos(angle)*speed,vy:Math.sin(angle)*speed,angle:Math.random()*Math.PI*2,spin:(Math.random()-.5)*13,startedAt:ts,hit:false});
  }
 }
 function survivalUpdateBossProjectiles(ts){
  for(let i=survivalBossProjectiles.length-1;i>=0;i--){
   const p=survivalBossProjectiles[i],dt=Math.min(.05,Math.max(0,(ts-(p.lastAt||ts))/1000));p.lastAt=ts;p.x+=p.vx*dt;p.y+=p.vy*dt;p.angle+=p.spin*dt;
   const dx=p.x-(player.visualX+TILE/2),dy=p.y-(player.visualY+TILE/2);
-  if(!p.hit&&Math.hypot(dx,dy)<TILE*.48){p.hit=true;if(!godModeEnabled&&ts>=survivalInvulnerableUntil)survivalLoseLife(ts);}
-  if(p.hit||ts-p.startedAt>p.life||p.x<-TILE||p.y<-TILE||p.x>(COLS+1)*TILE||p.y>(ROWS+1)*TILE)survivalBossProjectiles.splice(i,1);
+  if(!p.hit&&Math.hypot(dx,dy)<TILE*.62){p.hit=true;if(!godModeEnabled&&ts>=survivalInvulnerableUntil)survivalLoseLife(ts);}
+  if(p.x<-TILE||p.y<-TILE||p.x>(COLS+1)*TILE||p.y>(ROWS+1)*TILE)survivalBossProjectiles.splice(i,1);
  }
 }
 function drawSurvivalBossProjectiles(ts){
  for(const p of survivalBossProjectiles){
   const img=assetImageCache.get(p.img);if(!img||!img.complete||!img.naturalWidth)continue;
-  const age=ts-p.startedAt,fade=Math.min(1,Math.max(0,(p.life-age)/260)),size=TILE*.62;
-  ctx.save();ctx.globalAlpha=fade;ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.shadowColor='#f5c5a0';ctx.shadowBlur=TILE*.12;ctx.drawImage(img,-size/2,-size/2,size,size);ctx.restore();
+  const size=TILE*1.12;
+  ctx.save();ctx.globalAlpha=1;ctx.translate(p.x,p.y);ctx.rotate(p.angle);ctx.shadowColor='#f5c5a0';ctx.shadowBlur=TILE*.28;ctx.drawImage(img,-size/2,-size/2,size,size);ctx.restore();
  }
 }
 function survivalUpdateBoss(ts){
