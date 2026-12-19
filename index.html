@@ -449,7 +449,7 @@ body.survival-active #btn-pause {
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.50</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.51</div></div>
     <div class="menu-overlay">
         <button id="survival-start-btn" class="gold-btn survival-main-btn"><span class="survival-main-label">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</span><span class="new-badge">NEW</span></button>
         <div class="secondary-buttons">
@@ -2713,7 +2713,7 @@ function drawHeadWithOutline(img, x, y, size, color, shadowColor, glow = 0, pres
     const silhouette = getOutlineSilhouette(img, color);
     const edge = color==='#ff8585' ? Math.max(2.4,TILE*.105) : Math.max(1.5,Math.min(2.8,TILE*.072));
     let drawX=x,drawY=y,drawW=size,drawH=size;
-    if(preserveAspect&&img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(iw>0&&ih>0){const ratio=iw/ih;if(ratio>=1){drawH=size;drawW=size*ratio;}else{drawW=size;drawH=size/ratio;}drawX=x+(size-drawW)/2;drawY=y+(size-drawH)/2;}}
+    if(preserveAspect&&img){const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(iw>0&&ih>0){const ratio=iw/ih;if(ratio>=1){drawH=size;drawW=size*ratio*.90;}else{drawW=size;drawH=size/ratio;}drawX=x+(size-drawW)/2;drawY=y+(size-drawH)/2;}}
     ctx.save();
     // Broad soft shadow gives the portrait depth; the cached silhouette adds a readable edge.
     ctx.shadowColor = shadowColor || 'rgba(0,0,0,.95)';
