@@ -449,7 +449,7 @@ body.survival-active #btn-pause {
 <div id="level-rules-screen"><div id="rules-title">ПРАВИЛА УРОВНЯ</div><div id="rules-level-name">УРОВЕНЬ 1</div><div id="rules-text"></div><button id="rules-ok-btn">ОК</button></div>
 
 <div id="start-screen">
-    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.46</div></div>
+    <div id="menu-artwork-anchor"><div id="build-version" aria-label="Версия сборки">BUILD 2026.12.19.47</div></div>
     <div class="menu-overlay">
         <button id="survival-start-btn" class="gold-btn survival-main-btn"><span class="survival-main-label">∞ БЕСКОНЕЧНЫЙ РЕЖИМ</span><span class="new-badge">NEW</span></button>
         <div class="secondary-buttons">
@@ -3048,7 +3048,7 @@ function drawEnemies() {
         const enemySway=enemyMoving ? enemyWalk*.055 : Math.sin(ts/980+en.y)*.026;
         const enemyScale=1+enemyBreath*.028;
         const enemyTypeScale=currentLevelKey==='survival'?(en.survivalScale||1):1;
-        const enemyPortraitScale=currentLevelKey==='survival'&&String(en.img.src||'').split('/').pop().split('?')[0]==='enemy5.png'?1.25:1;
+        const enemyPortraitName=String(en.img.src||'').split('/').pop().split('?')[0];const enemyPortraitScale=currentLevelKey==='survival'?({'enemy5.png':1.25,'enemy6.png':1.10,'enemy7.png':1.40,'enemy8.png':1.28}[enemyPortraitName]||1):1;
         const enemyCx=en.visualX+TILE/2+tremble-recoil, enemyCy=en.visualY+TILE/2;
         if(currentLevelKey==='survival'&&en.survivalType==='fast'&&enemyVisualSpeed>.08){
             const dx=(en.visualX-previousVisualX)/enemyVisualSpeed,dy=(en.visualY-previousVisualY)/enemyVisualSpeed;
